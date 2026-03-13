@@ -6,7 +6,12 @@ import helmet from 'helmet';
 import cors from 'cors';
 import path from 'path';
 import { env } from './config/env.js';
+import { configurePassport } from './config/passport.js';
+import { authRouter } from './routes/auth.js';
+import { inviteRouter } from './routes/invite.js';
+import { adminRouter } from './routes/admin.js';
 import { gamesRouter } from './routes/games.js';
+import { rosterRouter } from './routes/roster.js';
 
 const app = express();
 
@@ -42,7 +47,8 @@ app.use(session({
   },
 }));
 
-// Passport initialization (strategies configured in Plan 02)
+// Passport initialization
+configurePassport(passport);
 app.use(passport.initialize());
 app.use(passport.session());
 
@@ -51,8 +57,16 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Auth routes
+app.use('/api/auth', authRouter);
+app.use('/api/invite', inviteRouter);
+app.use('/api/admin', adminRouter);
+
 // Game management routes
 app.use('/api/games', gamesRouter);
+
+// Roster routes (nested under /api/games/:id/...)
+app.use('/api/games', rosterRouter);
 
 // Serve SPA static files in production
 if (env.NODE_ENV === 'production') {
