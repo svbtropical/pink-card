@@ -1,0 +1,126 @@
+const BASE = '/api';
+
+export interface User {
+  id: number;
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: 'player' | 'admin';
+  emailVerified: boolean;
+  googleId: string | null;
+}
+
+export interface Game {
+  id: number;
+  createdBy: number;
+  date: string;
+  location: string;
+  format: '5v5' | '7v7' | '11v11';
+  category: 'training' | 'match';
+  maxPlayers: number;
+  status: 'upcoming' | 'completed' | 'cancelled';
+  scoreHome: number | null;
+  scoreAway: number | null;
+  result: string | null;
+  confirmedCount: number;
+  waitlistedCount: number;
+  minPlayers: number;
+}
+
+export interface GameDetail extends Game {
+  roster: RosterEntry[];
+}
+
+export interface RosterEntry {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  status: 'confirmed' | 'waitlisted';
+  waitlistPosition: number | null;
+  bringingBall: boolean;
+  joinedAt: string;
+}
+
+async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+  if (res.status === 401) {
+    window.location.href = '/login';
+    throw new Error('Unauthorized');
+  }
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: 'Request failed' }));
+    throw new Error(error.message);
+  }
+
+  // Handle 204 No Content
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  return res.json();
+}
+
+export const api = {
+  // Auth
+  login: (email: string, password: string) =>
+    apiFetch<{ user: User }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+
+  register: (data: { email: string; password: string; displayName: string; inviteToken?: string }) =>
+    apiFetch<{ message: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  logout: () =>
+    apiFetch<void>('/auth/logout', { method: 'POST' }),
+
+  getMe: () =>
+    apiFetch<User>('/auth/me'),
+
+  verifyEmail: (token: string) =>
+    apiFetch<{ message: string }>(`/auth/verify-email?token=${token}`, { method: 'POST' }),
+
+  requestPasswordReset: (email: string) =>
+    apiFetch<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (token: string, password: string) =>
+    apiFetch<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    }),
+
+  // Games
+  getGames: (status: 'upcoming' | 'past') =>
+    apiFetch<Game[]>(`/games?status=${status}`),
+
+  getGame: (id: number) =>
+    apiFetch<GameDetail>(`/games/${id}`),
+
+  // Roster
+  joinGame: (id: number) =>
+    apiFetch<{ status: string; position?: number }>(`/games/${id}/join`, { method: 'POST' }),
+
+  leaveGame: (id: number) =>
+    apiFetch<void>(`/games/${id}/leave`, { method: 'DELETE' }),
+
+  toggleBall: (id: number, bringing: boolean) =>
+    apiFetch<void>(`/games/${id}/ball`, {
+      method: 'PATCH',
+      body: JSON.stringify({ bringingBall: bringing }),
+    }),
+};
