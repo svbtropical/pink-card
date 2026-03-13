@@ -9,15 +9,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Authentication
 
-- [ ] **AUTH-01**: User can log in with Google OAuth2
-- [ ] **AUTH-02**: User can create an account with email and password
-- [ ] **AUTH-03**: User receives email verification after signup
-- [ ] **AUTH-04**: User can reset password via email link
-- [ ] **AUTH-05**: User profile (name, avatar) is pulled from Google on OAuth login
-- [ ] **AUTH-06**: User can set a display name when signing up with email
+- [x] **AUTH-01**: User can log in with Google OAuth2
+- [x] **AUTH-02**: User can create an account with email and password
+- [x] **AUTH-03**: User receives email verification after signup
+- [x] **AUTH-04**: User can reset password via email link
+- [x] **AUTH-05**: User profile (name, avatar) is pulled from Google on OAuth login
+- [x] **AUTH-06**: User can set a display name when signing up with email
 - [x] **AUTH-07**: User session persists across browser refresh
 - [x] **AUTH-08**: Admin role exists with ability to create/manage games and assign tiers
-- [ ] **AUTH-09**: Multiple admins (2-3) can be designated for the team
+- [x] **AUTH-09**: Multiple admins (2-3) can be designated for the team
 
 ### Game Management
 
@@ -96,15 +96,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
-| AUTH-04 | Phase 1 | Pending |
-| AUTH-05 | Phase 1 | Pending |
-| AUTH-06 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
+| AUTH-04 | Phase 1 | Complete |
+| AUTH-05 | Phase 1 | Complete |
+| AUTH-06 | Phase 1 | Complete |
 | AUTH-07 | Phase 1 | Complete |
 | AUTH-08 | Phase 1 | Complete |
-| AUTH-09 | Phase 1 | Pending |
+| AUTH-09 | Phase 1 | Complete |
 | GAME-01 | Phase 1 | Complete |
 | GAME-02 | Phase 1 | Complete |
 | GAME-03 | Phase 1 | Complete |
