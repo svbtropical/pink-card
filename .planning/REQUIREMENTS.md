@@ -21,25 +21,25 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Game Management
 
-- [ ] **GAME-01**: Admin can create a game call with date, time, location, and max players
-- [ ] **GAME-02**: Game call specifies game type: 5v5, 7v7, or 11v11
-- [ ] **GAME-03**: Game call specifies category: training or match
-- [ ] **GAME-04**: Admin can edit or cancel a game call
-- [ ] **GAME-05**: Players can view upcoming game calls
-- [ ] **GAME-06**: Players can view past games with results and attendance (game history)
+- [x] **GAME-01**: Admin can create a game call with date, time, location, and max players
+- [x] **GAME-02**: Game call specifies game type: 5v5, 7v7, or 11v11
+- [x] **GAME-03**: Game call specifies category: training or match
+- [x] **GAME-04**: Admin can edit or cancel a game call
+- [x] **GAME-05**: Players can view upcoming game calls
+- [x] **GAME-06**: Players can view past games with results and attendance (game history)
 - [ ] **GAME-07**: Admin can configure recurring training schedule (day, time, location, format)
 - [ ] **GAME-08**: Recurring schedule auto-creates game calls the day before in the morning
 
 ### Roster
 
-- [ ] **ROST-01**: Player can join an upcoming game call
-- [ ] **ROST-02**: Player can leave a game call they joined
-- [ ] **ROST-03**: Roster enforces max player cap (default 12, configurable per game)
-- [ ] **ROST-04**: Players beyond the cap are placed on a waiting list
-- [ ] **ROST-05**: When a rostered player leaves, the first waitlisted player is auto-promoted
-- [ ] **ROST-06**: Minimum player threshold is enforced based on format (5v5=10, 7v7=14, 11v11=22)
-- [ ] **ROST-07**: Players can see who is confirmed, who is waitlisted, and the current count
-- [ ] **ROST-08**: Player can flag that they are bringing a ball to the game
+- [x] **ROST-01**: Player can join an upcoming game call
+- [x] **ROST-02**: Player can leave a game call they joined
+- [x] **ROST-03**: Roster enforces max player cap (default 12, configurable per game)
+- [x] **ROST-04**: Players beyond the cap are placed on a waiting list
+- [x] **ROST-05**: When a rostered player leaves, the first waitlisted player is auto-promoted
+- [x] **ROST-06**: Minimum player threshold is enforced based on format (5v5=10, 7v7=14, 11v11=22)
+- [x] **ROST-07**: Players can see who is confirmed, who is waitlisted, and the current count
+- [x] **ROST-08**: Player can flag that they are bringing a ball to the game
 
 ### Notifications
 
@@ -105,22 +105,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-07 | Phase 1 | Complete |
 | AUTH-08 | Phase 1 | Complete |
 | AUTH-09 | Phase 1 | Pending |
-| GAME-01 | Phase 1 | Pending |
-| GAME-02 | Phase 1 | Pending |
-| GAME-03 | Phase 1 | Pending |
-| GAME-04 | Phase 1 | Pending |
-| GAME-05 | Phase 1 | Pending |
-| GAME-06 | Phase 1 | Pending |
+| GAME-01 | Phase 1 | Complete |
+| GAME-02 | Phase 1 | Complete |
+| GAME-03 | Phase 1 | Complete |
+| GAME-04 | Phase 1 | Complete |
+| GAME-05 | Phase 1 | Complete |
+| GAME-06 | Phase 1 | Complete |
 | GAME-07 | Phase 4 | Pending |
 | GAME-08 | Phase 4 | Pending |
-| ROST-01 | Phase 1 | Pending |
-| ROST-02 | Phase 1 | Pending |
-| ROST-03 | Phase 1 | Pending |
-| ROST-04 | Phase 1 | Pending |
-| ROST-05 | Phase 1 | Pending |
-| ROST-06 | Phase 1 | Pending |
-| ROST-07 | Phase 1 | Pending |
-| ROST-08 | Phase 1 | Pending |
+| ROST-01 | Phase 1 | Complete |
+| ROST-02 | Phase 1 | Complete |
+| ROST-03 | Phase 1 | Complete |
+| ROST-04 | Phase 1 | Complete |
+| ROST-05 | Phase 1 | Complete |
+| ROST-06 | Phase 1 | Complete |
+| ROST-07 | Phase 1 | Complete |
+| ROST-08 | Phase 1 | Complete |
 | NOTF-01 | Phase 2 | Pending |
 | NOTF-02 | Phase 2 | Pending |
 | NOTF-03 | Phase 2 | Pending |
