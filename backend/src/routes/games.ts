@@ -1,0 +1,302 @@
+import { Router, Request, Response } from 'express';
+import { z } from 'zod';
+import { db } from '../db/index.js';
+import { games, gamePlayers, users } from '../db/schema.js';
+import { eq, and, count, sql, gt, lt, or, inArray, asc, desc } from 'drizzle-orm';
+import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+
+// --- Schemas ---
+
+const createGameSchema = z.object({
+  date: z.string().datetime(),
+  location: z.string().min(1).max(255),
+  format: z.enum(['5v5', '7v7', '11v11']),
+  category: z.enum(['training', 'match']),
+  maxPlayers: z.number().int().min(2).max(30).default(12),
+});
+
+const updateGameSchema = z.object({
+  date: z.string().datetime().optional(),
+  location: z.string().min(1).max(255).optional(),
+  format: z.enum(['5v5', '7v7', '11v11']).optional(),
+  category: z.enum(['training', 'match']).optional(),
+  maxPlayers: z.number().int().min(2).max(30).optional(),
+});
+
+// --- Utility ---
+
+export function getMinPlayers(format: string): number {
+  switch (format) {
+    case '5v5': return 10;
+    case '7v7': return 14;
+    case '11v11': return 22;
+    default: return 10;
+  }
+}
+
+// --- Router ---
+
+export const gamesRouter = Router();
+
+// POST /api/games - Create a game (admin only)
+gamesRouter.post('/', isAdmin, isVerified, validate(createGameSchema), async (req: Request, res: Response) => {
+  try {
+    const { date, location, format, category, maxPlayers } = req.body;
+
+    const [game] = await db.insert(games).values({
+      createdBy: req.user!.id,
+      date: new Date(date),
+      location,
+      format,
+      category,
+      maxPlayers,
+      status: 'upcoming',
+    }).returning();
+
+    res.status(201).json(game);
+  } catch (error) {
+    console.error('Error creating game:', error);
+    res.status(500).json({ message: 'Failed to create game' });
+  }
+});
+
+// GET /api/games - List games (authenticated, verified)
+gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Response) => {
+  try {
+    const status = req.query.status as string;
+    const now = new Date();
+
+    let gamesList;
+
+    if (status === 'past') {
+      // Past: completed, cancelled, or date has passed
+      gamesList = await db
+        .select()
+        .from(games)
+        .where(
+          or(
+            inArray(games.status, ['completed', 'cancelled']),
+            lt(games.date, now)
+          )
+        )
+        .orderBy(desc(games.date));
+    } else {
+      // Default: upcoming
+      gamesList = await db
+        .select()
+        .from(games)
+        .where(
+          and(
+            eq(games.status, 'upcoming'),
+            gt(games.date, now)
+          )
+        )
+        .orderBy(asc(games.date));
+    }
+
+    // Enrich each game with confirmed count and min threshold
+    const enriched = await Promise.all(
+      gamesList.map(async (game) => {
+        const [{ confirmedCount }] = await db
+          .select({ confirmedCount: count() })
+          .from(gamePlayers)
+          .where(
+            and(
+              eq(gamePlayers.gameId, game.id),
+              eq(gamePlayers.status, 'confirmed')
+            )
+          );
+
+        const minPlayers = getMinPlayers(game.format);
+
+        return {
+          ...game,
+          confirmedCount: Number(confirmedCount),
+          minPlayers,
+          thresholdMet: Number(confirmedCount) >= minPlayers,
+        };
+      })
+    );
+
+    res.json(enriched);
+  } catch (error) {
+    console.error('Error listing games:', error);
+    res.status(500).json({ message: 'Failed to list games' });
+  }
+});
+
+// GET /api/games/:id - Get game detail (authenticated, verified)
+gamesRouter.get('/:id', isAuthenticated, isVerified, async (req: Request, res: Response) => {
+  try {
+    const gameId = parseInt(req.params.id, 10);
+    if (isNaN(gameId)) {
+      return res.status(400).json({ message: 'Invalid game ID' });
+    }
+
+    // Fetch game
+    const [game] = await db
+      .select()
+      .from(games)
+      .where(eq(games.id, gameId));
+
+    if (!game) {
+      return res.status(404).json({ message: 'Game not found' });
+    }
+
+    // Get confirmed count
+    const [{ confirmedCount }] = await db
+      .select({ confirmedCount: count() })
+      .from(gamePlayers)
+      .where(
+        and(
+          eq(gamePlayers.gameId, gameId),
+          eq(gamePlayers.status, 'confirmed')
+        )
+      );
+
+    // Get waitlist count
+    const [{ waitlistCount }] = await db
+      .select({ waitlistCount: count() })
+      .from(gamePlayers)
+      .where(
+        and(
+          eq(gamePlayers.gameId, gameId),
+          eq(gamePlayers.status, 'waitlisted')
+        )
+      );
+
+    // Get confirmed players with user info
+    const confirmedPlayers = await db
+      .select({
+        id: users.id,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+        bringingBall: gamePlayers.bringingBall,
+        joinedAt: gamePlayers.joinedAt,
+      })
+      .from(gamePlayers)
+      .innerJoin(users, eq(gamePlayers.userId, users.id))
+      .where(
+        and(
+          eq(gamePlayers.gameId, gameId),
+          eq(gamePlayers.status, 'confirmed')
+        )
+      )
+      .orderBy(asc(gamePlayers.joinedAt));
+
+    // Get waitlisted players with user info
+    const waitlistedPlayers = await db
+      .select({
+        id: users.id,
+        displayName: users.displayName,
+        avatarUrl: users.avatarUrl,
+        waitlistPosition: gamePlayers.waitlistPosition,
+      })
+      .from(gamePlayers)
+      .innerJoin(users, eq(gamePlayers.userId, users.id))
+      .where(
+        and(
+          eq(gamePlayers.gameId, gameId),
+          eq(gamePlayers.status, 'waitlisted')
+        )
+      )
+      .orderBy(asc(gamePlayers.waitlistPosition));
+
+    // Get current user's status for this game
+    const [currentUserEntry] = await db
+      .select({ status: gamePlayers.status })
+      .from(gamePlayers)
+      .where(
+        and(
+          eq(gamePlayers.gameId, gameId),
+          eq(gamePlayers.userId, req.user!.id)
+        )
+      );
+
+    const minPlayers = getMinPlayers(game.format);
+    const confirmedCountNum = Number(confirmedCount);
+    const waitlistCountNum = Number(waitlistCount);
+
+    res.json({
+      ...game,
+      confirmedCount: confirmedCountNum,
+      waitlistCount: waitlistCountNum,
+      minPlayers,
+      thresholdMet: confirmedCountNum >= minPlayers,
+      confirmedPlayers,
+      waitlistedPlayers,
+      currentUserStatus: currentUserEntry?.status ?? null,
+    });
+  } catch (error) {
+    console.error('Error getting game:', error);
+    res.status(500).json({ message: 'Failed to get game' });
+  }
+});
+
+// PUT /api/games/:id - Update game (admin only)
+gamesRouter.put('/:id', isAdmin, isVerified, validate(updateGameSchema), async (req: Request, res: Response) => {
+  try {
+    const gameId = parseInt(req.params.id, 10);
+    if (isNaN(gameId)) {
+      return res.status(400).json({ message: 'Invalid game ID' });
+    }
+
+    const updateData: Record<string, any> = { ...req.body };
+    if (updateData.date) {
+      updateData.date = new Date(updateData.date);
+    }
+    // Don't allow status change via PUT
+    delete updateData.status;
+
+    const [updated] = await db
+      .update(games)
+      .set(updateData)
+      .where(eq(games.id, gameId))
+      .returning();
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Game not found' });
+    }
+
+    res.json(updated);
+  } catch (error) {
+    console.error('Error updating game:', error);
+    res.status(500).json({ message: 'Failed to update game' });
+  }
+});
+
+// DELETE /api/games/:id - Cancel game (admin only, soft delete)
+gamesRouter.delete('/:id', isAdmin, isVerified, async (req: Request, res: Response) => {
+  try {
+    const gameId = parseInt(req.params.id, 10);
+    if (isNaN(gameId)) {
+      return res.status(400).json({ message: 'Invalid game ID' });
+    }
+
+    // Check current status
+    const [game] = await db
+      .select()
+      .from(games)
+      .where(eq(games.id, gameId));
+
+    if (!game) {
+      return res.status(404).json({ message: 'Game not found' });
+    }
+
+    if (game.status !== 'upcoming') {
+      return res.status(400).json({ message: 'Only upcoming games can be cancelled' });
+    }
+
+    const [cancelled] = await db
+      .update(games)
+      .set({ status: 'cancelled' })
+      .where(eq(games.id, gameId))
+      .returning();
+
+    res.json(cancelled);
+  } catch (error) {
+    console.error('Error cancelling game:', error);
+    res.status(500).json({ message: 'Failed to cancel game' });
+  }
+});

@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import path from 'path';
 import { env } from './config/env.js';
+import { gamesRouter } from './routes/games.js';
 
 const app = express();
 
@@ -49,6 +50,9 @@ app.use(passport.session());
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
+
+// Game management routes
+app.use('/api/games', gamesRouter);
 
 // Serve SPA static files in production
 if (env.NODE_ENV === 'production') {
