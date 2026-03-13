@@ -15,8 +15,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **AUTH-04**: User can reset password via email link
 - [ ] **AUTH-05**: User profile (name, avatar) is pulled from Google on OAuth login
 - [ ] **AUTH-06**: User can set a display name when signing up with email
-- [ ] **AUTH-07**: User session persists across browser refresh
-- [ ] **AUTH-08**: Admin role exists with ability to create/manage games and assign tiers
+- [x] **AUTH-07**: User session persists across browser refresh
+- [x] **AUTH-08**: Admin role exists with ability to create/manage games and assign tiers
 - [ ] **AUTH-09**: Multiple admins (2-3) can be designated for the team
 
 ### Game Management
@@ -102,8 +102,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-04 | Phase 1 | Pending |
 | AUTH-05 | Phase 1 | Pending |
 | AUTH-06 | Phase 1 | Pending |
-| AUTH-07 | Phase 1 | Pending |
-| AUTH-08 | Phase 1 | Pending |
+| AUTH-07 | Phase 1 | Complete |
+| AUTH-08 | Phase 1 | Complete |
 | AUTH-09 | Phase 1 | Pending |
 | GAME-01 | Phase 1 | Pending |
 | GAME-02 | Phase 1 | Pending |
