@@ -31,12 +31,15 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. Multiple admins (2-3) can be designated, and any admin can create a game call specifying date, time, location, format (5v5/7v7/11v11), category (training/match), and max players -- and can edit or cancel it
   6. A player can view upcoming games, join one, see the confirmed roster and waitlist with counts, see whether minimum player threshold is met, and leave if they change their mind -- with waitlisted players auto-promoted when a spot opens
   7. A player can view past games with results and who attended
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md -- Project scaffolding, database schema, Express app, SvelteKit SPA setup
+- [ ] 01-02-PLAN.md -- Authentication system (Passport strategies, auth routes, email verification, password reset, invite links)
+- [ ] 01-03-PLAN.md -- Game management API and roster operations API with SSE real-time events
+- [ ] 01-04-PLAN.md -- Frontend auth pages (login, register, verify-email, reset-password, auth store)
+- [ ] 01-05-PLAN.md -- Frontend game pages (game list, game detail, roster UI, join/leave, admin game CRUD)
+- [ ] 01-06-PLAN.md -- Navigation, integration polish, and end-to-end verification checkpoint
 
 ### Phase 2: Email Notifications
 **Goal**: Players receive timely emails that inform them of new games, threshold changes, and waitlist promotions so they engage without manually checking the app
@@ -87,7 +90,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core Coordination Loop | 0/3 | Not started | - |
+| 1. Core Coordination Loop | 0/6 | Not started | - |
 | 2. Email Notifications | 0/1 | Not started | - |
 | 3. Post-Game Engagement | 0/1 | Not started | - |
 | 4. Automation and Team Generation | 0/1 | Not started | - |
