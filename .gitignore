@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.svelte-kit/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Compiled JS in backend src (TypeScript output)
+backend/src/**/*.js
+backend/src/**/*.js.map
+# Ignore generated .d.ts but keep hand-written type declarations
+backend/src/**/*.d.ts
+!backend/src/types/**/*.d.ts
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/

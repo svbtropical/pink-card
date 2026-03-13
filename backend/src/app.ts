@@ -1,0 +1,62 @@
+import express from 'express';
+import session from 'express-session';
+import connectPgSimple from 'connect-pg-simple';
+import passport from 'passport';
+import helmet from 'helmet';
+import cors from 'cors';
+import path from 'path';
+import { env } from './config/env.js';
+
+const app = express();
+
+// Security headers
+app.use(helmet());
+
+// CORS configuration
+app.use(cors({
+  origin: env.NODE_ENV === 'development' ? env.FRONTEND_URL : false,
+  credentials: true,
+}));
+
+// Body parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+
+// Session configuration with PostgreSQL store
+const PgStore = connectPgSimple(session);
+
+app.use(session({
+  store: new PgStore({
+    conString: env.DATABASE_URL,
+    createTableIfMissing: true,
+  }),
+  secret: env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  },
+}));
+
+// Passport initialization (strategies configured in Plan 02)
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Health endpoint
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Serve SPA static files in production
+if (env.NODE_ENV === 'production') {
+  const frontendPath = path.join(__dirname, '../../frontend/build');
+  app.use(express.static(frontendPath));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+  });
+}
+
+export { app };
