@@ -10,10 +10,14 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Authentication
 
 - [ ] **AUTH-01**: User can log in with Google OAuth2
-- [ ] **AUTH-02**: User profile (name, avatar) is pulled from Google on login
-- [ ] **AUTH-03**: User session persists across browser refresh
-- [ ] **AUTH-04**: Admin role exists with ability to create/manage games and assign tiers
-- [ ] **AUTH-05**: Multiple admins (2-3) can be designated for the team
+- [ ] **AUTH-02**: User can create an account with email and password
+- [ ] **AUTH-03**: User receives email verification after signup
+- [ ] **AUTH-04**: User can reset password via email link
+- [ ] **AUTH-05**: User profile (name, avatar) is pulled from Google on OAuth login
+- [ ] **AUTH-06**: User can set a display name when signing up with email
+- [ ] **AUTH-07**: User session persists across browser refresh
+- [ ] **AUTH-08**: Admin role exists with ability to create/manage games and assign tiers
+- [ ] **AUTH-09**: Multiple admins (2-3) can be designated for the team
 
 ### Game Management
 
@@ -92,13 +96,51 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated during roadmap creation) | | |
+| AUTH-01 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Pending |
+| AUTH-04 | Phase 1 | Pending |
+| AUTH-05 | Phase 1 | Pending |
+| AUTH-06 | Phase 1 | Pending |
+| AUTH-07 | Phase 1 | Pending |
+| AUTH-08 | Phase 1 | Pending |
+| AUTH-09 | Phase 1 | Pending |
+| GAME-01 | Phase 1 | Pending |
+| GAME-02 | Phase 1 | Pending |
+| GAME-03 | Phase 1 | Pending |
+| GAME-04 | Phase 1 | Pending |
+| GAME-05 | Phase 1 | Pending |
+| GAME-06 | Phase 1 | Pending |
+| GAME-07 | Phase 4 | Pending |
+| GAME-08 | Phase 4 | Pending |
+| ROST-01 | Phase 1 | Pending |
+| ROST-02 | Phase 1 | Pending |
+| ROST-03 | Phase 1 | Pending |
+| ROST-04 | Phase 1 | Pending |
+| ROST-05 | Phase 1 | Pending |
+| ROST-06 | Phase 1 | Pending |
+| ROST-07 | Phase 1 | Pending |
+| ROST-08 | Phase 1 | Pending |
+| NOTF-01 | Phase 2 | Pending |
+| NOTF-02 | Phase 2 | Pending |
+| NOTF-03 | Phase 2 | Pending |
+| NOTF-04 | Phase 2 | Pending |
+| STAT-01 | Phase 3 | Pending |
+| STAT-02 | Phase 3 | Pending |
+| STAT-03 | Phase 3 | Pending |
+| STAT-04 | Phase 3 | Pending |
+| STAT-05 | Phase 3 | Pending |
+| STAT-06 | Phase 3 | Pending |
+| TEAM-01 | Phase 4 | Pending |
+| TEAM-02 | Phase 4 | Pending |
+| TEAM-03 | Phase 4 | Pending |
+| TEAM-04 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 27 total
-- Mapped to phases: 0
-- Unmapped: 27
+- v1 requirements: 39 total
+- Mapped to phases: 39
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-13*
-*Last updated: 2026-03-13 after initial definition*
+*Last updated: 2026-03-13 after roadmap revision (AUTH expanded to 9 requirements)*
