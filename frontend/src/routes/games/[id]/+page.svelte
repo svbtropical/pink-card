@@ -1,0 +1,387 @@
+<script lang="ts">
+  import { page } from '$app/stores';
+  import { api, type GameDetail, type ConfirmedPlayer, type WaitlistedPlayer } from '$lib/api/client';
+  import { authStore } from '$lib/stores/auth.svelte';
+  import { showToast } from '$lib/components/Toast.svelte';
+  import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import RosterList from '$lib/components/RosterList.svelte';
+  import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
+  import { goto } from '$app/navigation';
+  import { onMount } from 'svelte';
+
+  let gameId = $derived(parseInt($page.params.id, 10));
+  let game = $state<GameDetail | null>(null);
+  let loading = $state(true);
+  let error = $state<string | null>(null);
+  let actionLoading = $state(false);
+  let bringingBall = $state(false);
+  let showCancelDialog = $state(false);
+
+  // Derived game state
+  let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled') : false);
+  let userStatus = $derived(game?.currentUserStatus ?? null);
+  let isConfirmed = $derived(userStatus === 'confirmed');
+  let isWaitlisted = $derived(userStatus === 'waitlisted');
+  let isJoined = $derived(isConfirmed || isWaitlisted);
+  let isFull = $derived(game ? game.confirmedCount >= game.maxPlayers : false);
+  let waitlistPosition = $derived(() => {
+    if (!game || !authStore.user || !isWaitlisted) return null;
+    const entry = game.waitlistedPlayers.find(p => p.id === authStore.user!.id);
+    return entry?.waitlistPosition ?? null;
+  });
+  let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
+
+  // Score display
+  let hasScore = $derived(game ? game.scoreHome !== null && game.scoreAway !== null : false);
+  let resultBadge = $derived(() => {
+    if (!game?.result) return null;
+    switch (game.result) {
+      case 'W': return { text: 'Win', color: 'bg-green-100 text-green-700' };
+      case 'D': return { text: 'Draw', color: 'bg-gray-100 text-gray-700' };
+      case 'L': return { text: 'Loss', color: 'bg-red-100 text-red-700' };
+      default: return null;
+    }
+  });
+
+  async function loadGame() {
+    loading = true;
+    error = null;
+    try {
+      game = await api.getGame(gameId);
+      // Set initial ball state from current user's roster entry
+      if (authStore.user && game.confirmedPlayers) {
+        const myEntry = game.confirmedPlayers.find(p => p.id === authStore.user!.id);
+        bringingBall = myEntry?.bringingBall ?? false;
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Failed to load game';
+    } finally {
+      loading = false;
+    }
+  }
+
+  onMount(() => {
+    loadGame();
+  });
+
+  // SSE real-time updates
+  $effect(() => {
+    if (!game || isPast) return;
+
+    const eventSource = new EventSource(`/api/games/${gameId}/events`);
+
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === 'roster_update') {
+        // Refetch game to get updated roster data
+        refreshGameData();
+
+        // Check if current user was auto-promoted
+        if (
+          data.action === 'leave' &&
+          authStore.user &&
+          userStatus === 'waitlisted'
+        ) {
+          // After refresh, check if status changed
+          setTimeout(() => {
+            if (game?.currentUserStatus === 'confirmed' && userStatus === 'waitlisted') {
+              showToast("You've been promoted to the confirmed roster!", 'success');
+            }
+          }, 500);
+        }
+      }
+    };
+
+    eventSource.onerror = () => {
+      // Silently handle SSE errors -- reconnection is automatic
+    };
+
+    return () => {
+      eventSource.close();
+    };
+  });
+
+  async function refreshGameData() {
+    try {
+      const prevStatus = game?.currentUserStatus;
+      game = await api.getGame(gameId);
+      if (authStore.user && game.confirmedPlayers) {
+        const myEntry = game.confirmedPlayers.find(p => p.id === authStore.user!.id);
+        bringingBall = myEntry?.bringingBall ?? false;
+      }
+      // Check for auto-promotion
+      if (prevStatus === 'waitlisted' && game.currentUserStatus === 'confirmed') {
+        showToast("You've been promoted to the confirmed roster!", 'success');
+      }
+    } catch {
+      // Silently fail -- game is already loaded
+    }
+  }
+
+  async function handleJoin() {
+    actionLoading = true;
+    try {
+      const result = await api.joinGame(gameId);
+      showToast(
+        result.status === 'waitlisted'
+          ? `You're on the waitlist (position #${result.position})`
+          : "You've joined the game!",
+        'success'
+      );
+      await refreshGameData();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to join', 'error');
+    } finally {
+      actionLoading = false;
+    }
+  }
+
+  async function handleLeave() {
+    actionLoading = true;
+    try {
+      await api.leaveGame(gameId);
+      showToast("You've left the game", 'info');
+      await refreshGameData();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to leave', 'error');
+    } finally {
+      actionLoading = false;
+    }
+  }
+
+  async function handleBallToggle() {
+    const newValue = !bringingBall;
+    bringingBall = newValue;
+    try {
+      await api.toggleBall(gameId, newValue);
+    } catch (e) {
+      bringingBall = !newValue; // Revert
+      showToast('Failed to update ball status', 'error');
+    }
+  }
+
+  async function handleCancelGame() {
+    actionLoading = true;
+    try {
+      await api.cancelGame(gameId);
+      showToast('Game cancelled', 'info');
+      goto('/games');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to cancel game', 'error');
+    } finally {
+      actionLoading = false;
+      showCancelDialog = false;
+    }
+  }
+</script>
+
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-lg mx-auto px-4 py-6">
+    <!-- Back button -->
+    <a href="/games" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Back to games list">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M15 19l-7-7 7-7"/>
+      </svg>
+      Back to games
+    </a>
+
+    {#if loading}
+      <!-- Loading skeleton -->
+      <div class="animate-pulse">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+          <div class="h-5 bg-gray-200 rounded w-48 mb-2"></div>
+          <div class="h-4 bg-gray-200 rounded w-32 mb-4"></div>
+          <div class="flex gap-2 mb-4">
+            <div class="h-6 bg-gray-200 rounded-full w-12"></div>
+            <div class="h-6 bg-gray-200 rounded-full w-16"></div>
+          </div>
+          <div class="h-2 bg-gray-200 rounded-full w-full"></div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          {#each Array(5) as _}
+            <div class="flex items-center gap-3 py-2">
+              <div class="w-5 h-4 bg-gray-200 rounded"></div>
+              <div class="w-7 h-7 bg-gray-200 rounded-full"></div>
+              <div class="h-4 bg-gray-200 rounded w-24"></div>
+            </div>
+          {/each}
+        </div>
+      </div>
+    {:else if error}
+      <div class="text-center py-12">
+        <p class="text-red-500 text-sm mb-3">{error}</p>
+        <button
+          class="text-sm text-green-600 hover:text-green-700 font-medium"
+          onclick={() => loadGame()}
+        >
+          Try again
+        </button>
+      </div>
+    {:else if game}
+      <!-- Game info card -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900">
+              {isPast ? formatShortDate(game.date) : formatGameDate(game.date)}
+            </h2>
+            <p class="text-sm text-gray-500">{game.location}</p>
+          </div>
+          <div class="flex gap-1.5 flex-shrink-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+              {formatFormat(game.format)}
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+              {game.category === 'match' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}">
+              {formatCategory(game.category)}
+            </span>
+          </div>
+        </div>
+
+        {#if game.status === 'cancelled'}
+          <div class="mb-3 px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
+            <p class="text-sm font-medium text-red-700">This game has been cancelled</p>
+          </div>
+        {/if}
+
+        <!-- Score display for past games -->
+        {#if isPast && hasScore}
+          <div class="mb-4 flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
+            <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
+            <span class="text-lg text-gray-400">-</span>
+            <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
+            {#if resultBadge()}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {resultBadge()!.color}">
+                {resultBadge()!.text}
+              </span>
+            {/if}
+          </div>
+        {/if}
+
+        <!-- Progress bar (upcoming only) -->
+        {#if !isPast}
+          <div class="mb-4">
+            <ProgressBar
+              confirmedCount={game.confirmedCount}
+              minPlayers={game.minPlayers ?? getMinPlayers(game.format)}
+              maxPlayers={game.maxPlayers}
+            />
+          </div>
+
+          <!-- Ball count -->
+          {#if ballCount > 0}
+            <p class="text-xs text-gray-500 mb-2">
+              {ballCount} {ballCount === 1 ? 'ball' : 'balls'} being brought
+            </p>
+          {/if}
+        {/if}
+
+        <!-- Action buttons (upcoming only) -->
+        {#if !isPast}
+          <div class="flex flex-col gap-2 mt-4">
+            {#if !isJoined}
+              <button
+                onclick={handleJoin}
+                disabled={actionLoading}
+                class="w-full py-2.5 text-sm font-medium rounded-lg transition-colors disabled:opacity-50
+                  {isFull
+                    ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
+                    : 'bg-green-600 text-white hover:bg-green-700'}"
+              >
+                {actionLoading ? 'Joining...' : isFull ? 'Join Waitlist' : 'Join Game'}
+              </button>
+            {:else if isConfirmed}
+              <div class="flex gap-2">
+                <button
+                  onclick={handleLeave}
+                  disabled={actionLoading}
+                  class="flex-1 py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                >
+                  {actionLoading ? 'Leaving...' : 'Leave Game'}
+                </button>
+                <button
+                  onclick={handleBallToggle}
+                  class="px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors
+                    {bringingBall
+                      ? 'border-amber-300 bg-amber-50 text-amber-700'
+                      : 'border-gray-300 text-gray-500 hover:bg-gray-50'}"
+                  title={bringingBall ? 'You are bringing a ball' : 'Click to bring a ball'}
+                >
+                  <svg class="w-5 h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22" fill="none"/>
+                    <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22" fill="none"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                  </svg>
+                  {bringingBall ? 'Bringing ball' : 'Bring a ball'}
+                </button>
+              </div>
+            {:else if isWaitlisted}
+              <button
+                onclick={handleLeave}
+                disabled={actionLoading}
+                class="w-full py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+              >
+                {actionLoading ? 'Leaving...' : `Leave Waitlist (Position #${waitlistPosition()})`}
+              </button>
+            {/if}
+          </div>
+
+          <!-- Admin actions -->
+          {#if authStore.isAdmin}
+            <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100">
+              <a
+                href="/admin/games?edit={game.id}"
+                class="flex-1 py-2 text-center text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                Edit Game
+              </a>
+              <button
+                onclick={() => showCancelDialog = true}
+                class="flex-1 py-2 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
+              >
+                Cancel Game
+              </button>
+            </div>
+          {/if}
+        {/if}
+      </div>
+
+      <!-- Roster section -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <RosterList
+          confirmed={game.confirmedPlayers}
+          waitlisted={game.waitlistedPlayers}
+          maxPlayers={game.maxPlayers}
+        />
+      </div>
+    {/if}
+  </div>
+</div>
+
+<!-- Cancel confirmation dialog -->
+{#if showCancelDialog}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Cancel Game?</h3>
+      <p class="text-sm text-gray-500 mb-4">
+        This will cancel the game and notify all joined players. This action cannot be undone.
+      </p>
+      <div class="flex gap-3">
+        <button
+          onclick={() => showCancelDialog = false}
+          class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          Keep Game
+        </button>
+        <button
+          onclick={handleCancelGame}
+          disabled={actionLoading}
+          class="flex-1 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+        >
+          {actionLoading ? 'Cancelling...' : 'Yes, Cancel'}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}

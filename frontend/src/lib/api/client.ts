@@ -27,18 +27,27 @@ export interface Game {
   minPlayers: number;
 }
 
-export interface GameDetail extends Game {
-  roster: RosterEntry[];
-}
-
-export interface RosterEntry {
-  userId: number;
+export interface ConfirmedPlayer {
+  id: number;
   displayName: string;
   avatarUrl: string | null;
-  status: 'confirmed' | 'waitlisted';
-  waitlistPosition: number | null;
   bringingBall: boolean;
   joinedAt: string;
+}
+
+export interface WaitlistedPlayer {
+  id: number;
+  displayName: string;
+  avatarUrl: string | null;
+  waitlistPosition: number | null;
+}
+
+export interface GameDetail extends Game {
+  waitlistCount: number;
+  thresholdMet: boolean;
+  confirmedPlayers: ConfirmedPlayer[];
+  waitlistedPlayers: WaitlistedPlayer[];
+  currentUserStatus: 'confirmed' | 'waitlisted' | null;
 }
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
