@@ -155,4 +155,10 @@ export const api = {
     apiFetch<Game>(`/games/${id}`, {
       method: 'DELETE',
     }),
+
+  // Invite
+  generateInvite: () =>
+    apiFetch<{ inviteUrl: string; token: string; expiresAt: string }>('/invite/generate', {
+      method: 'POST',
+    }),
 };

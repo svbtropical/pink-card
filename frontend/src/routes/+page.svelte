@@ -1,17 +1,14 @@
 <script lang="ts">
-  import { getAuth } from '$lib/stores/auth.svelte';
+  import { goto } from '$app/navigation';
 
-  const auth = getAuth();
+  $effect(() => {
+    goto('/games');
+  });
 </script>
 
-<h1>Partio a do Gole</h1>
-
-{#if auth.loading}
-  <p>Loading...</p>
-{:else if auth.user}
-  <p>Welcome, {auth.user.displayName}!</p>
-  <a href="/games">View Games</a>
-{:else}
-  <p>Please log in to continue.</p>
-  <a href="/login">Login</a>
-{/if}
+<div class="flex items-center justify-center min-h-screen bg-gray-50">
+  <div class="flex flex-col items-center gap-3">
+    <div class="w-8 h-8 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+    <p class="text-gray-500 text-sm">Redirecting...</p>
+  </div>
+</div>

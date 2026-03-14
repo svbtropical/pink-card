@@ -1,0 +1,221 @@
+<script lang="ts">
+  import { authStore } from '$lib/stores/auth.svelte';
+  import { api } from '$lib/api/client';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
+
+  let mobileMenuOpen = $state(false);
+  let inviteModalOpen = $state(false);
+  let inviteUrl = $state('');
+  let inviteLoading = $state(false);
+  let inviteCopied = $state(false);
+
+  function isActive(path: string): boolean {
+    return $page.url.pathname.startsWith(path);
+  }
+
+  async function handleLogout() {
+    await authStore.logout();
+    goto('/login');
+  }
+
+  async function generateInvite() {
+    inviteLoading = true;
+    inviteCopied = false;
+    try {
+      const result = await api.generateInvite();
+      inviteUrl = result.inviteUrl;
+      inviteModalOpen = true;
+    } catch (e) {
+      console.error('Failed to generate invite:', e);
+    } finally {
+      inviteLoading = false;
+    }
+  }
+
+  async function copyInviteUrl() {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      inviteCopied = true;
+      setTimeout(() => { inviteCopied = false; }, 2000);
+    } catch {
+      // Fallback: select text in input
+    }
+  }
+
+  function closeModal() {
+    inviteModalOpen = false;
+    inviteUrl = '';
+    inviteCopied = false;
+  }
+
+  function getInitial(name: string): string {
+    return name.charAt(0).toUpperCase();
+  }
+</script>
+
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="flex items-center justify-between h-14">
+      <!-- Logo -->
+      <a href="/games" class="flex items-center gap-2 text-green-700 font-bold text-lg hover:text-green-800 transition-colors">
+        Partio a do Gole
+      </a>
+
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-4">
+        <a
+          href="/games"
+          class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/games') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
+        >
+          Games
+        </a>
+
+        {#if authStore.isAdmin}
+          <a
+            href="/admin/games"
+            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
+          >
+            Create Game
+          </a>
+
+          <button
+            onclick={generateInvite}
+            disabled={inviteLoading}
+            class="px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors disabled:opacity-50"
+          >
+            {inviteLoading ? 'Generating...' : 'Invite Link'}
+          </button>
+        {/if}
+
+        <!-- User info -->
+        <div class="flex items-center gap-2 ml-2 pl-4 border-l border-gray-200">
+          {#if authStore.user?.avatarUrl}
+            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full" />
+          {:else if authStore.user}
+            <div class="w-7 h-7 rounded-full bg-green-600 text-white flex items-center justify-center text-xs font-semibold">
+              {getInitial(authStore.user.displayName)}
+            </div>
+          {/if}
+
+          <span class="text-sm text-gray-700 font-medium">{authStore.user?.displayName}</span>
+
+          {#if authStore.isAdmin}
+            <span class="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium">Admin</span>
+          {/if}
+
+          <button
+            onclick={handleLogout}
+            class="ml-2 text-sm text-gray-500 hover:text-red-600 transition-colors"
+          >
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button
+        onclick={() => mobileMenuOpen = !mobileMenuOpen}
+        class="md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+        aria-label="Toggle menu"
+      >
+        {#if mobileMenuOpen}
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        {:else}
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        {/if}
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    {#if mobileMenuOpen}
+      <div class="md:hidden border-t border-gray-100 py-2">
+        <!-- User info -->
+        <div class="flex items-center gap-2 px-3 py-2 mb-1">
+          {#if authStore.user?.avatarUrl}
+            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full" />
+          {:else if authStore.user}
+            <div class="w-7 h-7 rounded-full bg-green-600 text-white flex items-center justify-center text-xs font-semibold">
+              {getInitial(authStore.user.displayName)}
+            </div>
+          {/if}
+          <span class="text-sm text-gray-700 font-medium">{authStore.user?.displayName}</span>
+          {#if authStore.isAdmin}
+            <span class="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium">Admin</span>
+          {/if}
+        </div>
+
+        <a
+          href="/games"
+          onclick={() => mobileMenuOpen = false}
+          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
+        >
+          Games
+        </a>
+
+        {#if authStore.isAdmin}
+          <a
+            href="/admin/games"
+            onclick={() => mobileMenuOpen = false}
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
+          >
+            Create Game
+          </a>
+
+          <button
+            onclick={() => { mobileMenuOpen = false; generateInvite(); }}
+            disabled={inviteLoading}
+            class="w-full text-left px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-md disabled:opacity-50"
+          >
+            {inviteLoading ? 'Generating...' : 'Generate Invite Link'}
+          </button>
+        {/if}
+
+        <button
+          onclick={() => { mobileMenuOpen = false; handleLogout(); }}
+          class="w-full text-left px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md"
+        >
+          Log out
+        </button>
+      </div>
+    {/if}
+  </div>
+</nav>
+
+<!-- Invite URL Modal -->
+{#if inviteModalOpen}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick={closeModal} onkeydown={(e) => e.key === 'Escape' && closeModal()}>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Invite Link Generated</h3>
+      <p class="text-sm text-gray-600 mb-4">Share this link to invite new players. It expires in 7 days.</p>
+
+      <div class="flex gap-2">
+        <input
+          type="text"
+          readonly
+          value={inviteUrl}
+          class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-50 text-gray-700"
+        />
+        <button
+          onclick={copyInviteUrl}
+          class="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors whitespace-nowrap"
+        >
+          {inviteCopied ? 'Copied!' : 'Copy'}
+        </button>
+      </div>
+
+      <button
+        onclick={closeModal}
+        class="mt-4 w-full px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+{/if}

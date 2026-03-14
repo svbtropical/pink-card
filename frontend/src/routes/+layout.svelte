@@ -2,6 +2,7 @@
   import '../app.css';
   import { authStore } from '$lib/stores/auth.svelte';
   import Toast from '$lib/components/Toast.svelte';
+  import NavBar from '$lib/components/NavBar.svelte';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -10,6 +11,10 @@
 
   const publicPaths = ['/login', '/register', '/verify-email', '/reset-password'];
 
+  function isAuthPage(pathname: string): boolean {
+    return publicPaths.some(p => pathname.startsWith(p));
+  }
+
   onMount(() => {
     authStore.checkSession();
   });
@@ -17,12 +22,14 @@
   $effect(() => {
     if (!authStore.loading && !authStore.user) {
       const currentPath = $page.url.pathname;
-      const isPublic = publicPaths.some(p => currentPath.startsWith(p));
+      const isPublic = isAuthPage(currentPath);
       if (!isPublic && currentPath !== '/') {
         goto('/login');
       }
     }
   });
+
+  const showNavbar = $derived(authStore.user && !isAuthPage($page.url.pathname));
 </script>
 
 {#if authStore.loading}
@@ -33,7 +40,12 @@
     </div>
   </div>
 {:else}
-  {@render children()}
+  {#if showNavbar}
+    <NavBar />
+  {/if}
+  <main class={showNavbar ? 'pt-2' : ''}>
+    {@render children()}
+  </main>
 {/if}
 
 <Toast />
