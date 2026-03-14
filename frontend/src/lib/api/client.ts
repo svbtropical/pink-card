@@ -128,4 +128,22 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ bringingBall: bringing }),
     }),
+
+  // Admin - Game management
+  createGame: (data: { date: string; location: string; format: string; category: string; maxPlayers: number }) =>
+    apiFetch<Game>('/games', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateGame: (id: number, data: Partial<{ date: string; location: string; format: string; category: string; maxPlayers: number }>) =>
+    apiFetch<Game>(`/games/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  cancelGame: (id: number) =>
+    apiFetch<Game>(`/games/${id}`, {
+      method: 'DELETE',
+    }),
 };
