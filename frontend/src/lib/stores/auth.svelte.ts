@@ -1,35 +1,84 @@
 import { api, type User } from '$lib/api/client';
 
-interface AuthState {
-  user: User | null;
-  loading: boolean;
-  initialized: boolean;
-}
+let user = $state<User | null>(null);
+let loading = $state(true);
+let error = $state<string | null>(null);
+let initialized = $state(false);
 
-let authState = $state<AuthState>({
-  user: null,
-  loading: true,
-  initialized: false,
-});
+export const authStore = {
+  get user() { return user; },
+  get loading() { return loading; },
+  get error() { return error; },
+  get isAdmin() { return user?.role === 'admin'; },
+  get isVerified() { return user?.emailVerified === true || user?.googleId != null; },
 
+  async checkSession() {
+    if (initialized) return;
+    loading = true;
+    error = null;
+    try {
+      const u = await api.getMe();
+      user = u;
+    } catch {
+      user = null;
+    } finally {
+      loading = false;
+      initialized = true;
+    }
+  },
+
+  async login(email: string, password: string) {
+    loading = true;
+    error = null;
+    try {
+      const result = await api.login(email, password);
+      user = result.user;
+      return result.user;
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Login failed';
+      throw e;
+    } finally {
+      loading = false;
+    }
+  },
+
+  async register(email: string, password: string, displayName: string, inviteToken?: string) {
+    loading = true;
+    error = null;
+    try {
+      const result = await api.register({ email, password, displayName, inviteToken });
+      return result;
+    } catch (e) {
+      error = e instanceof Error ? e.message : 'Registration failed';
+      throw e;
+    } finally {
+      loading = false;
+    }
+  },
+
+  async logout() {
+    try {
+      await api.logout();
+    } finally {
+      user = null;
+      initialized = false;
+    }
+  },
+
+  clearError() {
+    error = null;
+  }
+};
+
+// Keep backward compatibility with existing code that uses getAuth/initAuth
 export function getAuth() {
-  return authState;
+  return authStore;
 }
 
 export async function initAuth() {
-  if (authState.initialized) return;
-  authState.loading = true;
-  try {
-    const user = await api.getMe();
-    authState.user = user;
-  } catch {
-    authState.user = null;
-  } finally {
-    authState.loading = false;
-    authState.initialized = true;
-  }
+  return authStore.checkSession();
 }
 
-export function setUser(user: User | null) {
-  authState.user = user;
+export function setUser(u: User | null) {
+  user = u;
 }

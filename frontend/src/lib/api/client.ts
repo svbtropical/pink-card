@@ -52,7 +52,6 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
   });
 
   if (res.status === 401) {
-    window.location.href = '/login';
     throw new Error('Unauthorized');
   }
 
@@ -93,7 +92,13 @@ export const api = {
     apiFetch<{ message: string }>(`/auth/verify-email?token=${token}`, { method: 'POST' }),
 
   requestPasswordReset: (email: string) =>
-    apiFetch<{ message: string }>('/auth/forgot-password', {
+    apiFetch<{ message: string }>('/auth/request-reset', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  resendVerification: (email: string) =>
+    apiFetch<{ message: string }>('/auth/resend-verification', {
       method: 'POST',
       body: JSON.stringify({ email }),
     }),
