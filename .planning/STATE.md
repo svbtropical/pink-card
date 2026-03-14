@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-03-14T09:50:47Z"
-last_activity: 2026-03-14 -- Plan 01-04 executed (auth frontend pages)
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-03-14T10:51:12.698Z"
+last_activity: 2026-03-14 -- Plan 01-05 executed (game management and roster frontend)
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 5
+  percent: 83
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-13)
 ## Current Position
 
 Phase: 1 of 4 (Core Coordination Loop)
-Plan: 4 of 6 in current phase
+Plan: 5 of 6 in current phase
 Status: Executing
-Last activity: 2026-03-14 -- Plan 01-04 executed (auth frontend pages)
+Last activity: 2026-03-14 -- Plan 01-05 executed (game management and roster frontend)
 
-Progress: [██████░░░░] 67%
+Progress: [████████░░] 83%
 
 ## Performance Metrics
 
@@ -50,6 +50,7 @@ Progress: [██████░░░░] 67%
 - Trend: steady
 
 *Updated after each plan completion*
+| Phase 01 P05 | 17min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,10 @@ Recent decisions affecting current work:
 - [01-04]: Layout auth guard uses $effect with public path allowlist
 - [01-04]: Removed 401 redirect from API client -- layout guard handles redirects centrally
 - [01-04]: Tailwind CSS v4 with @tailwindcss/vite plugin (no postcss/tailwind config files)
+- [Phase 01-05]: GameDetail types updated to match actual backend response (confirmedPlayers/waitlistedPlayers/currentUserStatus)
+- [Phase 01-05]: SSE uses $effect lifecycle with EventSource -- auto-reconnects and cleans up on unmount
+- [Phase 01-05]: Ball toggle uses optimistic UI update with revert on error
+- [Phase 01-05]: History tab uses simpler compact card layout (no progress bar) for past games
 
 ### Pending Todos
 
@@ -90,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T09:50:47Z
-Stopped at: Completed 01-04-PLAN.md
-Resume file: .planning/phases/01-core-coordination-loop/01-05-PLAN.md
+Last session: 2026-03-14T10:51:12.689Z
+Stopped at: Completed 01-05-PLAN.md
+Resume file: None
