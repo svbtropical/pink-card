@@ -1,15 +1,75 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from '../../db/schema.js';
 import { users, verificationTokens, inviteTokens, games, gamePlayers } from '../../db/schema.js';
-import { eq } from 'drizzle-orm';
 import argon2 from 'argon2';
 
-// Use DATABASE_URL with _test suffix, or fall back to DATABASE_URL
-const testDbUrl = process.env.DATABASE_URL_TEST || process.env.DATABASE_URL || 'postgresql://localhost:5432/partio_test';
+// Use in-memory SQLite for tests
+const client = createClient({ url: ':memory:' });
+export const testDb = drizzle(client, { schema });
 
-const queryClient = postgres(testDbUrl);
-export const testDb = drizzle(queryClient, { schema });
+// Create tables for test DB
+export async function setupTestDb() {
+  await client.executeMultiple(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT,
+      google_id TEXT UNIQUE,
+      display_name TEXT NOT NULL,
+      avatar_url TEXT,
+      role TEXT NOT NULL DEFAULT 'player',
+      email_verified INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS games (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_by INTEGER NOT NULL REFERENCES users(id),
+      date TEXT NOT NULL,
+      location TEXT NOT NULL,
+      format TEXT NOT NULL,
+      category TEXT NOT NULL,
+      max_players INTEGER NOT NULL DEFAULT 12,
+      status TEXT NOT NULL DEFAULT 'upcoming',
+      score_home INTEGER,
+      score_away INTEGER,
+      result TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS game_players (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      status TEXT NOT NULL DEFAULT 'confirmed',
+      waitlist_position INTEGER,
+      bringing_ball INTEGER NOT NULL DEFAULT 0,
+      joined_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS game_players_game_user_unique ON game_players(game_id, user_id);
+
+    CREATE TABLE IF NOT EXISTS invite_tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token TEXT NOT NULL UNIQUE,
+      created_by INTEGER NOT NULL REFERENCES users(id),
+      used_by INTEGER REFERENCES users(id),
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS verification_tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      token TEXT NOT NULL UNIQUE,
+      type TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+}
 
 export interface CreateTestUserOptions {
   email?: string;
@@ -51,5 +111,5 @@ export async function cleanupTestData() {
 }
 
 export async function closeTestDb() {
-  await queryClient.end();
+  client.close();
 }

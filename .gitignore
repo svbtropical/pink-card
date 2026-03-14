@@ -18,6 +18,12 @@ backend/src/**/*.js.map
 backend/src/**/*.d.ts
 !backend/src/types/**/*.d.ts
 
+# SQLite database files
+backend/data/
+*.db
+*.db-journal
+*.db-wal
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -1,6 +1,5 @@
 import express from 'express';
 import session from 'express-session';
-import connectPgSimple from 'connect-pg-simple';
 import passport from 'passport';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -28,14 +27,8 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Session configuration with PostgreSQL store
-const PgStore = connectPgSimple(session);
-
+// Session configuration (MemoryStore for dev — swap for persistent store in production)
 app.use(session({
-  store: new PgStore({
-    conString: env.DATABASE_URL,
-    createTableIfMissing: true,
-  }),
   secret: env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,

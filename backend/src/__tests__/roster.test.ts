@@ -58,7 +58,7 @@ vi.mock('../services/sse.js', () => ({
 function mockAuth(user: Partial<Express.User>) {
   return (req: Request, _res: Response, next: NextFunction) => {
     req.user = user as Express.User;
-    req.isAuthenticated = () => true;
+    (req as any).isAuthenticated = () => true;
     next();
   };
 }
@@ -66,19 +66,19 @@ function mockAuth(user: Partial<Express.User>) {
 const adminUser: Partial<Express.User> = {
   id: 1, email: 'admin@test.com', displayName: 'Admin User',
   role: 'admin', emailVerified: true, passwordHash: null,
-  googleId: null, avatarUrl: null, createdAt: new Date(),
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
 const playerUser: Partial<Express.User> = {
   id: 2, email: 'player@test.com', displayName: 'Player User',
   role: 'player', emailVerified: true, passwordHash: null,
-  googleId: null, avatarUrl: null, createdAt: new Date(),
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
 const player2User: Partial<Express.User> = {
   id: 3, email: 'player2@test.com', displayName: 'Player 2',
   role: 'player', emailVerified: true, passwordHash: null,
-  googleId: null, avatarUrl: null, createdAt: new Date(),
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
 describe('Roster Operations Routes', () => {

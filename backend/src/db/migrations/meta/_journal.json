@@ -1,12 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1773413197097,
-      "tag": "0000_confused_rictor",
+      "version": "6",
+      "when": 1773487074053,
+      "tag": "0000_third_war_machine",
       "breakpoints": true
     }
   ]

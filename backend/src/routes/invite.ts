@@ -19,7 +19,7 @@ inviteRouter.post('/generate', isAuthenticated, isAdmin, async (req: Request, re
     await db.insert(inviteTokens).values({
       token,
       createdBy: req.user!.id,
-      expiresAt,
+      expiresAt: expiresAt.toISOString(),
     });
 
     res.json({
@@ -36,7 +36,7 @@ inviteRouter.post('/generate', isAuthenticated, isAdmin, async (req: Request, re
 // GET /validate/:token
 inviteRouter.get('/validate/:token', async (req: Request, res: Response) => {
   try {
-    const { token } = req.params;
+    const token = req.params.token as string;
 
     const [invite] = await db
       .select()
@@ -51,7 +51,7 @@ inviteRouter.get('/validate/:token', async (req: Request, res: Response) => {
       return res.json({ valid: false, reason: 'Invite already used' });
     }
 
-    if (invite.expiresAt < new Date()) {
+    if (new Date(invite.expiresAt) < new Date()) {
       return res.json({ valid: false, reason: 'Invite expired' });
     }
 

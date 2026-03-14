@@ -13,7 +13,7 @@ declare global {
       avatarUrl: string | null;
       role: 'player' | 'admin';
       emailVerified: boolean;
-      createdAt: Date;
+      createdAt: string;
     }
   }
 }

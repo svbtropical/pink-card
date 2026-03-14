@@ -83,7 +83,7 @@ vi.mock('../db/index.js', () => {
 function mockAuth(user: Partial<Express.User>) {
   return (req: Request, _res: Response, next: NextFunction) => {
     req.user = user as Express.User;
-    req.isAuthenticated = () => true;
+    (req as any).isAuthenticated = () => true;
     next();
   };
 }
@@ -91,13 +91,13 @@ function mockAuth(user: Partial<Express.User>) {
 const adminUser: Partial<Express.User> = {
   id: 1, email: 'admin@test.com', displayName: 'Admin User',
   role: 'admin', emailVerified: true, passwordHash: null,
-  googleId: null, avatarUrl: null, createdAt: new Date(),
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
 const playerUser: Partial<Express.User> = {
   id: 2, email: 'player@test.com', displayName: 'Player User',
   role: 'player', emailVerified: true, passwordHash: null,
-  googleId: null, avatarUrl: null, createdAt: new Date(),
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
 describe('Game Management Routes', () => {
@@ -142,7 +142,7 @@ describe('Game Management Routes', () => {
         id: 1, createdBy: 1, date: new Date('2026-04-01T18:00:00.000Z'),
         location: 'Main Field', format: '5v5', category: 'training',
         maxPlayers: 12, status: 'upcoming', scoreHome: null, scoreAway: null,
-        result: null, createdAt: new Date(), updatedAt: new Date(),
+        result: null, createdAt: new Date().toISOString(), updatedAt: new Date(),
       };
 
       // insert().values().returning() => single chain resolution
@@ -251,7 +251,7 @@ describe('Game Management Routes', () => {
         id: 1, createdBy: 1, date: new Date(Date.now() + 86400000),
         location: 'Detail Field', format: '5v5', category: 'training',
         maxPlayers: 12, status: 'upcoming', scoreHome: null, scoreAway: null,
-        result: null, createdAt: new Date(), updatedAt: new Date(),
+        result: null, createdAt: new Date().toISOString(), updatedAt: new Date(),
       };
 
       mockDbResponses = [
@@ -280,7 +280,7 @@ describe('Game Management Routes', () => {
       const updatedGame = {
         id: 1, location: 'Updated Location', format: '5v5', category: 'training',
         maxPlayers: 12, status: 'upcoming', date: new Date(),
-        createdBy: 1, createdAt: new Date(), updatedAt: new Date(),
+        createdBy: 1, createdAt: new Date().toISOString(), updatedAt: new Date(),
       };
 
       mockDbResponses = [[updatedGame]];

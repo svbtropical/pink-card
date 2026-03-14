@@ -82,7 +82,7 @@ authRouter.post('/register', validate(registerSchema), async (req: Request, res:
         .from(inviteTokens)
         .where(eq(inviteTokens.token, inviteToken));
 
-      if (invite && !invite.usedBy && invite.expiresAt > new Date()) {
+      if (invite && !invite.usedBy && new Date(invite.expiresAt) > new Date()) {
         await db
           .update(inviteTokens)
           .set({ usedBy: newUser.id })

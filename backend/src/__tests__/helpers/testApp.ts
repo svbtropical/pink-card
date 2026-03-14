@@ -8,7 +8,7 @@ import { app } from '../../app.js';
 export function mockAuth(user: Express.User) {
   return (req: Request, _res: Response, next: NextFunction) => {
     req.user = user;
-    req.isAuthenticated = () => true;
+    (req as any).isAuthenticated = () => true;
     next();
   };
 }

@@ -16,7 +16,7 @@ const TOKEN_TTL: Record<TokenType, number> = {
  */
 export async function createToken(userId: number, type: TokenType): Promise<string> {
   const token = nanoid(64);
-  const expiresAt = new Date(Date.now() + TOKEN_TTL[type]);
+  const expiresAt = new Date(Date.now() + TOKEN_TTL[type]).toISOString();
 
   await db.insert(verificationTokens).values({
     userId,
@@ -43,7 +43,7 @@ export async function validateToken(token: string, type: TokenType) {
   if (rows.length === 0) return null;
 
   const row = rows[0];
-  if (row.expiresAt < new Date()) return null;
+  if (new Date(row.expiresAt) < new Date()) return null;
 
   return row;
 }

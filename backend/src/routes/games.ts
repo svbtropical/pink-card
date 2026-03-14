@@ -46,7 +46,7 @@ gamesRouter.post('/', isAdmin, isVerified, validate(createGameSchema), async (re
 
     const [game] = await db.insert(games).values({
       createdBy: req.user!.id,
-      date: new Date(date),
+      date: new Date(date).toISOString(),
       location,
       format,
       category,
@@ -65,7 +65,7 @@ gamesRouter.post('/', isAdmin, isVerified, validate(createGameSchema), async (re
 gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Response) => {
   try {
     const status = req.query.status as string;
-    const now = new Date();
+    const now = new Date().toISOString();
 
     let gamesList;
 
@@ -129,7 +129,7 @@ gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Resp
 // GET /api/games/:id - Get game detail (authenticated, verified)
 gamesRouter.get('/:id', isAuthenticated, isVerified, async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
@@ -237,14 +237,14 @@ gamesRouter.get('/:id', isAuthenticated, isVerified, async (req: Request, res: R
 // PUT /api/games/:id - Update game (admin only)
 gamesRouter.put('/:id', isAdmin, isVerified, validate(updateGameSchema), async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
 
     const updateData: Record<string, any> = { ...req.body };
     if (updateData.date) {
-      updateData.date = new Date(updateData.date);
+      updateData.date = new Date(updateData.date).toISOString();
     }
     // Don't allow status change via PUT
     delete updateData.status;
@@ -269,7 +269,7 @@ gamesRouter.put('/:id', isAdmin, isVerified, validate(updateGameSchema), async (
 // DELETE /api/games/:id - Cancel game (admin only, soft delete)
 gamesRouter.delete('/:id', isAdmin, isVerified, async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }

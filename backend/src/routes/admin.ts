@@ -9,7 +9,7 @@ export const adminRouter = Router();
 // POST /promote/:userId -- admin only
 adminRouter.post('/promote/:userId', isAuthenticated, isAdmin, async (req: Request, res: Response) => {
   try {
-    const userId = parseInt(req.params.userId, 10);
+    const userId = parseInt(req.params.userId as string, 10);
 
     if (isNaN(userId)) {
       return res.status(400).json({ message: 'Invalid user ID' });

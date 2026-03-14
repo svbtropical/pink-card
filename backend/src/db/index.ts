@@ -1,9 +1,11 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import { createClient } from '@libsql/client';
+import { drizzle } from 'drizzle-orm/libsql';
 import { env } from '../config/env.js';
 import * as schema from './schema.js';
 
-const queryClient = postgres(env.DATABASE_URL);
+const client = createClient({
+  url: `file:${env.DATABASE_PATH}`,
+});
 
-export const db = drizzle(queryClient, { schema });
-export { queryClient };
+export const db = drizzle(client, { schema });
+export { client };

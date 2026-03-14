@@ -21,7 +21,7 @@ export const rosterRouter = Router();
 // POST /api/games/:id/join - Join a game (authenticated, verified)
 rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
@@ -29,12 +29,11 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
     const userId = req.user!.id;
 
     const result = await db.transaction(async (tx) => {
-      // Lock game row to prevent race conditions
+      // SQLite serializes writes, so no explicit row locking needed
       const [game] = await tx
         .select()
         .from(games)
-        .where(eq(games.id, gameId))
-        .for('update');
+        .where(eq(games.id, gameId));
 
       if (!game || game.status !== 'upcoming') {
         return { error: 'Game not available', status: 400 };
@@ -78,7 +77,7 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
         // Add to waitlist
         const [{ maxPos }] = await tx
           .select({
-            maxPos: sql<number>`COALESCE(MAX(${gamePlayers.waitlistPosition}), 0)`,
+            maxPos: sql<number>`coalesce(max(${gamePlayers.waitlistPosition}), 0)`,
           })
           .from(gamePlayers)
           .where(
@@ -100,7 +99,7 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
     });
 
     if ('error' in result) {
-      return res.status(result.status).json({ message: result.error });
+      return res.status(result.status as number).json({ message: result.error });
     }
 
     // Broadcast roster update after transaction commits
@@ -116,7 +115,7 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
 // DELETE /api/games/:id/leave - Leave a game (authenticated, verified)
 rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
@@ -201,7 +200,7 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
 // GET /api/games/:id/roster - Get roster (authenticated, verified)
 rosterRouter.get('/:id/roster', isAuthenticated, isVerified, async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
@@ -297,7 +296,7 @@ rosterRouter.get('/:id/roster', isAuthenticated, isVerified, async (req: Request
 // PATCH /api/games/:id/ball - Toggle ball-bringing flag (authenticated, verified)
 rosterRouter.patch('/:id/ball', isAuthenticated, isVerified, validate(ballSchema), async (req: Request, res: Response) => {
   try {
-    const gameId = parseInt(req.params.id, 10);
+    const gameId = parseInt(req.params.id as string, 10);
     if (isNaN(gameId)) {
       return res.status(400).json({ message: 'Invalid game ID' });
     }
