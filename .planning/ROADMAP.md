@@ -50,10 +50,11 @@ Plans:
   2. All confirmed players for a game receive an email when the minimum player threshold is reached
   3. All confirmed players for a game receive an email when the player count drops below the minimum threshold
   4. A player promoted from waitlist to roster receives an email notifying them they are now confirmed
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
+- [ ] 02-01-PLAN.md -- Backend notification service, email templates, debounce, route hooks, settings/unsubscribe API, and tests
+- [ ] 02-02-PLAN.md -- Frontend settings page, unsubscribe page, NavBar integration, and human verification
 
 ### Phase 3: Post-Game Engagement
 **Goal**: Players can record what happened after a game -- goals, results, MVP -- and see cumulative rankings that turn casual play into a persistent friendly competition
@@ -91,6 +92,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Coordination Loop | 6/6 | Complete   | 2026-03-20 |
-| 2. Email Notifications | 0/1 | Not started | - |
+| 2. Email Notifications | 0/2 | Not started | - |
 | 3. Post-Game Engagement | 0/1 | Not started | - |
 | 4. Automation and Team Generation | 0/1 | Not started | - |
