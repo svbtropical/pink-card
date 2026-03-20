@@ -43,10 +43,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Notifications
 
-- [ ] **NOTF-01**: Email sent to all team members when a new game call is created
-- [ ] **NOTF-02**: Email sent when minimum player threshold is reached for a game
-- [ ] **NOTF-03**: Email sent when player count drops below minimum threshold
-- [ ] **NOTF-04**: Email sent to a player when they are promoted from waitlist to roster
+- [x] **NOTF-01**: Email sent to all team members when a new game call is created
+- [x] **NOTF-02**: Email sent when minimum player threshold is reached for a game
+- [x] **NOTF-03**: Email sent when player count drops below minimum threshold
+- [x] **NOTF-04**: Email sent to a player when they are promoted from waitlist to roster
 
 ### Stats & Engagement
 
@@ -121,10 +121,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ROST-06 | Phase 1 | Complete |
 | ROST-07 | Phase 1 | Complete |
 | ROST-08 | Phase 1 | Complete |
-| NOTF-01 | Phase 2 | Pending |
-| NOTF-02 | Phase 2 | Pending |
-| NOTF-03 | Phase 2 | Pending |
-| NOTF-04 | Phase 2 | Pending |
+| NOTF-01 | Phase 2 | Complete |
+| NOTF-02 | Phase 2 | Complete |
+| NOTF-03 | Phase 2 | Complete |
+| NOTF-04 | Phase 2 | Complete |
 | STAT-01 | Phase 3 | Pending |
 | STAT-02 | Phase 3 | Pending |
 | STAT-03 | Phase 3 | Pending |

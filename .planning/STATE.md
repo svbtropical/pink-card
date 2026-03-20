@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-20T13:31:18.964Z"
-last_activity: 2026-03-20 -- Phase 1 complete, all plans executed, human E2E verification approved
+status: in-progress
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-20T16:26:05Z"
+last_activity: 2026-03-20 -- Phase 2 Plan 1 complete, notification backend implemented
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_plans: 8
+  completed_plans: 7
+  percent: 87
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-13)
 
 **Core value:** Players can quickly see upcoming games, join them, and know whether there are enough people to play
-**Current focus:** Phase 1: Core Coordination Loop
+**Current focus:** Phase 2: Email Notifications
 
 ## Current Position
 
-Phase: 1 of 4 (Core Coordination Loop)
-Plan: 6 of 6 in current phase (complete)
-Status: Phase Complete
-Last activity: 2026-03-20 -- Phase 1 complete, all plans executed, human E2E verification approved
+Phase: 2 of 4 (Email Notifications)
+Plan: 1 of 2 in current phase
+Status: In Progress
+Last activity: 2026-03-20 -- Phase 2 Plan 1 complete, notification backend implemented
 
-Progress: [██████████] 100%
+Progress: [████████░░] 87%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [██████████] 100%
 *Updated after each plan completion*
 | Phase 01 P05 | 17min | 2 tasks | 9 files |
 | Phase 01 P06 | 3min | 1 task | 4 files |
+| Phase 02 P01 | 17min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,10 @@ Recent decisions affecting current work:
 - [Phase 01-06]: NavBar shows conditional admin actions based on authStore.isAdmin
 - [Phase 01-06]: Invite link modal uses clipboard API with fallback for copying URL
 - [Phase 01-06]: Root page redirect uses $effect with goto('/games')
+- [02-01]: HMAC-signed unsubscribe tokens using SESSION_SECRET -- no DB storage needed
+- [02-01]: In-memory Map-based debounce with 30s window for threshold/promotion notifications
+- [02-01]: Unsubscribe at /api/settings/unsubscribe with no auth -- HMAC validates identity
+- [02-01]: Waitlist promotion sends individual email via emails.send rather than batch.send
 
 ### Pending Todos
 
@@ -99,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T13:31:18.961Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-email-notifications/02-CONTEXT.md
+Last session: 2026-03-20T16:26:05Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: .planning/phases/02-email-notifications/02-01-SUMMARY.md
