@@ -9,7 +9,7 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
-  let gameId = $derived(parseInt($page.params.id, 10));
+  let gameId = $derived(parseInt($page.params.id ?? '0', 10));
   let game = $state<GameDetail | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
