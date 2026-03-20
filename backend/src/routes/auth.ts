@@ -169,6 +169,29 @@ authRouter.post('/verify-email', validate(verifyEmailSchema), async (req: Reques
   }
 });
 
+// POST /resend-verification
+authRouter.post('/resend-verification', validate(requestResetSchema), async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (user && !user.emailVerified) {
+      const token = await createToken(user.id, 'email_verification');
+      await sendVerificationEmail(email, token);
+    }
+
+    // Always return 200 to not leak whether email exists
+    res.json({ message: 'If that email exists and is unverified, a new link has been sent' });
+  } catch (err) {
+    console.error('Resend verification error:', err);
+    res.status(500).json({ message: 'Request failed' });
+  }
+});
+
 // POST /request-reset
 authRouter.post('/request-reset', validate(requestResetSchema), async (req: Request, res: Response) => {
   try {
