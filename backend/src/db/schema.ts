@@ -11,6 +11,7 @@ export const users = sqliteTable('users', {
   avatarUrl: text('avatar_url'),
   role: text('role', { enum: ['player', 'admin'] }).notNull().default('player'),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
+  emailNotifications: integer('email_notifications', { mode: 'boolean' }).notNull().default(true),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
 
