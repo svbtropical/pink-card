@@ -98,7 +98,10 @@ export const api = {
     apiFetch<User>('/auth/me'),
 
   verifyEmail: (token: string) =>
-    apiFetch<{ message: string }>(`/auth/verify-email?token=${token}`, { method: 'POST' }),
+    apiFetch<{ message: string }>('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
 
   requestPasswordReset: (email: string) =>
     apiFetch<{ message: string }>('/auth/request-reset', {
