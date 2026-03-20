@@ -5,6 +5,7 @@ import { games, gamePlayers, users } from '../db/schema.js';
 import { eq, and, count, sql, gt, lt, or, inArray, asc, desc } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { notifyNewGame } from '../services/notifications.js';
 
 // --- Schemas ---
 
@@ -55,6 +56,11 @@ gamesRouter.post('/', isAdmin, isVerified, validate(createGameSchema), async (re
     }).returning();
 
     res.status(201).json(game);
+
+    // Fire-and-forget: notify all opted-in users about new game
+    notifyNewGame(game, req.user!.id).catch(err =>
+      console.error('[NOTF] Failed to send new game notification:', err)
+    );
   } catch (error) {
     console.error('Error creating game:', error);
     res.status(500).json({ message: 'Failed to create game' });

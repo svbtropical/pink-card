@@ -55,6 +55,14 @@ vi.mock('../services/sse.js', () => ({
   sseHandler: vi.fn(),
 }));
 
+// Mock notifications module
+vi.mock('../services/notifications.js', () => ({
+  debounceNotification: vi.fn(),
+  notifyThresholdReached: vi.fn(),
+  notifyThresholdDropped: vi.fn(),
+  notifyWaitlistPromotion: vi.fn(),
+}));
+
 function mockAuth(user: Partial<Express.User>) {
   return (req: Request, _res: Response, next: NextFunction) => {
     req.user = user as Express.User;
@@ -171,10 +179,14 @@ describe('Roster Operations Routes', () => {
     it('removes player from confirmed roster', async () => {
       // Transaction responses:
       // 1. Find player entry
-      // 2. Delete entry
-      // 3. Check if player was confirmed -> find first waitlisted (none)
+      // 2. Get game for format
+      // 3. Count confirmed before deletion
+      // 4. Delete entry
+      // 5. Find first waitlisted (none)
       mockDbResponses = [
         [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }], // found
+        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
+        [{ confirmedCount: 5 }],  // confirmed count
         [{ id: 10 }],  // deleted
         [],             // no waitlisted players to promote
       ];
@@ -188,6 +200,8 @@ describe('Roster Operations Routes', () => {
     it('auto-promotes first waitlisted player to confirmed', async () => {
       mockDbResponses = [
         [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }], // found
+        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
+        [{ confirmedCount: 5 }],  // confirmed count
         [{ id: 10 }],  // deleted
         // Find first waitlisted player
         [{ id: 11, gameId: 1, userId: 3, status: 'waitlisted', waitlistPosition: 1 }],
@@ -206,6 +220,8 @@ describe('Roster Operations Routes', () => {
     it('re-numbers remaining waitlist positions', async () => {
       mockDbResponses = [
         [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }],
+        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
+        [{ confirmedCount: 5 }],  // confirmed count
         [{ id: 10 }],
         // First waitlisted player (pos 1)
         [{ id: 11, gameId: 1, userId: 3, status: 'waitlisted', waitlistPosition: 1 }],

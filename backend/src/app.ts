@@ -11,6 +11,7 @@ import { inviteRouter } from './routes/invite.js';
 import { adminRouter } from './routes/admin.js';
 import { gamesRouter } from './routes/games.js';
 import { rosterRouter } from './routes/roster.js';
+import { settingsRouter } from './routes/settings.js';
 
 const app = express();
 
@@ -60,6 +61,9 @@ app.use('/api/games', gamesRouter);
 
 // Roster routes (nested under /api/games/:id/...)
 app.use('/api/games', rosterRouter);
+
+// Settings routes (notification preferences + unsubscribe)
+app.use('/api/settings', settingsRouter);
 
 // Serve SPA static files in production
 if (env.NODE_ENV === 'production') {

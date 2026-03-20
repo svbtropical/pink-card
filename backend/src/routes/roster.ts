@@ -7,6 +7,7 @@ import { isAuthenticated, isVerified } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate, sseHandler } from '../services/sse.js';
 import { getMinPlayers } from './games.js';
+import { debounceNotification, notifyThresholdReached, notifyThresholdDropped, notifyWaitlistPromotion } from '../services/notifications.js';
 
 // --- Schemas ---
 
@@ -65,14 +66,16 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
           )
         );
 
-      if (Number(confirmedCount) < game.maxPlayers) {
+      const prevConfirmed = Number(confirmedCount);
+
+      if (prevConfirmed < game.maxPlayers) {
         // Add as confirmed
         await tx.insert(gamePlayers).values({
           gameId,
           userId,
           status: 'confirmed',
         });
-        return { status: 'confirmed' as const };
+        return { status: 'confirmed' as const, prevConfirmedCount: prevConfirmed, gameFormat: game.format };
       } else {
         // Add to waitlist
         const [{ maxPos }] = await tx
@@ -105,7 +108,18 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
     // Broadcast roster update after transaction commits
     broadcastRosterUpdate(gameId, { action: 'join', userId });
 
-    res.json(result);
+    // Check for threshold crossing upward (NOTF-02)
+    if (result.status === 'confirmed' && 'prevConfirmedCount' in result) {
+      const minPlayers = getMinPlayers(result.gameFormat);
+      const prevCount = result.prevConfirmedCount;
+      if (prevCount < minPlayers && prevCount + 1 >= minPlayers) {
+        debounceNotification(`threshold-reached:${gameId}`, 30000, () =>
+          notifyThresholdReached(gameId, userId)
+        );
+      }
+    }
+
+    res.json({ status: result.status, ...(result.status === 'waitlisted' && 'position' in result ? { position: result.position } : {}) });
   } catch (error) {
     console.error('Error joining game:', error);
     res.status(500).json({ message: 'Failed to join game' });
@@ -122,7 +136,7 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
 
     const userId = req.user!.id;
 
-    await db.transaction(async (tx) => {
+    const txResult = await db.transaction(async (tx) => {
       // Find the player's entry
       const [entry] = await tx
         .select()
@@ -135,13 +149,34 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
         );
 
       if (!entry) {
-        return; // Not in the game, nothing to do
+        return { found: false as const };
       }
+
+      // Get game format for threshold calculation
+      const [game] = await tx
+        .select()
+        .from(games)
+        .where(eq(games.id, gameId));
+
+      // Count confirmed before deletion
+      const [{ confirmedCount }] = await tx
+        .select({ confirmedCount: count() })
+        .from(gamePlayers)
+        .where(
+          and(
+            eq(gamePlayers.gameId, gameId),
+            eq(gamePlayers.status, 'confirmed')
+          )
+        );
+
+      const prevConfirmedCount = Number(confirmedCount);
 
       // Delete the entry
       await tx
         .delete(gamePlayers)
         .where(eq(gamePlayers.id, entry.id));
+
+      let promotedUserId: number | null = null;
 
       // If the player was confirmed, auto-promote from waitlist
       if (entry.status === 'confirmed') {
@@ -159,6 +194,8 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
           .limit(1);
 
         if (firstWaitlisted) {
+          promotedUserId = firstWaitlisted.userId;
+
           // Promote to confirmed
           await tx
             .update(gamePlayers)
@@ -185,10 +222,39 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
           }
         }
       }
+
+      return {
+        found: true as const,
+        wasConfirmed: entry.status === 'confirmed',
+        prevConfirmedCount,
+        promotedUserId,
+        gameFormat: game?.format || '5v5',
+      };
     });
 
     // Broadcast roster update
     broadcastRosterUpdate(gameId, { action: 'leave', userId });
+
+    // Check for notifications after transaction
+    if (txResult.found && txResult.wasConfirmed) {
+      const minPlayers = getMinPlayers(txResult.gameFormat);
+      // New confirmed count: -1 for leaving, +1 if someone promoted
+      const newConfirmed = txResult.promotedUserId
+        ? txResult.prevConfirmedCount - 1 + 1
+        : txResult.prevConfirmedCount - 1;
+
+      if (txResult.prevConfirmedCount >= minPlayers && newConfirmed < minPlayers) {
+        debounceNotification(`threshold-dropped:${gameId}`, 30000, () =>
+          notifyThresholdDropped(gameId, userId)
+        );
+      }
+
+      if (txResult.promotedUserId) {
+        debounceNotification(`promotion:${gameId}:${txResult.promotedUserId}`, 30000, () =>
+          notifyWaitlistPromotion(gameId, txResult.promotedUserId!)
+        );
+      }
+    }
 
     res.json({ message: 'Left the game' });
   } catch (error) {
