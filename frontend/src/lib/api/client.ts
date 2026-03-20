@@ -164,4 +164,18 @@ export const api = {
     apiFetch<{ inviteUrl: string; token: string; expiresAt: string }>('/invite/generate', {
       method: 'POST',
     }),
+
+  // Settings
+  getNotificationSettings: () =>
+    apiFetch<{ emailNotifications: boolean }>('/settings/notifications'),
+
+  updateNotificationSettings: (emailNotifications: boolean) =>
+    apiFetch<{ emailNotifications: boolean }>('/settings/notifications', {
+      method: 'PATCH',
+      body: JSON.stringify({ emailNotifications }),
+    }),
+
+  // Unsubscribe (no auth needed -- uses token)
+  unsubscribe: (token: string) =>
+    apiFetch<{ message: string }>(`/settings/unsubscribe?token=${token}`),
 };

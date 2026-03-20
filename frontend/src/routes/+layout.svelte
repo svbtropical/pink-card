@@ -9,7 +9,7 @@
 
   let { children } = $props();
 
-  const publicPaths = ['/login', '/register', '/verify-email', '/reset-password'];
+  const publicPaths = ['/login', '/register', '/verify-email', '/reset-password', '/unsubscribe'];
 
   function isAuthPage(pathname: string): boolean {
     return publicPaths.some(p => pathname.startsWith(p));
