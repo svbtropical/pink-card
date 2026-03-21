@@ -55,6 +55,51 @@ export const inviteTokens = sqliteTable('invite_tokens', {
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
 
+// Player Goals -- one row per player per game
+export const playerGoals = sqliteTable('player_goals', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  gameId: integer('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  goals: integer('goals').notNull().default(0),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+  updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`),
+}, (table) => [
+  uniqueIndex('player_goals_game_user_unique').on(table.gameId, table.userId),
+]);
+
+// MVP Votes -- one vote per voter per game, immutable
+export const mvpVotes = sqliteTable('mvp_votes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  gameId: integer('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  voterId: integer('voter_id').notNull().references(() => users.id),
+  voteeId: integer('votee_id').notNull().references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+}, (table) => [
+  uniqueIndex('mvp_votes_game_voter_unique').on(table.gameId, table.voterId),
+]);
+
+// Seasons -- admin-created periods for ranking segmentation
+export const seasons = sqliteTable('seasons', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  startDate: text('start_date').notNull(),
+  endDate: text('end_date'),
+  createdBy: integer('created_by').notNull().references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});
+
+// Score Change History -- audit trail for dispute transparency
+export const scoreChangeHistory = sqliteTable('score_change_history', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  gameId: integer('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  changedBy: integer('changed_by').notNull().references(() => users.id),
+  fieldChanged: text('field_changed').notNull(),
+  oldValue: text('old_value'),
+  newValue: text('new_value').notNull(),
+  targetUserId: integer('target_user_id').references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});
+
 // Verification Tokens table (email verification + password reset)
 export const verificationTokens = sqliteTable('verification_tokens', {
   id: integer('id').primaryKey({ autoIncrement: true }),
