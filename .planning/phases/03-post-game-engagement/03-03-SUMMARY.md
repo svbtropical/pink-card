@@ -81,7 +81,7 @@ Each task was committed atomically:
 1. **Task 1: Rankings tab, RankingsView, SeasonSelector, and enhanced history cards** - `6357cca` (feat)
 2. **Task 2: Verify complete post-game engagement feature** - `d61bc7f` (fix -- verification fixes and Spanish translation)
 
-**Plan metadata:** TBD (docs: complete plan)
+**Plan metadata:** `3adba54` (docs: complete plan)
 
 ## Files Created/Modified
 - `frontend/src/lib/components/RankingsView.svelte` - Leaderboard display with three ranking categories and season filtering

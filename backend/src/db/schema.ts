@@ -28,6 +28,8 @@ export const games = sqliteTable('games', {
   scoreHome: integer('score_home'),
   scoreAway: integer('score_away'),
   result: text('result'),
+  captainHomeId: integer('captain_home_id').references(() => users.id),
+  captainAwayId: integer('captain_away_id').references(() => users.id),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
   updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`),
 });

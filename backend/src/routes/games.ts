@@ -155,10 +155,24 @@ gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Resp
               )
             );
 
+          // Resolve captain names for training games
+          let captainHomeName: string | null = null;
+          let captainAwayName: string | null = null;
+          if (game.captainHomeId) {
+            const [ch] = await db.select({ displayName: users.displayName }).from(users).where(eq(users.id, game.captainHomeId));
+            captainHomeName = ch?.displayName ?? null;
+          }
+          if (game.captainAwayId) {
+            const [ca] = await db.select({ displayName: users.displayName }).from(users).where(eq(users.id, game.captainAwayId));
+            captainAwayName = ca?.displayName ?? null;
+          }
+
           return {
             ...base,
             mvpWinnerName,
             currentUserHasStats: !!goalsEntry,
+            captainHomeName,
+            captainAwayName,
           };
         }
 
@@ -265,6 +279,18 @@ gamesRouter.get('/:id', isAuthenticated, isVerified, async (req: Request, res: R
     const confirmedCountNum = Number(confirmedCount);
     const waitlistCountNum = Number(waitlistCount);
 
+    // Resolve captain names for training games
+    let captainHomeName: string | null = null;
+    let captainAwayName: string | null = null;
+    if (game.captainHomeId) {
+      const [ch] = await db.select({ displayName: users.displayName }).from(users).where(eq(users.id, game.captainHomeId));
+      captainHomeName = ch?.displayName ?? null;
+    }
+    if (game.captainAwayId) {
+      const [ca] = await db.select({ displayName: users.displayName }).from(users).where(eq(users.id, game.captainAwayId));
+      captainAwayName = ca?.displayName ?? null;
+    }
+
     res.json({
       ...game,
       confirmedCount: confirmedCountNum,
@@ -274,6 +300,8 @@ gamesRouter.get('/:id', isAuthenticated, isVerified, async (req: Request, res: R
       confirmedPlayers,
       waitlistedPlayers,
       currentUserStatus: currentUserEntry?.status ?? null,
+      captainHomeName,
+      captainAwayName,
     });
   } catch (error) {
     console.error('Error getting game:', error);

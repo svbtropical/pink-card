@@ -96,7 +96,7 @@
     <!-- Attendance list -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
       <h3 class="text-sm font-semibold text-gray-700 mb-3">
-        Asistencia ({game.confirmedPlayers.length})
+        Jugadores ({game.confirmedPlayers.length})
       </h3>
       <div class="space-y-1.5">
         {#each game.confirmedPlayers as player}

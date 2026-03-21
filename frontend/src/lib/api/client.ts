@@ -27,6 +27,8 @@ export interface Game {
   minPlayers: number;
   mvpWinnerName?: string | null;
   currentUserHasStats?: boolean;
+  captainHomeName?: string | null;
+  captainAwayName?: string | null;
 }
 
 export interface ConfirmedPlayer {

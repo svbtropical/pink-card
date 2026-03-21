@@ -111,13 +111,23 @@
               <div class="flex items-center gap-2">
                 <p class="text-sm font-medium text-gray-900">{formatShortDate(game.date)}</p>
                 {#if game.scoreHome !== null && game.scoreAway !== null}
-                  <span class="text-sm font-semibold text-gray-700">{game.scoreHome} - {game.scoreAway}</span>
-                  {#if game.result === 'W'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">V</span>
-                  {:else if game.result === 'D'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">E</span>
-                  {:else if game.result === 'L'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">D</span>
+                  {#if game.category === 'training'}
+                    {#if game.captainHomeName}
+                      <span class="text-xs text-green-700 font-medium">{game.captainHomeName}</span>
+                    {/if}
+                    <span class="text-sm font-semibold text-gray-700">{game.scoreHome} - {game.scoreAway}</span>
+                    {#if game.captainAwayName}
+                      <span class="text-xs text-red-600 font-medium">{game.captainAwayName}</span>
+                    {/if}
+                  {:else}
+                    <span class="text-sm font-semibold text-gray-700">{game.scoreHome} - {game.scoreAway}</span>
+                    {#if game.result === 'W'}
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">V</span>
+                    {:else if game.result === 'D'}
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">E</span>
+                    {:else if game.result === 'L'}
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">D</span>
+                    {/if}
                   {/if}
                 {/if}
               </div>

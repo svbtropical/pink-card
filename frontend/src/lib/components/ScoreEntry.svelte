@@ -57,16 +57,30 @@
   <h3 class="text-sm font-semibold text-gray-700 mb-3">Resultado</h3>
 
   {#if hasScore && !editing}
-    <div class="flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
-      <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
-      <span class="text-lg text-gray-400">-</span>
-      <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
-      {#if resultBadge()}
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {resultBadge()!.color}">
-          {resultBadge()!.text}
-        </span>
-      {/if}
-    </div>
+    {#if game.category === 'training' && game.captainHomeName}
+      <div class="flex items-center justify-center gap-3 py-3 bg-gray-50 rounded-lg">
+        <div class="text-center">
+          <span class="block text-xs font-medium text-green-700 mb-1">Equipo {game.captainHomeName}</span>
+          <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
+        </div>
+        <span class="text-lg text-gray-400">-</span>
+        <div class="text-center">
+          <span class="block text-xs font-medium text-red-600 mb-1">Equipo {game.captainAwayName}</span>
+          <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
+        </div>
+      </div>
+    {:else}
+      <div class="flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
+        <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
+        <span class="text-lg text-gray-400">-</span>
+        <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
+        {#if resultBadge()}
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {resultBadge()!.color}">
+            {resultBadge()!.text}
+          </span>
+        {/if}
+      </div>
+    {/if}
     <button
       onclick={startEdit}
       class="mt-2 text-xs text-green-600 hover:text-green-700 font-medium"
@@ -76,7 +90,7 @@
   {:else}
     <div class="flex items-center justify-center gap-3">
       <div class="text-center">
-        <label for="score-home" class="block text-xs text-gray-500 mb-1">Local</label>
+        <label for="score-home" class="block text-xs text-gray-500 mb-1">{game.category === 'training' ? (game.captainHomeName ? `Equipo ${game.captainHomeName}` : 'Equipo A') : 'Local'}</label>
         <input
           id="score-home"
           type="number"
@@ -88,7 +102,7 @@
       </div>
       <span class="text-lg text-gray-400 mt-5">-</span>
       <div class="text-center">
-        <label for="score-away" class="block text-xs text-gray-500 mb-1">Visitante</label>
+        <label for="score-away" class="block text-xs text-gray-500 mb-1">{game.category === 'training' ? (game.captainAwayName ? `Equipo ${game.captainAwayName}` : 'Equipo B') : 'Visitante'}</label>
         <input
           id="score-away"
           type="number"
