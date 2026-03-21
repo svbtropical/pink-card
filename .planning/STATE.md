@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in-progress
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-03-20T16:26:05Z"
-last_activity: 2026-03-20 -- Phase 2 Plan 1 complete, notification backend implemented
+status: completed
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-03-21T16:16:52.407Z"
+last_activity: 2026-03-21 -- Phase 2 complete, notification frontend (settings + unsubscribe) implemented
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
-  percent: 87
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-13)
 ## Current Position
 
 Phase: 2 of 4 (Email Notifications)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-03-20 -- Phase 2 Plan 1 complete, notification backend implemented
+Plan: 2 of 2 in current phase (COMPLETE)
+Status: Phase 2 Complete
+Last activity: 2026-03-21 -- Phase 2 complete, notification frontend (settings + unsubscribe) implemented
 
-Progress: [████████░░] 87%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [████████░░] 87%
 | Phase 01 P05 | 17min | 2 tasks | 9 files |
 | Phase 01 P06 | 3min | 1 task | 4 files |
 | Phase 02 P01 | 17min | 2 tasks | 9 files |
+| Phase 02 P02 | 3min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,8 @@ Recent decisions affecting current work:
 - [02-01]: In-memory Map-based debounce with 30s window for threshold/promotion notifications
 - [02-01]: Unsubscribe at /api/settings/unsubscribe with no auth -- HMAC validates identity
 - [02-01]: Waitlist promotion sends individual email via emails.send rather than batch.send
+- [Phase 02]: Unsubscribe page is public (no auth) -- added to layout auth guard allowlist
+- [Phase 02]: Settings toggle uses optimistic UI with brief Guardado success flash
 
 ### Pending Todos
 
@@ -104,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T16:26:05Z
-Stopped at: Completed 02-01-PLAN.md
-Resume file: .planning/phases/02-email-notifications/02-01-SUMMARY.md
+Last session: 2026-03-21T16:16:52.389Z
+Stopped at: Completed 02-02-PLAN.md
+Resume file: None

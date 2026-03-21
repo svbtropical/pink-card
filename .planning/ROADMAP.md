@@ -13,7 +13,7 @@ This roadmap delivers a futsal team coordination platform in four phases. Phase 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Core Coordination Loop** - Dual auth (Google OAuth2 + email/password with verification), game management, and roster with cap/waitlist so players can see games, join, and know if there are enough people (completed 2026-03-20)
-- [ ] **Phase 2: Email Notifications** - Transactional emails that pull players back to the app when games are created, thresholds change, or they get promoted from waitlist
+- [x] **Phase 2: Email Notifications** - Transactional emails that pull players back to the app when games are created, thresholds change, or they get promoted from waitlist (completed 2026-03-21)
 - [ ] **Phase 3: Post-Game Engagement** - Self-reported stats, MVP voting, cumulative rankings, and leaderboards
 - [ ] **Phase 4: Automation and Team Generation** - Recurring schedule automation and random/balanced team generators with hidden tiers
 
@@ -92,6 +92,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Coordination Loop | 6/6 | Complete   | 2026-03-20 |
-| 2. Email Notifications | 0/2 | Not started | - |
+| 2. Email Notifications | 2/2 | Complete   | 2026-03-21 |
 | 3. Post-Game Engagement | 0/1 | Not started | - |
 | 4. Automation and Team Generation | 0/1 | Not started | - |
