@@ -50,6 +50,66 @@ export interface GameDetail extends Game {
   currentUserStatus: 'confirmed' | 'waitlisted' | null;
 }
 
+export interface PlayerGoalEntry {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  goals: number;
+}
+
+export interface MvpVoteEntry {
+  voterId: number;
+  voterName: string;
+  voteeId: number;
+  voteeName: string;
+}
+
+export interface MvpWinner {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  voteCount: number;
+}
+
+export interface GameStats {
+  score: { scoreHome: number | null; scoreAway: number | null; result: string | null };
+  playerGoals: PlayerGoalEntry[];
+  mvpVotes: MvpVoteEntry[];
+  mvpWinners: MvpWinner[];
+}
+
+export interface ScoreChangeEntry {
+  id: number;
+  fieldChanged: string;
+  oldValue: string | null;
+  newValue: string;
+  changedBy: number;
+  displayName: string;
+  createdAt: string;
+}
+
+export interface Season {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string | null;
+  createdBy: number;
+  createdAt: string;
+}
+
+export interface RankingEntry {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  count: number;
+}
+
+export interface Rankings {
+  gamesPlayed: RankingEntry[];
+  topScorers: RankingEntry[];
+  mostMvps: RankingEntry[];
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...options,
@@ -178,4 +238,48 @@ export const api = {
   // Unsubscribe (no auth needed -- uses token)
   unsubscribe: (token: string) =>
     apiFetch<{ message: string }>(`/settings/unsubscribe?token=${token}`),
+
+  // Stats
+  submitScore: (gameId: number, scoreHome: number, scoreAway: number) =>
+    apiFetch<Game>(`/games/${gameId}/score`, {
+      method: 'POST',
+      body: JSON.stringify({ scoreHome, scoreAway }),
+    }),
+
+  getScoreHistory: (gameId: number) =>
+    apiFetch<ScoreChangeEntry[]>(`/games/${gameId}/score-history`),
+
+  submitGoals: (gameId: number, goals: number) =>
+    apiFetch<{ id: number; gameId: number; userId: number; goals: number }>(`/games/${gameId}/goals`, {
+      method: 'POST',
+      body: JSON.stringify({ goals }),
+    }),
+
+  adminEditGoals: (gameId: number, userId: number, goals: number) =>
+    apiFetch<{ id: number; gameId: number; userId: number; goals: number }>(`/games/${gameId}/goals/${userId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ goals }),
+    }),
+
+  castMvpVote: (gameId: number, voteeId: number) =>
+    apiFetch<{ id: number; gameId: number; voterId: number; voteeId: number }>(`/games/${gameId}/mvp-vote`, {
+      method: 'POST',
+      body: JSON.stringify({ voteeId }),
+    }),
+
+  getGameStats: (gameId: number) =>
+    apiFetch<GameStats>(`/games/${gameId}/stats`),
+
+  // Rankings
+  getRankings: (season: 'all' | number = 'all') =>
+    apiFetch<Rankings>(`/rankings?season=${season}`),
+
+  getSeasons: () =>
+    apiFetch<Season[]>('/seasons'),
+
+  createSeason: (name: string, startDate: string) =>
+    apiFetch<Season>('/seasons', {
+      method: 'POST',
+      body: JSON.stringify({ name, startDate }),
+    }),
 };
