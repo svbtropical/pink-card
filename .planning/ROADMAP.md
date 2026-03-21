@@ -65,10 +65,12 @@ Plans:
   2. All attendees can vote for the best player of a game (cannot vote for themselves) and the MVP winner is stored
   3. Any player can view cumulative stats per player: games played, total goals, victories, and MVP awards
   4. Any player can view ranking leaderboards for most games played, top scorer, and most MVPs
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
+- [ ] 03-01-PLAN.md -- Backend schema (4 new tables), stats API (score/goals/MVP endpoints), rankings API (leaderboards/seasons)
+- [ ] 03-02-PLAN.md -- Post-game detail page with inline score entry, goal reporting, and MVP voting components
+- [ ] 03-03-PLAN.md -- Rankings tab with leaderboards and season filtering, enhanced history cards, human verification
 
 ### Phase 4: Automation and Team Generation
 **Goal**: Admins can automate recurring game creation and generate fair teams -- randomly or balanced by hidden skill tiers -- removing manual coordination overhead on game day
@@ -93,5 +95,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Core Coordination Loop | 6/6 | Complete   | 2026-03-20 |
 | 2. Email Notifications | 2/2 | Complete   | 2026-03-21 |
-| 3. Post-Game Engagement | 0/1 | Not started | - |
+| 3. Post-Game Engagement | 0/3 | Not started | - |
 | 4. Automation and Team Generation | 0/1 | Not started | - |
