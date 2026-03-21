@@ -50,12 +50,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Stats & Engagement
 
-- [ ] **STAT-01**: After a game, players can self-report their goals scored
-- [ ] **STAT-02**: Game result (win/draw/loss) is recorded
-- [ ] **STAT-03**: All attendees can vote for best player (MVP) of the game (cannot vote for self)
-- [ ] **STAT-04**: MVP votes are tallied and the winner is stored per game
-- [ ] **STAT-05**: Cumulative stats tracked per player: games played, goals scored, victories, MVP awards
-- [ ] **STAT-06**: Ranking leaderboards: most games played, top scorer, most MVPs
+- [x] **STAT-01**: After a game, players can self-report their goals scored
+- [x] **STAT-02**: Game result (win/draw/loss) is recorded
+- [x] **STAT-03**: All attendees can vote for best player (MVP) of the game (cannot vote for self)
+- [x] **STAT-04**: MVP votes are tallied and the winner is stored per game
+- [x] **STAT-05**: Cumulative stats tracked per player: games played, goals scored, victories, MVP awards
+- [x] **STAT-06**: Ranking leaderboards: most games played, top scorer, most MVPs
 
 ### Team Generation
 
@@ -125,12 +125,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NOTF-02 | Phase 2 | Complete |
 | NOTF-03 | Phase 2 | Complete |
 | NOTF-04 | Phase 2 | Complete |
-| STAT-01 | Phase 3 | Pending |
-| STAT-02 | Phase 3 | Pending |
-| STAT-03 | Phase 3 | Pending |
-| STAT-04 | Phase 3 | Pending |
-| STAT-05 | Phase 3 | Pending |
-| STAT-06 | Phase 3 | Pending |
+| STAT-01 | Phase 3 | Complete |
+| STAT-02 | Phase 3 | Complete |
+| STAT-03 | Phase 3 | Complete |
+| STAT-04 | Phase 3 | Complete |
+| STAT-05 | Phase 3 | Complete |
+| STAT-06 | Phase 3 | Complete |
 | TEAM-01 | Phase 4 | Pending |
 | TEAM-02 | Phase 4 | Pending |
 | TEAM-03 | Phase 4 | Pending |

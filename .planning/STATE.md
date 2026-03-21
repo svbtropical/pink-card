@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 3 context gathered
-last_updated: "2026-03-21T17:01:27.569Z"
-last_activity: 2026-03-21 -- Phase 2 complete, notification frontend (settings + unsubscribe) implemented
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-03-21T17:27:03.257Z"
+last_activity: 2026-03-21 -- Phase 3 Plan 1 complete, backend schema + stats/rankings API
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 11
+  completed_plans: 9
   percent: 100
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-13)
 
 **Core value:** Players can quickly see upcoming games, join them, and know whether there are enough people to play
-**Current focus:** Phase 2: Email Notifications
+**Current focus:** Phase 3: Post-Game Engagement
 
 ## Current Position
 
-Phase: 2 of 4 (Email Notifications)
-Plan: 2 of 2 in current phase (COMPLETE)
-Status: Phase 2 Complete
-Last activity: 2026-03-21 -- Phase 2 complete, notification frontend (settings + unsubscribe) implemented
+Phase: 3 of 4 (Post-Game Engagement)
+Plan: 1 of 3 in current phase
+Status: In Progress
+Last activity: 2026-03-21 -- Phase 3 Plan 1 complete, backend schema + stats/rankings API
 
 Progress: [██████████] 100%
 
@@ -54,6 +54,7 @@ Progress: [██████████] 100%
 | Phase 01 P06 | 3min | 1 task | 4 files |
 | Phase 02 P01 | 17min | 2 tasks | 9 files |
 | Phase 02 P02 | 3min | 3 tasks | 5 files |
+| Phase 03 P01 | 6min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,9 @@ Recent decisions affecting current work:
 - [02-01]: Waitlist promotion sends individual email via emails.send rather than batch.send
 - [Phase 02]: Unsubscribe page is public (no auth) -- added to layout auth guard allowlist
 - [Phase 02]: Settings toggle uses optimistic UI with brief Guardado success flash
+- [Phase 03]: Auto-transition game status on API access when date is past (no cron)
+- [Phase 03]: MVP winners computed at query time from votes (no denormalization)
+- [Phase 03]: Goals upsert via INSERT ON CONFLICT DO UPDATE for idempotent self-reporting
 
 ### Pending Todos
 
@@ -107,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-21T17:01:27.565Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-post-game-engagement/03-CONTEXT.md
+Last session: 2026-03-21T17:27:03.242Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
