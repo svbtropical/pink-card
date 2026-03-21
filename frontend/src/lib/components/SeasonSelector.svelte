@@ -24,12 +24,12 @@
       const created = await api.createSeason(newName.trim(), isoDate);
       seasons = [created, ...seasons];
       selectedSeason = created.id;
-      showToast('Season created', 'success');
+      showToast('Temporada creada', 'success');
       newName = '';
       newStartDate = '';
       showNewForm = false;
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to create season', 'error');
+      showToast(e instanceof Error ? e.message : 'Error al crear temporada', 'error');
     } finally {
       creating = false;
     }
@@ -45,7 +45,7 @@
           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
       onclick={() => selectedSeason = 'all'}
     >
-      All-time
+      Todos los tiempos
     </button>
     {#each seasons as season (season.id)}
       <button
@@ -63,7 +63,7 @@
         class="px-2.5 py-1.5 text-xs font-medium rounded-full border border-dashed border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-500 transition-colors"
         onclick={() => showNewForm = true}
       >
-        + New Season
+        + Nueva temporada
       </button>
     {/if}
   </div>
@@ -71,17 +71,17 @@
   {#if showNewForm}
     <div class="mt-3 flex items-end gap-2">
       <div class="flex-1">
-        <label for="season-name" class="block text-xs text-gray-500 mb-1">Name</label>
+        <label for="season-name" class="block text-xs text-gray-500 mb-1">Nombre</label>
         <input
           id="season-name"
           type="text"
           bind:value={newName}
-          placeholder="e.g. Spring 2026"
+          placeholder="ej. Primavera 2026"
           class="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
         />
       </div>
       <div>
-        <label for="season-start" class="block text-xs text-gray-500 mb-1">Start date</label>
+        <label for="season-start" class="block text-xs text-gray-500 mb-1">Fecha de inicio</label>
         <input
           id="season-start"
           type="date"
@@ -94,13 +94,13 @@
         disabled={creating || !newName.trim() || !newStartDate}
         class="px-3 py-1.5 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
       >
-        {creating ? '...' : 'Create'}
+        {creating ? '...' : 'Crear'}
       </button>
       <button
         onclick={() => { showNewForm = false; newName = ''; newStartDate = ''; }}
         class="px-3 py-1.5 text-sm text-gray-500 hover:text-gray-700"
       >
-        Cancel
+        Cancelar
       </button>
     </div>
   {/if}

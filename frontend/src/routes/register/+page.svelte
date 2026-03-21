@@ -19,11 +19,11 @@
   });
 
   function validate(): string | null {
-    if (!displayName.trim()) return 'Display name is required';
-    if (!email.trim()) return 'Email is required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Please enter a valid email address';
-    if (password.length < 8) return 'Password must be at least 8 characters';
-    if (password !== confirmPassword) return 'Passwords do not match';
+    if (!displayName.trim()) return 'El nombre es obligatorio';
+    if (!email.trim()) return 'El correo electronico es obligatorio';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Introduce un correo electronico valido';
+    if (password.length < 8) return 'La contrasena debe tener al menos 8 caracteres';
+    if (password !== confirmPassword) return 'Las contrasenas no coinciden';
     return null;
   }
 
@@ -41,10 +41,10 @@
     try {
       const inviteToken = $page.url.searchParams.get('invite') || undefined;
       await authStore.register(email, password, displayName.trim(), inviteToken);
-      showToast('Registration successful! Check your email.', 'success');
+      showToast('Registro exitoso! Revisa tu correo.', 'success');
       goto('/verify-email?pending=true');
     } catch (err) {
-      errorMsg = err instanceof Error ? err.message : 'Registration failed';
+      errorMsg = err instanceof Error ? err.message : 'Error al registrarse';
     } finally {
       submitting = false;
     }
@@ -54,7 +54,7 @@
 <div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
   <div class="w-full max-w-md">
     <div class="bg-white rounded-xl shadow-md p-8">
-      <h1 class="text-2xl font-bold text-center text-gray-900 mb-6">Create Account</h1>
+      <h1 class="text-2xl font-bold text-center text-gray-900 mb-6">Crear cuenta</h1>
 
       <!-- Google OAuth -->
       <a
@@ -67,13 +67,13 @@
           <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
         </svg>
-        Sign up with Google
+        Registrarse con Google
       </a>
 
       <!-- Divider -->
       <div class="flex items-center gap-3 my-6">
         <div class="flex-1 h-px bg-gray-200"></div>
-        <span class="text-sm text-gray-400">or</span>
+        <span class="text-sm text-gray-400">o</span>
         <div class="flex-1 h-px bg-gray-200"></div>
       </div>
 
@@ -86,31 +86,31 @@
         {/if}
 
         <div>
-          <label for="displayName" class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+          <label for="displayName" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
           <input
             id="displayName"
             type="text"
             bind:value={displayName}
             required
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            placeholder="Your name"
+            placeholder="Tu nombre"
           />
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo electronico</label>
           <input
             id="email"
             type="email"
             bind:value={email}
             required
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            placeholder="your@email.com"
+            placeholder="tu@correo.com"
           />
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contrasena</label>
           <input
             id="password"
             type="password"
@@ -118,19 +118,19 @@
             required
             minlength="8"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            placeholder="Min 8 characters"
+            placeholder="Minimo 8 caracteres"
           />
         </div>
 
         <div>
-          <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+          <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirmar contrasena</label>
           <input
             id="confirmPassword"
             type="password"
             bind:value={confirmPassword}
             required
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            placeholder="Repeat your password"
+            placeholder="Repite tu contrasena"
           />
         </div>
 
@@ -142,13 +142,13 @@
           {#if submitting}
             <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
           {/if}
-          Create Account
+          Crear cuenta
         </button>
       </form>
 
       <div class="mt-6 text-center text-sm text-gray-600">
-        Already have an account?
-        <a href="/login" class="text-green-600 font-medium hover:text-green-700">Log in</a>
+        ¿Ya tienes cuenta?
+        <a href="/login" class="text-green-600 font-medium hover:text-green-700">Iniciar sesion</a>
       </div>
     </div>
   </div>

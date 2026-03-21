@@ -31,16 +31,16 @@
     e.preventDefault();
     errorMsg = '';
     if (!requestEmail.trim()) {
-      errorMsg = 'Please enter your email address';
+      errorMsg = 'Introduce tu correo electronico';
       return;
     }
     requestSubmitting = true;
     try {
       await api.requestPasswordReset(requestEmail);
       requestSent = true;
-      showToast('If an account exists with that email, a reset link has been sent.', 'info');
+      showToast('Si existe una cuenta con ese correo, te hemos enviado un enlace.', 'info');
     } catch (err) {
-      errorMsg = err instanceof Error ? err.message : 'Failed to send reset email';
+      errorMsg = err instanceof Error ? err.message : 'Error al enviar el correo de recuperacion';
     } finally {
       requestSubmitting = false;
     }
@@ -51,15 +51,15 @@
     errorMsg = '';
 
     if (newPassword.length < 8) {
-      errorMsg = 'Password must be at least 8 characters';
+      errorMsg = 'La contrasena debe tener al menos 8 caracteres';
       return;
     }
     if (newPassword !== confirmPassword) {
-      errorMsg = 'Passwords do not match';
+      errorMsg = 'Las contrasenas no coinciden';
       return;
     }
     if (!token) {
-      errorMsg = 'Missing reset token';
+      errorMsg = 'Falta el token de recuperacion';
       return;
     }
 
@@ -67,9 +67,9 @@
     try {
       await api.resetPassword(token, newPassword);
       resetSuccess = true;
-      showToast('Password updated successfully!', 'success');
+      showToast('Contrasena actualizada correctamente!', 'success');
     } catch (err) {
-      errorMsg = err instanceof Error ? err.message : 'Password reset failed';
+      errorMsg = err instanceof Error ? err.message : 'Error al restablecer la contrasena';
     } finally {
       resetSubmitting = false;
     }
@@ -87,17 +87,17 @@
             <svg class="w-16 h-16 mx-auto text-green-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <h1 class="text-2xl font-bold text-gray-900 mb-2">Password Updated!</h1>
-            <p class="text-gray-600 mb-6">Your password has been reset. You can now log in with your new password.</p>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Contrasena actualizada!</h1>
+            <p class="text-gray-600 mb-6">Tu contrasena ha sido restablecida. Ya puedes iniciar sesion con tu nueva contrasena.</p>
             <a
               href="/login"
               class="inline-block px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors"
             >
-              Go to Login
+              Ir a iniciar sesion
             </a>
           </div>
         {:else}
-          <h1 class="text-2xl font-bold text-center text-gray-900 mb-6">Set New Password</h1>
+          <h1 class="text-2xl font-bold text-center text-gray-900 mb-6">Nueva contrasena</h1>
 
           <form onsubmit={handleResetPassword} class="space-y-4">
             {#if errorMsg}
@@ -107,7 +107,7 @@
             {/if}
 
             <div>
-              <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+              <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-1">Nueva contrasena</label>
               <input
                 id="newPassword"
                 type="password"
@@ -115,19 +115,19 @@
                 required
                 minlength="8"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Min 8 characters"
+                placeholder="Minimo 8 caracteres"
               />
             </div>
 
             <div>
-              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirmar contrasena</label>
               <input
                 id="confirmPassword"
                 type="password"
                 bind:value={confirmPassword}
                 required
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="Repeat your password"
+                placeholder="Repite tu contrasena"
               />
             </div>
 
@@ -139,7 +139,7 @@
               {#if resetSubmitting}
                 <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               {/if}
-              Reset Password
+              Restablecer contrasena
             </button>
           </form>
         {/if}
@@ -151,18 +151,18 @@
             <svg class="w-16 h-16 mx-auto text-green-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
-            <h1 class="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h1>
-            <p class="text-gray-600 mb-6">If an account exists with that email, we've sent a password reset link.</p>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Revisa tu correo</h1>
+            <p class="text-gray-600 mb-6">Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contrasena.</p>
             <a
               href="/login"
               class="text-green-600 font-medium hover:text-green-700"
             >
-              Back to Login
+              Volver a iniciar sesion
             </a>
           </div>
         {:else}
-          <h1 class="text-2xl font-bold text-center text-gray-900 mb-2">Forgot Password?</h1>
-          <p class="text-center text-gray-600 mb-6">Enter your email and we'll send you a reset link.</p>
+          <h1 class="text-2xl font-bold text-center text-gray-900 mb-2">¿Olvidaste tu contrasena?</h1>
+          <p class="text-center text-gray-600 mb-6">Introduce tu correo y te enviaremos un enlace para restablecerla.</p>
 
           <form onsubmit={handleRequestReset} class="space-y-4">
             {#if errorMsg}
@@ -172,14 +172,14 @@
             {/if}
 
             <div>
-              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo electronico</label>
               <input
                 id="email"
                 type="email"
                 bind:value={requestEmail}
                 required
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="your@email.com"
+                placeholder="tu@correo.com"
               />
             </div>
 
@@ -191,12 +191,12 @@
               {#if requestSubmitting}
                 <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               {/if}
-              Send Reset Link
+              Enviar enlace
             </button>
           </form>
 
           <div class="mt-6 text-center">
-            <a href="/login" class="text-sm text-green-600 hover:text-green-700">Back to Login</a>
+            <a href="/login" class="text-sm text-green-600 hover:text-green-700">Volver a iniciar sesion</a>
           </div>
         {/if}
       {/if}

@@ -82,13 +82,13 @@
             </div>
           {/if}
         {:else}
-          <span class="text-xs text-gray-400">No players yet</span>
+          <span class="text-xs text-gray-400">Sin jugadores aún</span>
         {/if}
       </div>
 
       <!-- Ball count indicator -->
       {#if game.confirmedCount > 0}
-        <div class="flex items-center gap-1 text-xs text-gray-500" title="Balls being brought">
+        <div class="flex items-center gap-1 text-xs text-gray-500" title="Balones confirmados">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22"/>

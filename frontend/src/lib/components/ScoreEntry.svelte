@@ -25,9 +25,9 @@
   let resultBadge = $derived(() => {
     if (!game.result) return null;
     switch (game.result) {
-      case 'W': return { text: 'Win', color: 'bg-green-100 text-green-700' };
-      case 'D': return { text: 'Draw', color: 'bg-gray-100 text-gray-700' };
-      case 'L': return { text: 'Loss', color: 'bg-red-100 text-red-700' };
+      case 'W': return { text: 'Victoria', color: 'bg-green-100 text-green-700' };
+      case 'D': return { text: 'Empate', color: 'bg-gray-100 text-gray-700' };
+      case 'L': return { text: 'Derrota', color: 'bg-red-100 text-red-700' };
       default: return null;
     }
   });
@@ -42,11 +42,11 @@
     saving = true;
     try {
       await api.submitScore(game.id, scoreHome, scoreAway);
-      showToast('Score saved', 'success');
+      showToast('Resultado guardado', 'success');
       editing = false;
       onScoreUpdated();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to save score', 'error');
+      showToast(e instanceof Error ? e.message : 'Error al guardar resultado', 'error');
     } finally {
       saving = false;
     }
@@ -54,7 +54,7 @@
 </script>
 
 <div>
-  <h3 class="text-sm font-semibold text-gray-700 mb-3">Score</h3>
+  <h3 class="text-sm font-semibold text-gray-700 mb-3">Resultado</h3>
 
   {#if hasScore && !editing}
     <div class="flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
@@ -71,12 +71,12 @@
       onclick={startEdit}
       class="mt-2 text-xs text-green-600 hover:text-green-700 font-medium"
     >
-      Edit score
+      Editar resultado
     </button>
   {:else}
     <div class="flex items-center justify-center gap-3">
       <div class="text-center">
-        <label for="score-home" class="block text-xs text-gray-500 mb-1">Home</label>
+        <label for="score-home" class="block text-xs text-gray-500 mb-1">Local</label>
         <input
           id="score-home"
           type="number"
@@ -88,7 +88,7 @@
       </div>
       <span class="text-lg text-gray-400 mt-5">-</span>
       <div class="text-center">
-        <label for="score-away" class="block text-xs text-gray-500 mb-1">Away</label>
+        <label for="score-away" class="block text-xs text-gray-500 mb-1">Visitante</label>
         <input
           id="score-away"
           type="number"
@@ -105,7 +105,7 @@
           onclick={() => editing = false}
           class="px-4 py-1.5 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
         >
-          Cancel
+          Cancelar
         </button>
       {/if}
       <button
@@ -113,7 +113,7 @@
         disabled={saving}
         class="px-4 py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
       >
-        {saving ? 'Saving...' : 'Save Score'}
+        {saving ? 'Guardando...' : 'Guardar resultado'}
       </button>
     </div>
   {/if}

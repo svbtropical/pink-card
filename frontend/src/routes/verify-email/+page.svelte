@@ -27,10 +27,10 @@
       try {
         await api.verifyEmail(token);
         mode = 'success';
-        showToast('Email verified successfully!', 'success');
+        showToast('Correo verificado correctamente!', 'success');
       } catch (err) {
         mode = 'error';
-        errorMsg = err instanceof Error ? err.message : 'Verification failed';
+        errorMsg = err instanceof Error ? err.message : 'Error en la verificacion';
       }
     } else if (pending) {
       mode = 'pending';
@@ -39,16 +39,16 @@
 
   async function handleResend() {
     if (!resendEmail.trim()) {
-      errorMsg = 'Please enter your email address';
+      errorMsg = 'Introduce tu correo electronico';
       return;
     }
     resending = true;
     errorMsg = '';
     try {
       await api.resendVerification(resendEmail);
-      showToast('Verification email sent! Check your inbox.', 'success');
+      showToast('Correo de verificacion enviado! Revisa tu bandeja.', 'success');
     } catch (err) {
-      errorMsg = err instanceof Error ? err.message : 'Failed to resend';
+      errorMsg = err instanceof Error ? err.message : 'Error al reenviar';
     } finally {
       resending = false;
     }
@@ -65,13 +65,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
           </svg>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h1>
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Revisa tu correo</h1>
         <p class="text-gray-600 mb-6">
-          We've sent a verification link to your email address. Click the link to verify your account.
+          Te hemos enviado un enlace de verificacion a tu correo. Haz clic en el enlace para verificar tu cuenta.
         </p>
 
         <div class="border-t border-gray-200 pt-6 mt-6">
-          <p class="text-sm text-gray-500 mb-3">Didn't receive the email?</p>
+          <p class="text-sm text-gray-500 mb-3">¿No recibiste el correo?</p>
 
           {#if errorMsg}
             <div class="bg-red-50 text-red-700 text-sm rounded-lg px-4 py-3 mb-3">
@@ -83,7 +83,7 @@
             <input
               type="email"
               bind:value={resendEmail}
-              placeholder="Your email"
+              placeholder="Tu correo"
               class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
             <button
@@ -91,14 +91,14 @@
               disabled={resending}
               class="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
             >
-              {resending ? 'Sending...' : 'Resend'}
+              {resending ? 'Enviando...' : 'Reenviar'}
             </button>
           </div>
         </div>
 
       {:else if mode === 'verifying'}
         <div class="w-8 h-8 mx-auto border-4 border-green-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <h1 class="text-xl font-bold text-gray-900">Verifying your email...</h1>
+        <h1 class="text-xl font-bold text-gray-900">Verificando tu correo...</h1>
 
       {:else if mode === 'success'}
         <div class="mb-4">
@@ -106,13 +106,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900 mb-2">Email Verified!</h1>
-        <p class="text-gray-600 mb-6">Your email has been verified. You can now log in to your account.</p>
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Correo verificado!</h1>
+        <p class="text-gray-600 mb-6">Tu correo ha sido verificado. Ya puedes iniciar sesion.</p>
         <a
           href="/login"
           class="inline-block px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors"
         >
-          Go to Login
+          Ir a iniciar sesion
         </a>
 
       {:else if mode === 'error'}
@@ -121,16 +121,16 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900 mb-2">Verification Failed</h1>
-        <p class="text-red-600 mb-6">{errorMsg || 'The verification link may have expired.'}</p>
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">Error en la verificacion</h1>
+        <p class="text-red-600 mb-6">{errorMsg || 'El enlace de verificacion puede haber expirado.'}</p>
 
         <div class="border-t border-gray-200 pt-6 mt-6">
-          <p class="text-sm text-gray-500 mb-3">Request a new verification link:</p>
+          <p class="text-sm text-gray-500 mb-3">Solicitar un nuevo enlace de verificacion:</p>
           <div class="flex gap-2">
             <input
               type="email"
               bind:value={resendEmail}
-              placeholder="Your email"
+              placeholder="Tu correo"
               class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
             <button
@@ -138,7 +138,7 @@
               disabled={resending}
               class="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
             >
-              {resending ? 'Sending...' : 'Resend'}
+              {resending ? 'Enviando...' : 'Reenviar'}
             </button>
           </div>
         </div>

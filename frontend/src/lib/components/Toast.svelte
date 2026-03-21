@@ -39,7 +39,7 @@
         <button
           class="ml-2 text-white/80 hover:text-white font-bold text-lg leading-none"
           onclick={() => removeToast(toast.id)}
-          aria-label="Dismiss"
+          aria-label="Cerrar"
         >
           &times;
         </button>

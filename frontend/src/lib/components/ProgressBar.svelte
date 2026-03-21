@@ -9,8 +9,8 @@
   let thresholdMet = $derived(confirmedCount >= minPlayers);
   let statusText = $derived(
     thresholdMet
-      ? 'Min reached'
-      : `Need ${minPlayers - confirmedCount} more`
+      ? 'Mínimo alcanzado'
+      : `Faltan ${minPlayers - confirmedCount}`
   );
 </script>
 

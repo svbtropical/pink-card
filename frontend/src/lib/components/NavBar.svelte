@@ -68,7 +68,7 @@
           href="/games"
           class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/games') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
         >
-          Games
+          Partidos
         </a>
 
         {#if authStore.isAdmin}
@@ -76,7 +76,7 @@
             href="/admin/games"
             class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
           >
-            Create Game
+            Crear partido
           </a>
 
           <button
@@ -84,7 +84,7 @@
             disabled={inviteLoading}
             class="px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors disabled:opacity-50"
           >
-            {inviteLoading ? 'Generating...' : 'Invite Link'}
+            {inviteLoading ? 'Generando...' : 'Enlace de invitación'}
           </button>
         {/if}
 
@@ -115,7 +115,7 @@
             onclick={handleLogout}
             class="ml-2 text-sm text-gray-500 hover:text-red-600 transition-colors"
           >
-            Log out
+            Cerrar sesión
           </button>
         </div>
       </div>
@@ -161,7 +161,7 @@
           onclick={() => mobileMenuOpen = false}
           class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
         >
-          Games
+          Partidos
         </a>
 
         {#if authStore.isAdmin}
@@ -170,7 +170,7 @@
             onclick={() => mobileMenuOpen = false}
             class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
           >
-            Create Game
+            Crear partido
           </a>
 
           <button
@@ -178,7 +178,7 @@
             disabled={inviteLoading}
             class="w-full text-left px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-md disabled:opacity-50"
           >
-            {inviteLoading ? 'Generating...' : 'Generate Invite Link'}
+            {inviteLoading ? 'Generando...' : 'Generar enlace de invitación'}
           </button>
         {/if}
 
@@ -194,7 +194,7 @@
           onclick={() => { mobileMenuOpen = false; handleLogout(); }}
           class="w-full text-left px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md"
         >
-          Log out
+          Cerrar sesión
         </button>
       </div>
     {/if}
@@ -207,8 +207,8 @@
   <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick={closeModal} onkeydown={(e) => e.key === 'Escape' && closeModal()}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">Invite Link Generated</h3>
-      <p class="text-sm text-gray-600 mb-4">Share this link to invite new players. It expires in 7 days.</p>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Enlace de invitación generado</h3>
+      <p class="text-sm text-gray-600 mb-4">Comparte este enlace para invitar jugadores. Caduca en 7 días.</p>
 
       <div class="flex gap-2">
         <input
@@ -221,7 +221,7 @@
           onclick={copyInviteUrl}
           class="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors whitespace-nowrap"
         >
-          {inviteCopied ? 'Copied!' : 'Copy'}
+          {inviteCopied ? '¡Copiado!' : 'Copiar'}
         </button>
       </div>
 
@@ -229,7 +229,7 @@
         onclick={closeModal}
         class="mt-4 w-full px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
       >
-        Close
+        Cerrar
       </button>
     </div>
   </div>

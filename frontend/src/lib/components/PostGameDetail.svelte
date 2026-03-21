@@ -38,7 +38,7 @@
 
     {#if game.status === 'cancelled'}
       <div class="px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
-        <p class="text-sm font-medium text-red-700">This game has been cancelled</p>
+        <p class="text-sm font-medium text-red-700">Este partido ha sido cancelado</p>
       </div>
     {/if}
   </div>
@@ -96,7 +96,7 @@
     <!-- Attendance list -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
       <h3 class="text-sm font-semibold text-gray-700 mb-3">
-        Attendance ({game.confirmedPlayers.length})
+        Asistencia ({game.confirmedPlayers.length})
       </h3>
       <div class="space-y-1.5">
         {#each game.confirmedPlayers as player}

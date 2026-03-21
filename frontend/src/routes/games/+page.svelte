@@ -18,7 +18,7 @@
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
-      <h1 class="text-xl font-bold text-gray-900">Games</h1>
+      <h1 class="text-xl font-bold text-gray-900">Partidos</h1>
       {#if authStore.isAdmin}
         <a
           href="/admin/games"
@@ -28,7 +28,7 @@
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          Create Game
+          Crear partido
         </a>
       {/if}
     </div>
@@ -42,7 +42,7 @@
             : 'text-gray-500 hover:text-gray-700'}"
         onclick={() => gamesStore.setActiveTab('upcoming')}
       >
-        Upcoming
+        Próximos
       </button>
       <button
         class="flex-1 py-2 text-sm font-medium rounded-md transition-colors
@@ -51,7 +51,7 @@
             : 'text-gray-500 hover:text-gray-700'}"
         onclick={() => gamesStore.setActiveTab('history')}
       >
-        History
+        Historial
       </button>
       <button
         class="flex-1 py-2 text-sm font-medium rounded-md transition-colors
@@ -60,7 +60,7 @@
             : 'text-gray-500 hover:text-gray-700'}"
         onclick={() => gamesStore.setActiveTab('rankings')}
       >
-        Rankings
+        Clasificación
       </button>
     </div>
 
@@ -81,15 +81,15 @@
           class="text-sm text-green-600 hover:text-green-700 font-medium"
           onclick={() => gamesStore.refresh()}
         >
-          Try again
+          Reintentar
         </button>
       </div>
     {:else if gamesStore.games.length === 0}
       <div class="text-center py-12">
         <p class="text-gray-400 text-sm">
           {gamesStore.activeTab === 'upcoming'
-            ? 'No upcoming games'
-            : 'No past games'}
+            ? 'No hay partidos próximos'
+            : 'No hay partidos anteriores'}
         </p>
       </div>
     {:else if gamesStore.activeTab === 'upcoming'}
@@ -113,11 +113,11 @@
                 {#if game.scoreHome !== null && game.scoreAway !== null}
                   <span class="text-sm font-semibold text-gray-700">{game.scoreHome} - {game.scoreAway}</span>
                   {#if game.result === 'W'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">W</span>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">V</span>
                   {:else if game.result === 'D'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">D</span>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">E</span>
                   {:else if game.result === 'L'}
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">L</span>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">D</span>
                   {/if}
                 {/if}
               </div>
@@ -134,11 +134,11 @@
               </span>
               {#if game.status === 'cancelled'}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                  Cancelled
+                  Cancelado
                 </span>
               {:else if game.currentUserHasStats === false && game.status === 'completed'}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
-                  Log your stats
+                  Registra tus stats
                 </span>
               {/if}
             </div>

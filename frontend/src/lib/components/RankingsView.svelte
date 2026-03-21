@@ -15,7 +15,7 @@
     try {
       rankings = await api.getRankings(season);
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Failed to load rankings';
+      error = e instanceof Error ? e.message : 'Error al cargar clasificación';
     } finally {
       loading = false;
     }
@@ -73,12 +73,12 @@
         class="text-sm text-green-600 hover:text-green-700 font-medium"
         onclick={() => fetchRankings(selectedSeason)}
       >
-        Try again
+        Reintentar
       </button>
     </div>
   {:else if isEmpty}
     <div class="text-center py-12">
-      <p class="text-gray-400 text-sm">No stats recorded yet</p>
+      <p class="text-gray-400 text-sm">Sin estadísticas aún</p>
     </div>
   {:else if rankings}
     <div class="space-y-4">
@@ -89,7 +89,7 @@
             <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
             </svg>
-            Most Games Played
+            Más partidos jugados
           </h3>
           <div class="divide-y divide-gray-50">
             {#each rankings.gamesPlayed as entry, i}
@@ -122,7 +122,7 @@
               <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22"/>
               <line x1="2" y1="12" x2="22" y2="12"/>
             </svg>
-            Top Scorer
+            Máximo goleador
           </h3>
           <div class="divide-y divide-gray-50">
             {#each rankings.topScorers as entry, i}
@@ -152,7 +152,7 @@
             <svg class="w-4 h-4 text-purple-500" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
             </svg>
-            Most MVPs
+            Más MVPs
           </h3>
           <div class="divide-y divide-gray-50">
             {#each rankings.mostMvps as entry, i}

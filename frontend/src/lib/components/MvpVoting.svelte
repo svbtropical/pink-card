@@ -25,11 +25,11 @@
     voting = true;
     try {
       await api.castMvpVote(gameId, voteeId);
-      showToast('MVP vote cast!', 'success');
+      showToast('¡Voto de MVP registrado!', 'success');
       confirmTarget = null;
       onVoteCast();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to cast vote', 'error');
+      showToast(e instanceof Error ? e.message : 'Error al votar', 'error');
     } finally {
       voting = false;
     }
@@ -39,7 +39,7 @@
 <div>
   <h3 class="text-sm font-semibold text-gray-700 mb-3">MVP</h3>
 
-  {#if hasVoted || mvpWinners.length > 0}
+  {#if hasVoted}
     <!-- Winners display -->
     {#if mvpWinners.length > 0}
       <div class="mb-4">
@@ -61,37 +61,37 @@
             {/if}
             <div class="flex-1">
               <p class="text-sm font-semibold text-gray-900">{winner.displayName}</p>
-              <p class="text-xs text-amber-600">{winner.voteCount} {winner.voteCount === 1 ? 'vote' : 'votes'}</p>
+              <p class="text-xs text-amber-600">{winner.voteCount} {winner.voteCount === 1 ? 'voto' : 'votos'}</p>
             </div>
           </div>
         {/each}
         {#if mvpWinners.length > 1}
-          <p class="text-xs text-amber-600 font-medium text-center">Tied for MVP!</p>
+          <p class="text-xs text-amber-600 font-medium text-center">¡Empate en MVP!</p>
         {/if}
       </div>
     {/if}
 
     <!-- Vote breakdown -->
     {#if mvpVotes.length > 0}
-      <p class="text-xs text-gray-500 font-medium mb-2">Vote Breakdown</p>
+      <p class="text-xs text-gray-500 font-medium mb-2">Desglose de votos</p>
       <div class="space-y-1">
         {#each mvpVotes as vote}
           <div class="flex items-center gap-2 py-1.5 px-3 bg-gray-50 rounded text-xs text-gray-600">
             <span class="font-medium text-gray-700">{vote.voterName}</span>
-            <span class="text-gray-400">voted for</span>
+            <span class="text-gray-400">votó por</span>
             <span class="font-medium text-green-700">{vote.voteeName}</span>
           </div>
         {/each}
       </div>
     {:else if hasVoted}
-      <p class="text-xs text-gray-400 italic">Your vote has been recorded. Waiting for more votes.</p>
+      <p class="text-xs text-gray-400 italic">Tu voto ha sido registrado. Esperando más votos.</p>
     {/if}
   {:else}
     <!-- Voting interface -->
-    <p class="text-xs text-gray-500 mb-3">Vote for the best player (your vote is final)</p>
+    <p class="text-xs text-gray-500 mb-3">Vota por el mejor jugador (tu voto es definitivo)</p>
 
     {#if candidates.length === 0}
-      <p class="text-xs text-gray-400 italic">No other attendees to vote for</p>
+      <p class="text-xs text-gray-400 italic">No hay otros asistentes para votar</p>
     {:else}
       <div class="space-y-1.5">
         {#each candidates as player}
@@ -125,23 +125,23 @@
 {#if confirmTarget}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
     <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">Vote for MVP</h3>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Votar MVP</h3>
       <p class="text-sm text-gray-500 mb-4">
-        Vote for <span class="font-medium text-gray-700">{confirmTarget.displayName}</span> as MVP? This cannot be changed.
+        ¿Votar por <span class="font-medium text-gray-700">{confirmTarget.displayName}</span> como MVP? No se puede cambiar.
       </p>
       <div class="flex gap-3">
         <button
           onclick={() => confirmTarget = null}
           class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
         >
-          Cancel
+          Cancelar
         </button>
         <button
           onclick={() => castVote(confirmTarget!.id)}
           disabled={voting}
           class="flex-1 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
         >
-          {voting ? 'Voting...' : 'Confirm Vote'}
+          {voting ? 'Votando...' : 'Confirmar voto'}
         </button>
       </div>
     </div>

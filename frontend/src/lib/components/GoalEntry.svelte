@@ -33,11 +33,11 @@
     savingOwn = true;
     try {
       await api.submitGoals(gameId, ownGoalInput);
-      showToast('Goals saved', 'success');
+      showToast('Goles guardados', 'success');
       editingOwn = false;
       onGoalsUpdated();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to save goals', 'error');
+      showToast(e instanceof Error ? e.message : 'Error al guardar goles', 'error');
     } finally {
       savingOwn = false;
     }
@@ -52,11 +52,11 @@
     savingAdmin = true;
     try {
       await api.adminEditGoals(gameId, userId, adminGoalInput);
-      showToast('Goals updated', 'success');
+      showToast('Goles actualizados', 'success');
       editingPlayerId = null;
       onGoalsUpdated();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to update goals', 'error');
+      showToast(e instanceof Error ? e.message : 'Error al actualizar goles', 'error');
     } finally {
       savingAdmin = false;
     }
@@ -64,11 +64,11 @@
 </script>
 
 <div>
-  <h3 class="text-sm font-semibold text-gray-700 mb-3">Goals</h3>
+  <h3 class="text-sm font-semibold text-gray-700 mb-3">Goles</h3>
 
   <!-- Current user's goals -->
   <div class="mb-4 p-3 bg-green-50 rounded-lg border border-green-100">
-    <p class="text-xs text-green-700 font-medium mb-2">Your goals</p>
+    <p class="text-xs text-green-700 font-medium mb-2">Tus goles</p>
     {#if myGoals && !editingOwn}
       <div class="flex items-center justify-between">
         <span class="text-lg font-bold text-gray-900">{myGoals.goals}</span>
@@ -79,7 +79,7 @@
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
           </svg>
-          Edit
+          Editar
         </button>
       </div>
     {:else}
@@ -96,14 +96,14 @@
           disabled={savingOwn}
           class="px-3 py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
         >
-          {savingOwn ? 'Saving...' : 'Save'}
+          {savingOwn ? 'Guardando...' : 'Guardar'}
         </button>
         {#if myGoals}
           <button
             onclick={() => editingOwn = false}
             class="px-3 py-1.5 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            Cancel
+            Cancelar
           </button>
         {/if}
       </div>
@@ -112,7 +112,7 @@
 
   <!-- Goal scorers list -->
   {#if sortedGoalScorers.length > 0}
-    <p class="text-xs text-gray-500 font-medium mb-2">Goal Scorers</p>
+    <p class="text-xs text-gray-500 font-medium mb-2">Goleadores</p>
     <div class="space-y-1.5">
       {#each sortedGoalScorers as scorer}
         <div class="flex items-center gap-3 py-2 px-3 bg-white rounded-lg border border-gray-100">
@@ -145,13 +145,13 @@
                 disabled={savingAdmin}
                 class="text-xs text-green-600 font-medium disabled:opacity-50"
               >
-                Save
+                Guardar
               </button>
               <button
                 onclick={() => editingPlayerId = null}
                 class="text-xs text-gray-500"
               >
-                Cancel
+                Cancelar
               </button>
             </div>
           {:else}
@@ -160,7 +160,7 @@
               <button
                 onclick={() => startAdminEdit(scorer.userId, scorer.goals)}
                 class="text-gray-400 hover:text-green-600"
-                title="Edit goals"
+                title="Editar goles"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
@@ -172,6 +172,6 @@
       {/each}
     </div>
   {:else}
-    <p class="text-xs text-gray-400 italic">No goals reported yet</p>
+    <p class="text-xs text-gray-400 italic">Sin goles reportados aún</p>
   {/if}
 </div>

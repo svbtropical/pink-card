@@ -13,7 +13,7 @@
 <!-- Confirmed section -->
 <div class="mb-6">
   <h3 class="text-sm font-semibold text-gray-700 mb-3">
-    Confirmed ({confirmed.length}/{maxPlayers})
+    Confirmados ({confirmed.length}/{maxPlayers})
   </h3>
   <div class="space-y-1.5">
     {#each confirmed as player, i}
@@ -34,7 +34,7 @@
         {/if}
         <span class="text-sm text-gray-900 flex-1">{player.displayName}</span>
         {#if player.bringingBall}
-          <span title="Bringing a ball" class="text-amber-500">
+          <span title="Trae balón" class="text-amber-500">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="12" r="10"/>
               <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22" fill="none" stroke="white" stroke-width="1.5"/>
@@ -51,12 +51,12 @@
       <div class="flex items-center gap-3 py-2 px-3 bg-gray-50 rounded-lg border border-dashed border-gray-200">
         <span class="text-xs font-medium text-gray-300 w-5 text-right">{confirmed.length + i + 1}</span>
         <div class="w-7 h-7 rounded-full bg-gray-100"></div>
-        <span class="text-sm text-gray-300 italic">Open slot</span>
+        <span class="text-sm text-gray-300 italic">Lugar libre</span>
       </div>
     {/each}
     {#if emptySlots > 6}
       <p class="text-xs text-gray-400 text-center py-1">
-        +{emptySlots - 6} more open slots
+        +{emptySlots - 6} lugares libres más
       </p>
     {/if}
   </div>
@@ -66,7 +66,7 @@
 {#if waitlisted.length > 0}
   <div>
     <h3 class="text-sm font-semibold text-gray-700 mb-3">
-      Waitlist ({waitlisted.length})
+      En espera ({waitlisted.length})
     </h3>
     <div class="space-y-1.5">
       {#each waitlisted as player}

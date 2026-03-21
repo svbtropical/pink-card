@@ -21,7 +21,7 @@
   let statsLoading = $state(false);
 
   // Derived game state
-  let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled') : false);
+  let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
   let userStatus = $derived(game?.currentUserStatus ?? null);
   let isConfirmed = $derived(userStatus === 'confirmed');
   let isWaitlisted = $derived(userStatus === 'waitlisted');
@@ -39,9 +39,9 @@
   let resultBadge = $derived(() => {
     if (!game?.result) return null;
     switch (game.result) {
-      case 'W': return { text: 'Win', color: 'bg-green-100 text-green-700' };
-      case 'D': return { text: 'Draw', color: 'bg-gray-100 text-gray-700' };
-      case 'L': return { text: 'Loss', color: 'bg-red-100 text-red-700' };
+      case 'W': return { text: 'Victoria', color: 'bg-green-100 text-green-700' };
+      case 'D': return { text: 'Empate', color: 'bg-gray-100 text-gray-700' };
+      case 'L': return { text: 'Derrota', color: 'bg-red-100 text-red-700' };
       default: return null;
     }
   });
@@ -61,7 +61,7 @@
         loadStats();
       }
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Failed to load game';
+      error = e instanceof Error ? e.message : 'No se pudo cargar el partido';
     } finally {
       loading = false;
     }
@@ -104,7 +104,7 @@
           // After refresh, check if status changed
           setTimeout(() => {
             if (game?.currentUserStatus === 'confirmed' && userStatus === 'waitlisted') {
-              showToast("You've been promoted to the confirmed roster!", 'success');
+              showToast("Te han subido a la lista de confirmados!", 'success');
             }
           }, 500);
         }
@@ -130,7 +130,7 @@
       }
       // Check for auto-promotion
       if (prevStatus === 'waitlisted' && game.currentUserStatus === 'confirmed') {
-        showToast("You've been promoted to the confirmed roster!", 'success');
+        showToast("Te han subido a la lista de confirmados!", 'success');
       }
       // Refetch stats for past games
       if (game.status === 'completed' || game.status === 'cancelled') {
@@ -147,13 +147,13 @@
       const result = await api.joinGame(gameId);
       showToast(
         result.status === 'waitlisted'
-          ? `You're on the waitlist (position #${result.position})`
-          : "You've joined the game!",
+          ? `Estás en la lista de espera (posición #${result.position})`
+          : "Te has unido al partido!",
         'success'
       );
       await refreshGameData();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to join', 'error');
+      showToast(e instanceof Error ? e.message : 'No se pudo unir', 'error');
     } finally {
       actionLoading = false;
     }
@@ -163,10 +163,10 @@
     actionLoading = true;
     try {
       await api.leaveGame(gameId);
-      showToast("You've left the game", 'info');
+      showToast("Has salido del partido", 'info');
       await refreshGameData();
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to leave', 'error');
+      showToast(e instanceof Error ? e.message : 'No se pudo salir', 'error');
     } finally {
       actionLoading = false;
     }
@@ -179,7 +179,7 @@
       await api.toggleBall(gameId, newValue);
     } catch (e) {
       bringingBall = !newValue; // Revert
-      showToast('Failed to update ball status', 'error');
+      showToast('No se pudo actualizar el estado del balón', 'error');
     }
   }
 
@@ -187,10 +187,10 @@
     actionLoading = true;
     try {
       await api.cancelGame(gameId);
-      showToast('Game cancelled', 'info');
+      showToast('Partido cancelado', 'info');
       goto('/games');
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Failed to cancel game', 'error');
+      showToast(e instanceof Error ? e.message : 'No se pudo cancelar el partido', 'error');
     } finally {
       actionLoading = false;
       showCancelDialog = false;
@@ -201,11 +201,11 @@
 <div class="min-h-screen bg-gray-50">
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Back button -->
-    <a href="/games" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Back to games list">
+    <a href="/games" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Volver a partidos">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path d="M15 19l-7-7 7-7"/>
       </svg>
-      Back to games
+      Volver a partidos
     </a>
 
     {#if loading}
@@ -237,7 +237,7 @@
           class="text-sm text-green-600 hover:text-green-700 font-medium"
           onclick={() => loadGame()}
         >
-          Try again
+          Reintentar
         </button>
       </div>
     {:else if game}
@@ -281,7 +281,7 @@
           <!-- Ball count -->
           {#if ballCount > 0}
             <p class="text-xs text-gray-500 mb-2">
-              {ballCount} {ballCount === 1 ? 'ball' : 'balls'} being brought
+              {ballCount} {ballCount === 1 ? 'balón confirmado' : 'balones confirmados'}
             </p>
           {/if}
 
@@ -296,7 +296,7 @@
                     ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
                     : 'bg-green-600 text-white hover:bg-green-700'}"
               >
-                {actionLoading ? 'Joining...' : isFull ? 'Join Waitlist' : 'Join Game'}
+                {actionLoading ? 'Uniéndose...' : isFull ? 'Unirse a lista de espera' : 'Unirse al partido'}
               </button>
             {:else if isConfirmed}
               <div class="flex gap-2">
@@ -305,7 +305,7 @@
                   disabled={actionLoading}
                   class="flex-1 py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
                 >
-                  {actionLoading ? 'Leaving...' : 'Leave Game'}
+                  {actionLoading ? 'Saliendo...' : 'Salir del partido'}
                 </button>
                 <button
                   onclick={handleBallToggle}
@@ -313,7 +313,7 @@
                     {bringingBall
                       ? 'border-amber-300 bg-amber-50 text-amber-700'
                       : 'border-gray-300 text-gray-500 hover:bg-gray-50'}"
-                  title={bringingBall ? 'You are bringing a ball' : 'Click to bring a ball'}
+                  title={bringingBall ? 'Vas a traer balón' : 'Toca para traer balón'}
                 >
                   <svg class="w-5 h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
                     <circle cx="12" cy="12" r="10"/>
@@ -321,7 +321,7 @@
                     <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22" fill="none"/>
                     <line x1="2" y1="12" x2="22" y2="12"/>
                   </svg>
-                  {bringingBall ? 'Bringing ball' : 'Bring a ball'}
+                  {bringingBall ? 'Trae balón' : 'Traer balón'}
                 </button>
               </div>
             {:else if isWaitlisted}
@@ -330,7 +330,7 @@
                 disabled={actionLoading}
                 class="w-full py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
               >
-                {actionLoading ? 'Leaving...' : `Leave Waitlist (Position #${waitlistPosition()})`}
+                {actionLoading ? 'Saliendo...' : `Salir de espera (Posición #${waitlistPosition()})`}
               </button>
             {/if}
           </div>
@@ -342,13 +342,13 @@
                 href="/admin/games?edit={game.id}"
                 class="flex-1 py-2 text-center text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                Edit Game
+                Editar partido
               </a>
               <button
                 onclick={() => showCancelDialog = true}
                 class="flex-1 py-2 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
               >
-                Cancel Game
+                Cancelar partido
               </button>
             </div>
           {/if}
@@ -371,23 +371,23 @@
 {#if showCancelDialog}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
     <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">Cancel Game?</h3>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">¿Cancelar partido?</h3>
       <p class="text-sm text-gray-500 mb-4">
-        This will cancel the game and notify all joined players. This action cannot be undone.
+        Se cancelará el partido y se notificará a todos los jugadores. Esta acción no se puede deshacer.
       </p>
       <div class="flex gap-3">
         <button
           onclick={() => showCancelDialog = false}
           class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
         >
-          Keep Game
+          Mantener partido
         </button>
         <button
           onclick={handleCancelGame}
           disabled={actionLoading}
           class="flex-1 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
         >
-          {actionLoading ? 'Cancelling...' : 'Yes, Cancel'}
+          {actionLoading ? 'Cancelando...' : 'Sí, cancelar'}
         </button>
       </div>
     </div>

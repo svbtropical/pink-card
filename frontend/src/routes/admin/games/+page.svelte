@@ -41,7 +41,7 @@
         category = game.category;
         maxPlayers = game.maxPlayers;
       } catch (e) {
-        formError = 'Failed to load game data';
+        formError = 'No se pudieron cargar los datos del partido';
       } finally {
         loadingEdit = false;
       }
@@ -51,7 +51,7 @@
   async function handleSubmit(e: Event) {
     e.preventDefault();
     if (!date || !time || !location) {
-      formError = 'Please fill in all required fields';
+      formError = 'Por favor completa todos los campos obligatorios';
       return;
     }
 
@@ -69,7 +69,7 @@
           category,
           maxPlayers,
         });
-        showToast('Game updated successfully', 'success');
+        showToast('Partido actualizado', 'success');
         goto(`/games/${editId}`);
       } else {
         const newGame = await api.createGame({
@@ -79,11 +79,11 @@
           category,
           maxPlayers,
         });
-        showToast('Game created successfully', 'success');
+        showToast('Partido creado', 'success');
         goto(`/games/${newGame.id}`);
       }
     } catch (e) {
-      formError = e instanceof Error ? e.message : 'Failed to save game';
+      formError = e instanceof Error ? e.message : 'No se pudo guardar el partido';
     } finally {
       submitting = false;
     }
@@ -94,10 +94,10 @@
     submitting = true;
     try {
       await api.cancelGame(parseInt(editId, 10));
-      showToast('Game cancelled', 'info');
+      showToast('Partido cancelado', 'info');
       goto('/games');
     } catch (e) {
-      formError = e instanceof Error ? e.message : 'Failed to cancel game';
+      formError = e instanceof Error ? e.message : 'No se pudo cancelar el partido';
     } finally {
       submitting = false;
       showCancelDialog = false;
@@ -109,13 +109,13 @@
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Header -->
     <div class="flex items-center gap-3 mb-6">
-      <a href="/games" class="text-gray-400 hover:text-gray-600" aria-label="Back to games">
+      <a href="/games" class="text-gray-400 hover:text-gray-600" aria-label="Volver a partidos">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path d="M15 19l-7-7 7-7"/>
         </svg>
       </a>
       <h1 class="text-xl font-bold text-gray-900">
-        {isEdit ? 'Edit Game' : 'Create Game'}
+        {isEdit ? 'Editar partido' : 'Crear partido'}
       </h1>
     </div>
 
@@ -133,7 +133,7 @@
 
         <!-- Date -->
         <div class="mb-4">
-          <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+          <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
           <input
             id="date"
             type="date"
@@ -145,7 +145,7 @@
 
         <!-- Time -->
         <div class="mb-4">
-          <label for="time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+          <label for="time" class="block text-sm font-medium text-gray-700 mb-1">Hora</label>
           <input
             id="time"
             type="time"
@@ -157,20 +157,20 @@
 
         <!-- Location -->
         <div class="mb-4">
-          <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+          <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Lugar</label>
           <input
             id="location"
             type="text"
             bind:value={location}
             required
-            placeholder="e.g. Central Park Field 3"
+            placeholder="ej. Cancha del parque 3"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
           />
         </div>
 
         <!-- Format -->
         <div class="mb-4">
-          <label for="format" class="block text-sm font-medium text-gray-700 mb-1">Format</label>
+          <label for="format" class="block text-sm font-medium text-gray-700 mb-1">Formato</label>
           <select
             id="format"
             bind:value={format}
@@ -184,20 +184,20 @@
 
         <!-- Category -->
         <div class="mb-4">
-          <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+          <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
           <select
             id="category"
             bind:value={category}
             class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white"
           >
-            <option value="training">Training</option>
-            <option value="match">Match</option>
+            <option value="training">Entrenamiento</option>
+            <option value="match">Partido</option>
           </select>
         </div>
 
         <!-- Max Players -->
         <div class="mb-6">
-          <label for="maxPlayers" class="block text-sm font-medium text-gray-700 mb-1">Max Players</label>
+          <label for="maxPlayers" class="block text-sm font-medium text-gray-700 mb-1">Máx. jugadores</label>
           <input
             id="maxPlayers"
             type="number"
@@ -215,9 +215,9 @@
           class="w-full py-2.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {#if submitting}
-            Saving...
+            Guardando...
           {:else}
-            {isEdit ? 'Update Game' : 'Create Game'}
+            {isEdit ? 'Actualizar partido' : 'Crear partido'}
           {/if}
         </button>
 
@@ -229,7 +229,7 @@
             disabled={submitting}
             class="w-full mt-3 py-2.5 border border-red-300 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
           >
-            Cancel Game
+            Cancelar partido
           </button>
         {/if}
       </form>
@@ -241,23 +241,23 @@
 {#if showCancelDialog}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
     <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">Cancel Game?</h3>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">¿Cancelar partido?</h3>
       <p class="text-sm text-gray-500 mb-4">
-        This will cancel the game and notify all joined players. This action cannot be undone.
+        Se cancelará el partido y se notificará a todos los jugadores. Esta acción no se puede deshacer.
       </p>
       <div class="flex gap-3">
         <button
           onclick={() => showCancelDialog = false}
           class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
         >
-          Keep Game
+          Mantener partido
         </button>
         <button
           onclick={handleCancel}
           disabled={submitting}
           class="flex-1 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
         >
-          {submitting ? 'Cancelling...' : 'Yes, Cancel'}
+          {submitting ? 'Cancelando...' : 'Sí, cancelar'}
         </button>
       </div>
     </div>
