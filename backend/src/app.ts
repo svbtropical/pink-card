@@ -13,6 +13,7 @@ import { gamesRouter } from './routes/games.js';
 import { rosterRouter } from './routes/roster.js';
 import { settingsRouter } from './routes/settings.js';
 import { statsRouter } from './routes/stats.js';
+import { rankingsRouter } from './routes/rankings.js';
 
 const app = express();
 
@@ -65,6 +66,9 @@ app.use('/api/games', rosterRouter);
 
 // Stats routes (score entry, goals, MVP voting)
 app.use('/api/games', statsRouter);
+
+// Rankings and season routes
+app.use('/api', rankingsRouter);
 
 // Settings routes (notification preferences + unsubscribe)
 app.use('/api/settings', settingsRouter);
