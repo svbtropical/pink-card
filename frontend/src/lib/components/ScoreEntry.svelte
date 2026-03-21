@@ -1,0 +1,120 @@
+<script lang="ts">
+  import { api, type GameDetail } from '$lib/api/client';
+  import { showToast } from '$lib/components/Toast.svelte';
+
+  let { game, onScoreUpdated }: {
+    game: GameDetail;
+    onScoreUpdated: () => void;
+  } = $props();
+
+  let editing = $state(false);
+  let scoreHome = $state(0);
+  let scoreAway = $state(0);
+  let saving = $state(false);
+
+  // Sync input values when game prop changes (e.g., after refresh)
+  $effect(() => {
+    if (!editing) {
+      scoreHome = game.scoreHome ?? 0;
+      scoreAway = game.scoreAway ?? 0;
+    }
+  });
+
+  let hasScore = $derived(game.scoreHome !== null && game.scoreAway !== null);
+
+  let resultBadge = $derived(() => {
+    if (!game.result) return null;
+    switch (game.result) {
+      case 'W': return { text: 'Win', color: 'bg-green-100 text-green-700' };
+      case 'D': return { text: 'Draw', color: 'bg-gray-100 text-gray-700' };
+      case 'L': return { text: 'Loss', color: 'bg-red-100 text-red-700' };
+      default: return null;
+    }
+  });
+
+  function startEdit() {
+    scoreHome = game.scoreHome ?? 0;
+    scoreAway = game.scoreAway ?? 0;
+    editing = true;
+  }
+
+  async function handleSave() {
+    saving = true;
+    try {
+      await api.submitScore(game.id, scoreHome, scoreAway);
+      showToast('Score saved', 'success');
+      editing = false;
+      onScoreUpdated();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to save score', 'error');
+    } finally {
+      saving = false;
+    }
+  }
+</script>
+
+<div>
+  <h3 class="text-sm font-semibold text-gray-700 mb-3">Score</h3>
+
+  {#if hasScore && !editing}
+    <div class="flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
+      <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
+      <span class="text-lg text-gray-400">-</span>
+      <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
+      {#if resultBadge()}
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {resultBadge()!.color}">
+          {resultBadge()!.text}
+        </span>
+      {/if}
+    </div>
+    <button
+      onclick={startEdit}
+      class="mt-2 text-xs text-green-600 hover:text-green-700 font-medium"
+    >
+      Edit score
+    </button>
+  {:else}
+    <div class="flex items-center justify-center gap-3">
+      <div class="text-center">
+        <label for="score-home" class="block text-xs text-gray-500 mb-1">Home</label>
+        <input
+          id="score-home"
+          type="number"
+          min="0"
+          max="99"
+          bind:value={scoreHome}
+          class="w-16 text-center text-xl font-bold border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+        />
+      </div>
+      <span class="text-lg text-gray-400 mt-5">-</span>
+      <div class="text-center">
+        <label for="score-away" class="block text-xs text-gray-500 mb-1">Away</label>
+        <input
+          id="score-away"
+          type="number"
+          min="0"
+          max="99"
+          bind:value={scoreAway}
+          class="w-16 text-center text-xl font-bold border border-gray-300 rounded-lg py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+        />
+      </div>
+    </div>
+    <div class="flex justify-center gap-2 mt-3">
+      {#if hasScore}
+        <button
+          onclick={() => editing = false}
+          class="px-4 py-1.5 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          Cancel
+        </button>
+      {/if}
+      <button
+        onclick={handleSave}
+        disabled={saving}
+        class="px-4 py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+      >
+        {saving ? 'Saving...' : 'Save Score'}
+      </button>
+    </div>
+  {/if}
+</div>

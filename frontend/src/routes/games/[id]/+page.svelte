@@ -1,10 +1,11 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { api, type GameDetail, type ConfirmedPlayer, type WaitlistedPlayer } from '$lib/api/client';
+  import { api, type GameDetail, type GameStats, type ConfirmedPlayer, type WaitlistedPlayer } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';
   import { showToast } from '$lib/components/Toast.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import RosterList from '$lib/components/RosterList.svelte';
+  import PostGameDetail from '$lib/components/PostGameDetail.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
@@ -16,6 +17,8 @@
   let actionLoading = $state(false);
   let bringingBall = $state(false);
   let showCancelDialog = $state(false);
+  let gameStats = $state<GameStats | null>(null);
+  let statsLoading = $state(false);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled') : false);
@@ -53,10 +56,26 @@
         const myEntry = game.confirmedPlayers.find(p => p.id === authStore.user!.id);
         bringingBall = myEntry?.bringingBall ?? false;
       }
+      // Fetch stats for past games
+      if (game.status === 'completed' || game.status === 'cancelled') {
+        loadStats();
+      }
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to load game';
     } finally {
       loading = false;
+    }
+  }
+
+  async function loadStats() {
+    statsLoading = true;
+    try {
+      gameStats = await api.getGameStats(gameId);
+    } catch {
+      // Stats may not exist yet -- that's okay
+      gameStats = null;
+    } finally {
+      statsLoading = false;
     }
   }
 
@@ -112,6 +131,10 @@
       // Check for auto-promotion
       if (prevStatus === 'waitlisted' && game.currentUserStatus === 'confirmed') {
         showToast("You've been promoted to the confirmed roster!", 'success');
+      }
+      // Refetch stats for past games
+      if (game.status === 'completed' || game.status === 'cancelled') {
+        loadStats();
       }
     } catch {
       // Silently fail -- game is already loaded
@@ -218,48 +241,35 @@
         </button>
       </div>
     {:else if game}
-      <!-- Game info card -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
-        <div class="flex items-start justify-between mb-3">
-          <div>
-            <h2 class="text-lg font-semibold text-gray-900">
-              {isPast ? formatShortDate(game.date) : formatGameDate(game.date)}
-            </h2>
-            <p class="text-sm text-gray-500">{game.location}</p>
-          </div>
-          <div class="flex gap-1.5 flex-shrink-0">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-              {formatFormat(game.format)}
-            </span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-              {game.category === 'match' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}">
-              {formatCategory(game.category)}
-            </span>
-          </div>
-        </div>
-
-        {#if game.status === 'cancelled'}
-          <div class="mb-3 px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
-            <p class="text-sm font-medium text-red-700">This game has been cancelled</p>
-          </div>
-        {/if}
-
-        <!-- Score display for past games -->
-        {#if isPast && hasScore}
-          <div class="mb-4 flex items-center justify-center gap-4 py-3 bg-gray-50 rounded-lg">
-            <span class="text-3xl font-bold text-gray-900">{game.scoreHome}</span>
-            <span class="text-lg text-gray-400">-</span>
-            <span class="text-3xl font-bold text-gray-900">{game.scoreAway}</span>
-            {#if resultBadge()}
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {resultBadge()!.color}">
-                {resultBadge()!.text}
+      {#if isPast}
+        <!-- Post-game detail view -->
+        <PostGameDetail
+          {game}
+          stats={gameStats}
+          loading={statsLoading}
+          onRefresh={refreshGameData}
+        />
+      {:else}
+        <!-- Upcoming game info card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                {formatGameDate(game.date)}
+              </h2>
+              <p class="text-sm text-gray-500">{game.location}</p>
+            </div>
+            <div class="flex gap-1.5 flex-shrink-0">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                {formatFormat(game.format)}
               </span>
-            {/if}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                {game.category === 'match' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}">
+                {formatCategory(game.category)}
+              </span>
+            </div>
           </div>
-        {/if}
 
-        <!-- Progress bar (upcoming only) -->
-        {#if !isPast}
           <div class="mb-4">
             <ProgressBar
               confirmedCount={game.confirmedCount}
@@ -274,10 +284,8 @@
               {ballCount} {ballCount === 1 ? 'ball' : 'balls'} being brought
             </p>
           {/if}
-        {/if}
 
-        <!-- Action buttons (upcoming only) -->
-        {#if !isPast}
+          <!-- Action buttons -->
           <div class="flex flex-col gap-2 mt-4">
             {#if !isJoined}
               <button
@@ -344,17 +352,17 @@
               </button>
             </div>
           {/if}
-        {/if}
-      </div>
+        </div>
 
-      <!-- Roster section -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <RosterList
-          confirmed={game.confirmedPlayers}
-          waitlisted={game.waitlistedPlayers}
-          maxPlayers={game.maxPlayers}
-        />
-      </div>
+        <!-- Roster section -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <RosterList
+            confirmed={game.confirmedPlayers}
+            waitlisted={game.waitlistedPlayers}
+            maxPlayers={game.maxPlayers}
+          />
+        </div>
+      {/if}
     {/if}
   </div>
 </div>
