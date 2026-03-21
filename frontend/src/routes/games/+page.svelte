@@ -2,12 +2,15 @@
   import { gamesStore } from '$lib/stores/games.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import GameCard from '$lib/components/GameCard.svelte';
+  import RankingsView from '$lib/components/RankingsView.svelte';
   import { formatShortDate, formatFormat } from '$lib/utils/format';
 
-  // Fetch games when tab changes
+  // Fetch games when tab changes (only for upcoming/history)
   $effect(() => {
-    const status = gamesStore.activeTab === 'upcoming' ? 'upcoming' : 'past';
-    gamesStore.fetchGames(status);
+    if (gamesStore.activeTab === 'upcoming' || gamesStore.activeTab === 'history') {
+      const status = gamesStore.activeTab === 'upcoming' ? 'upcoming' : 'past';
+      gamesStore.fetchGames(status);
+    }
   });
 </script>
 
@@ -50,10 +53,21 @@
       >
         History
       </button>
+      <button
+        class="flex-1 py-2 text-sm font-medium rounded-md transition-colors
+          {gamesStore.activeTab === 'rankings'
+            ? 'bg-white text-gray-900 shadow-sm'
+            : 'text-gray-500 hover:text-gray-700'}"
+        onclick={() => gamesStore.setActiveTab('rankings')}
+      >
+        Rankings
+      </button>
     </div>
 
     <!-- Content -->
-    {#if gamesStore.loading}
+    {#if gamesStore.activeTab === 'rankings'}
+      <RankingsView />
+    {:else if gamesStore.loading}
       <!-- Loading skeletons -->
       <div class="flex flex-col gap-3">
         <GameCard skeleton={true} />
@@ -86,25 +100,45 @@
         {/each}
       </div>
     {:else}
-      <!-- History: Simpler cards -->
+      <!-- History: Enhanced cards with score, result, MVP, and stats nudge -->
       <div class="flex flex-col gap-2">
         {#each gamesStore.games as game (game.id)}
           <a
             href="/games/{game.id}"
             class="flex items-center justify-between bg-white rounded-lg border border-gray-100 px-4 py-3 hover:shadow-sm transition-all"
           >
-            <div>
-              <p class="text-sm font-medium text-gray-900">{formatShortDate(game.date)}</p>
-              <p class="text-xs text-gray-500">{game.location}</p>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-medium text-gray-900">{formatShortDate(game.date)}</p>
+                {#if game.scoreHome !== null && game.scoreAway !== null}
+                  <span class="text-sm font-semibold text-gray-700">{game.scoreHome} - {game.scoreAway}</span>
+                  {#if game.result === 'W'}
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">W</span>
+                  {:else if game.result === 'D'}
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">D</span>
+                  {:else if game.result === 'L'}
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">L</span>
+                  {/if}
+                {/if}
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <p class="text-xs text-gray-500 truncate">{game.location}</p>
+                {#if game.mvpWinnerName}
+                  <span class="text-xs text-purple-600 flex-shrink-0">MVP: {game.mvpWinnerName}</span>
+                {/if}
+              </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-shrink-0 ml-2">
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
                 {formatFormat(game.format)}
               </span>
-              <span class="text-xs text-gray-400">{game.confirmedCount} players</span>
               {#if game.status === 'cancelled'}
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
                   Cancelled
+                </span>
+              {:else if game.currentUserHasStats === false && game.status === 'completed'}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+                  Log your stats
                 </span>
               {/if}
             </div>

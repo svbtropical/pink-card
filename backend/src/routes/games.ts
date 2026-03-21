@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../db/index.js';
-import { games, gamePlayers, users } from '../db/schema.js';
+import { games, gamePlayers, users, mvpVotes, playerGoals } from '../db/schema.js';
 import { eq, and, count, sql, gt, lt, or, inArray, asc, desc } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -102,6 +102,9 @@ gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Resp
     }
 
     // Enrich each game with confirmed count and min threshold
+    const isPastQuery = status === 'past';
+    const currentUserId = req.user!.id;
+
     const enriched = await Promise.all(
       gamesList.map(async (game) => {
         const [{ confirmedCount }] = await db
@@ -116,12 +119,50 @@ gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Resp
 
         const minPlayers = getMinPlayers(game.format);
 
-        return {
+        const base = {
           ...game,
           confirmedCount: Number(confirmedCount),
           minPlayers,
           thresholdMet: Number(confirmedCount) >= minPlayers,
         };
+
+        // For past games, add mvpWinnerName and currentUserHasStats
+        if (isPastQuery) {
+          // MVP winner: find votee with most votes for this game
+          const mvpResult = await db
+            .select({
+              voteeId: mvpVotes.voteeId,
+              displayName: users.displayName,
+              voteCount: sql<number>`COUNT(*)`.as('vote_count'),
+            })
+            .from(mvpVotes)
+            .innerJoin(users, eq(mvpVotes.voteeId, users.id))
+            .where(eq(mvpVotes.gameId, game.id))
+            .groupBy(mvpVotes.voteeId)
+            .orderBy(desc(sql`vote_count`))
+            .limit(1);
+
+          const mvpWinnerName = mvpResult.length > 0 ? mvpResult[0].displayName : null;
+
+          // Check if current user has logged stats (goals) for this game
+          const [goalsEntry] = await db
+            .select({ id: playerGoals.id })
+            .from(playerGoals)
+            .where(
+              and(
+                eq(playerGoals.gameId, game.id),
+                eq(playerGoals.userId, currentUserId)
+              )
+            );
+
+          return {
+            ...base,
+            mvpWinnerName,
+            currentUserHasStats: !!goalsEntry,
+          };
+        }
+
+        return base;
       })
     );
 

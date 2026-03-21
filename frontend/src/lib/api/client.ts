@@ -25,6 +25,8 @@ export interface Game {
   confirmedCount: number;
   waitlistedCount: number;
   minPlayers: number;
+  mvpWinnerName?: string | null;
+  currentUserHasStats?: boolean;
 }
 
 export interface ConfirmedPlayer {
@@ -97,17 +99,31 @@ export interface Season {
   createdAt: string;
 }
 
-export interface RankingEntry {
+export interface GamesPlayedEntry {
   userId: number;
   displayName: string;
   avatarUrl: string | null;
   count: number;
 }
 
+export interface TopScorerEntry {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  totalGoals: number;
+}
+
+export interface MostMvpEntry {
+  userId: number;
+  displayName: string;
+  avatarUrl: string | null;
+  mvpCount: number;
+}
+
 export interface Rankings {
-  gamesPlayed: RankingEntry[];
-  topScorers: RankingEntry[];
-  mostMvps: RankingEntry[];
+  gamesPlayed: GamesPlayedEntry[];
+  topScorers: TopScorerEntry[];
+  mostMvps: MostMvpEntry[];
 }
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {

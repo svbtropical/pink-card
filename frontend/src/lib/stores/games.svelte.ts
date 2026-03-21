@@ -3,7 +3,7 @@ import { api, type Game } from '$lib/api/client';
 let games = $state<Game[]>([]);
 let loading = $state(false);
 let error = $state<string | null>(null);
-let activeTab = $state<'upcoming' | 'history'>('upcoming');
+let activeTab = $state<'upcoming' | 'history' | 'rankings'>('upcoming');
 
 async function fetchGames(status: 'upcoming' | 'past') {
   loading = true;
@@ -25,7 +25,7 @@ export const gamesStore = {
   get error() { return error; },
   get activeTab() { return activeTab; },
 
-  setActiveTab(tab: 'upcoming' | 'history') {
+  setActiveTab(tab: 'upcoming' | 'history' | 'rankings') {
     activeTab = tab;
   },
 
