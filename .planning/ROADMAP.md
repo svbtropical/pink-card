@@ -81,10 +81,12 @@ Plans:
   2. An admin can randomly generate two teams from the confirmed roster for a game
   3. An admin can assign hidden skill tiers to players that are never visible to non-admin players in any UI or API response
   4. An admin can generate balanced teams using hidden tier data, producing fair splits without revealing tier information
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md -- Schema additions, recurring schedule CRUD API, and in-process scheduler service
+- [ ] 04-02-PLAN.md -- Team generation algorithms, tier management API, and tier-stripping security audit
+- [ ] 04-03-PLAN.md -- Frontend: schedule panel, team display, tier management page, NavBar updates, and verification
 
 ## Progress
 
@@ -96,4 +98,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Core Coordination Loop | 6/6 | Complete   | 2026-03-20 |
 | 2. Email Notifications | 2/2 | Complete   | 2026-03-21 |
 | 3. Post-Game Engagement | 3/3 | Complete   | 2026-03-21 |
-| 4. Automation and Team Generation | 0/1 | Not started | - |
+| 4. Automation and Team Generation | 0/3 | Not started | - |
