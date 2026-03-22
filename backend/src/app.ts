@@ -15,6 +15,7 @@ import { settingsRouter } from './routes/settings.js';
 import { statsRouter } from './routes/stats.js';
 import { rankingsRouter } from './routes/rankings.js';
 import { scheduleRouter } from './routes/schedule.js';
+import { teamsRouter } from './routes/teams.js';
 import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
@@ -68,6 +69,9 @@ app.use('/api/games', rosterRouter);
 
 // Stats routes (score entry, goals, MVP voting)
 app.use('/api/games', statsRouter);
+
+// Team generation routes (nested under /api/games/:id/teams)
+app.use('/api/games', teamsRouter);
 
 // Rankings and season routes
 app.use('/api', rankingsRouter);
