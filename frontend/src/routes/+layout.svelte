@@ -42,12 +42,14 @@
     </div>
   </div>
 {:else}
-  {#if showNavbar}
-    <NavBar />
-  {/if}
-  <main class={showNavbar ? 'pt-2' : ''}>
-    {@render children()}
-  </main>
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    {#if showNavbar}
+      <NavBar />
+    {/if}
+    <main class={showNavbar ? 'pt-2' : ''}>
+      {@render children()}
+    </main>
+  </div>
 {/if}
 
 <Toast />
