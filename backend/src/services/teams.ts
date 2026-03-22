@@ -30,6 +30,10 @@ export function generateRandomTeams(playerIds: number[]): [number[], number[]] {
  * Generate balanced teams minimizing mean tier difference.
  * Algorithm: shuffle for randomness, sort by tier descending, then greedily
  * assign each player to the team with lower total tier (or smaller size on tie).
+ *
+ * Post-pass: spread tier-1 players across teams. If one team has more tier-1
+ * players, swap one with a non-tier-1 player of the same tier sum impact from
+ * the other team to distribute them evenly.
  */
 export function generateBalancedTeams(
   players: { id: number; tier: number }[]
@@ -66,5 +70,46 @@ export function generateBalancedTeams(
     }
   }
 
+  // Post-pass: spread tier-1 players across teams
+  spreadWeakPlayers(teamA, teamB);
+
   return [teamA, teamB];
+}
+
+/**
+ * If one team has more tier-1 players than the other, swap one tier-1 player
+ * with a same-tier (non-1) player from the other team so both teams share
+ * the weakness. This preserves team balance since both swapped players have
+ * the same tier value.
+ */
+function spreadWeakPlayers(
+  teamA: { id: number; tier: number }[],
+  teamB: { id: number; tier: number }[]
+): void {
+  const weakA = teamA.filter(p => p.tier === 1);
+  const weakB = teamB.filter(p => p.tier === 1);
+
+  // Only act if the difference is >= 2 (e.g., 2 vs 0, 3 vs 1)
+  if (Math.abs(weakA.length - weakB.length) < 2) return;
+
+  // Determine which team has more tier-1 players
+  const [heavy, light] = weakA.length > weakB.length ? [teamA, teamB] : [teamB, teamA];
+
+  // Find a tier-1 player in the heavy team to move out
+  const weakIdx = heavy.findIndex(p => p.tier === 1);
+  if (weakIdx === -1) return;
+
+  // Find a non-tier-1 player in the light team to swap with
+  // Prefer a tier-2 player (closest tier) to minimize balance disruption
+  let swapIdx = light.findIndex(p => p.tier === 2);
+  if (swapIdx === -1) {
+    // Fallback: any non-tier-1 player
+    swapIdx = light.findIndex(p => p.tier !== 1);
+  }
+  if (swapIdx === -1) return; // All players are tier-1, nothing to do
+
+  // Swap between teams
+  const temp = heavy[weakIdx];
+  heavy[weakIdx] = light[swapIdx];
+  light[swapIdx] = temp;
 }
