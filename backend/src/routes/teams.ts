@@ -242,15 +242,17 @@ teamsRouter.get('/:id/teams', isAuthenticated, isVerified, async (req: Request, 
         )
       );
 
-    // Strip tier from response for non-admin (belt and suspenders)
-    const stripTier = (players: any[]) => {
-      if (isAdminUser) return players;
-      return players.map(({ tier, ...rest }) => rest);
-    };
+    // Normalize response: rename userId→id, strip tier for non-admin
+    const normalize = (players: any[]) =>
+      players.map(({ userId, tier, ...rest }) => ({
+        id: userId,
+        ...rest,
+        ...(isAdminUser ? { tier } : {}),
+      }));
 
     res.json({
-      teamA: stripTier(teamAPlayers),
-      teamB: stripTier(teamBPlayers),
+      teamA: normalize(teamAPlayers),
+      teamB: normalize(teamBPlayers),
     });
   } catch (error) {
     console.error('Error getting teams:', error);
