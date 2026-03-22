@@ -27,8 +27,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **GAME-04**: Admin can edit or cancel a game call
 - [x] **GAME-05**: Players can view upcoming game calls
 - [x] **GAME-06**: Players can view past games with results and attendance (game history)
-- [ ] **GAME-07**: Admin can configure recurring training schedule (day, time, location, format)
-- [ ] **GAME-08**: Recurring schedule auto-creates game calls the day before in the morning
+- [x] **GAME-07**: Admin can configure recurring training schedule (day, time, location, format)
+- [x] **GAME-08**: Recurring schedule auto-creates game calls the day before in the morning
 
 ### Roster
 
@@ -111,8 +111,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GAME-04 | Phase 1 | Complete |
 | GAME-05 | Phase 1 | Complete |
 | GAME-06 | Phase 1 | Complete |
-| GAME-07 | Phase 4 | Pending |
-| GAME-08 | Phase 4 | Pending |
+| GAME-07 | Phase 4 | Complete |
+| GAME-08 | Phase 4 | Complete |
 | ROST-01 | Phase 1 | Complete |
 | ROST-02 | Phase 1 | Complete |
 | ROST-03 | Phase 1 | Complete |

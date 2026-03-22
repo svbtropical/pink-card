@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-22T10:45:38.841Z"
-last_activity: 2026-03-21 -- Phase 3 complete, rankings tab and enhanced history cards with Spanish UI
+status: in-progress
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-03-22T11:08:30Z"
+last_activity: 2026-03-22 -- Phase 4 plan 1 complete, recurring schedule + auto-game scheduler
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 12
+  completed_plans: 12
   percent: 100
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-13)
 
 **Core value:** Players can quickly see upcoming games, join them, and know whether there are enough people to play
-**Current focus:** Phase 3: Post-Game Engagement
+**Current focus:** Phase 4: Automation and Team Generation
 
 ## Current Position
 
-Phase: 3 of 4 (Post-Game Engagement)
-Plan: 3 of 3 in current phase (COMPLETE)
-Status: Phase 3 Complete
-Last activity: 2026-03-21 -- Phase 3 complete, rankings tab and enhanced history cards with Spanish UI
+Phase: 4 of 4 (Automation and Team Generation)
+Plan: 1 of 1 in current phase (04-01 COMPLETE)
+Status: Phase 4 Plan 1 Complete
+Last activity: 2026-03-22 -- Phase 4 plan 1 complete, recurring schedule + auto-game scheduler
 
 Progress: [██████████] 100%
 
@@ -57,6 +57,7 @@ Progress: [██████████] 100%
 | Phase 03 P01 | 6min | 3 tasks | 7 files |
 | Phase 03 P02 | 6min | 2 tasks | 6 files |
 | Phase 03 P03 | 5min | 2 tasks | 26 files |
+| Phase 04 P01 | 5min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,11 @@ Recent decisions affecting current work:
 - [03-03]: RankingsView is self-contained -- fetches seasons and rankings on mount
 - [03-03]: Backend GET /api/games?status=past enriched with mvpWinnerName and currentUserHasStats via subqueries
 - [03-03]: All frontend UI text translated to Spanish
+- [04-01]: Schedule is single-row: PUT always replaces (delete all + insert)
+- [04-01]: Scheduler checks every 60min via setInterval, creates game day-before at hour >= 9 UTC
+- [04-01]: MaxPlayers derived from format: 5v5=12, 7v7=16, 11v11=24
+- [04-01]: Auto-created games use schedule.createdBy as game creator (no system user)
+- [04-01]: Idempotency via JS date-range filter on existing games with same location/format/category
 
 ### Pending Todos
 
@@ -118,6 +124,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-22T10:45:38.837Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-automation-and-team-generation/04-CONTEXT.md
+Last session: 2026-03-22T11:08:30Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-automation-and-team-generation/04-01-SUMMARY.md
