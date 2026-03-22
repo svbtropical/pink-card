@@ -355,6 +355,16 @@ export const api = {
       body: JSON.stringify({ playerIdA, playerIdB }),
     }),
 
+  // Admin - Players
+  getPlayers: () =>
+    apiFetch<{ id: number; displayName: string; avatarUrl: string | null }[]>('/admin/players'),
+
+  addPlayerToGame: (gameId: number, userId: number) =>
+    apiFetch<{ status: string; displayName: string; position?: number }>(`/admin/games/${gameId}/add-player`, {
+      method: 'POST',
+      body: JSON.stringify({ userId }),
+    }),
+
   // Tiers (admin)
   getTiers: () =>
     apiFetch<TierPlayer[]>('/admin/tiers'),

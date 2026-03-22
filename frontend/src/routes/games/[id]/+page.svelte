@@ -24,6 +24,10 @@
   let teamsLoading = $state(false);
   let showGenMenu = $state(false);
   let generatingTeams = $state(false);
+  let showAddPlayer = $state(false);
+  let allPlayers = $state<{ id: number; displayName: string; avatarUrl: string | null }[]>([]);
+  let addPlayerSearch = $state('');
+  let addingPlayerId = $state<number | null>(null);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -52,6 +56,41 @@
       default: return null;
     }
   });
+
+  // Players already in the game (for filtering the add-player list)
+  let existingPlayerIds = $derived(new Set([
+    ...(game?.confirmedPlayers.map(p => p.id) ?? []),
+    ...(game?.waitlistedPlayers.map(p => p.id) ?? []),
+  ]));
+
+  let filteredPlayers = $derived(
+    allPlayers
+      .filter(p => !existingPlayerIds.has(p.id))
+      .filter(p => addPlayerSearch === '' || p.displayName.toLowerCase().includes(addPlayerSearch.toLowerCase()))
+  );
+
+  async function handleOpenAddPlayer() {
+    showAddPlayer = true;
+    addPlayerSearch = '';
+    try {
+      allPlayers = await api.getPlayers();
+    } catch {
+      showToast('Error al cargar jugadores', 'error');
+    }
+  }
+
+  async function handleAddPlayer(userId: number) {
+    addingPlayerId = userId;
+    try {
+      const result = await api.addPlayerToGame(gameId, userId);
+      showToast(`${result.displayName} agregado${result.status === 'waitlisted' ? ' a lista de espera' : ''}`, 'success');
+      await refreshGameData();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Error al agregar jugador', 'error');
+    } finally {
+      addingPlayerId = null;
+    }
+  }
 
   async function loadGame() {
     loading = true;
@@ -388,6 +427,12 @@
                 Editar partido
               </a>
               <button
+                onclick={handleOpenAddPlayer}
+                class="flex-1 py-2 text-sm font-medium rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"
+              >
+                Agregar jugador
+              </button>
+              <button
                 onclick={() => showCancelDialog = true}
                 class="flex-1 py-2 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
               >
@@ -460,6 +505,63 @@
     {/if}
   </div>
 </div>
+
+<!-- Add player dialog (admin) -->
+{#if showAddPlayer}
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+  <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50" onclick={() => showAddPlayer = false}>
+    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+    <div class="bg-white rounded-t-xl sm:rounded-xl shadow-xl w-full max-w-sm max-h-[70vh] flex flex-col" onclick={(e) => e.stopPropagation()}>
+      <div class="p-4 border-b border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-semibold text-gray-900">Agregar jugador</h3>
+          <button onclick={() => showAddPlayer = false} class="text-gray-400 hover:text-gray-600" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <input
+          type="text"
+          placeholder="Buscar jugador..."
+          bind:value={addPlayerSearch}
+          class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+        />
+      </div>
+      <div class="overflow-y-auto flex-1 p-2">
+        {#if filteredPlayers.length === 0}
+          <p class="text-sm text-gray-400 text-center py-4">
+            {addPlayerSearch ? 'Sin resultados' : 'Todos los jugadores ya están en el partido'}
+          </p>
+        {:else}
+          {#each filteredPlayers as player}
+            <button
+              onclick={() => handleAddPlayer(player.id)}
+              disabled={addingPlayerId === player.id}
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 text-left"
+            >
+              {#if player.avatarUrl}
+                <img src={player.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
+              {:else}
+                <div class="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-sm font-medium">
+                  {player.displayName.charAt(0).toUpperCase()}
+                </div>
+              {/if}
+              <span class="text-sm text-gray-700 flex-1">{player.displayName}</span>
+              {#if addingPlayerId === player.id}
+                <span class="text-xs text-gray-400">Agregando...</span>
+              {:else}
+                <svg class="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M12 4v16m8-8H4"/>
+                </svg>
+              {/if}
+            </button>
+          {/each}
+        {/if}
+      </div>
+    </div>
+  </div>
+{/if}
 
 <!-- Cancel confirmation dialog -->
 {#if showCancelDialog}
