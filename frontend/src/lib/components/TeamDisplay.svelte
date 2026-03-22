@@ -44,7 +44,7 @@
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
   {#if isAdmin && onSwap}
-    <p class="text-xs text-gray-400 text-center mb-3">Toca un jugador para intercambiar</p>
+    <p class="text-xs text-gray-400 text-center mb-3">Toca dos jugadores para intercambiarlos</p>
   {/if}
 
   <div class="grid grid-cols-2 gap-3">
