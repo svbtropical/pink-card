@@ -12,6 +12,7 @@ export const users = sqliteTable('users', {
   role: text('role', { enum: ['player', 'admin'] }).notNull().default('player'),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   emailNotifications: integer('email_notifications', { mode: 'boolean' }).notNull().default(true),
+  tier: integer('tier').notNull().default(2),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
 
@@ -42,6 +43,7 @@ export const gamePlayers = sqliteTable('game_players', {
   status: text('status', { enum: ['confirmed', 'waitlisted'] }).notNull().default('confirmed'),
   waitlistPosition: integer('waitlist_position'),
   bringingBall: integer('bringing_ball', { mode: 'boolean' }).notNull().default(false),
+  team: text('team'), // 'A' | 'B' | null
   joinedAt: text('joined_at').notNull().default(sql`(datetime('now'))`),
 }, (table) => [
   uniqueIndex('game_players_game_user_unique').on(table.gameId, table.userId),
@@ -100,6 +102,19 @@ export const scoreChangeHistory = sqliteTable('score_change_history', {
   newValue: text('new_value').notNull(),
   targetUserId: integer('target_user_id').references(() => users.id),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});
+
+// Recurring Schedules table (single row for weekly auto-game creation)
+export const recurringSchedules = sqliteTable('recurring_schedules', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  dayOfWeek: integer('day_of_week').notNull(), // 0=Sunday, 6=Saturday
+  time: text('time').notNull(), // "HH:mm" format
+  location: text('location').notNull(),
+  format: text('format', { enum: ['5v5', '7v7', '11v11'] }).notNull(),
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  createdBy: integer('created_by').notNull().references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+  updatedAt: text('updated_at').notNull().default(sql`(datetime('now'))`),
 });
 
 // Verification Tokens table (email verification + password reset)
