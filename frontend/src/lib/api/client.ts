@@ -128,6 +128,34 @@ export interface Rankings {
   mostMvps: MostMvpEntry[];
 }
 
+export interface Schedule {
+  id: number;
+  dayOfWeek: number;
+  time: string;
+  location: string;
+  format: '5v5' | '7v7' | '11v11';
+  active: boolean;
+  createdBy: number;
+}
+
+export interface TeamPlayer {
+  id: number;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface Teams {
+  teamA: TeamPlayer[];
+  teamB: TeamPlayer[];
+}
+
+export interface TierPlayer {
+  id: number;
+  displayName: string;
+  avatarUrl: string | null;
+  tier: number;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...options,
@@ -299,5 +327,41 @@ export const api = {
     apiFetch<Season>('/seasons', {
       method: 'POST',
       body: JSON.stringify({ name, startDate }),
+    }),
+
+  // Schedule
+  getSchedule: () =>
+    apiFetch<Schedule>('/schedule'),
+
+  updateSchedule: (data: { dayOfWeek: number; time: string; location: string; format: string; active: boolean }) =>
+    apiFetch<Schedule>('/schedule', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  // Teams
+  getTeams: (gameId: number) =>
+    apiFetch<Teams>(`/games/${gameId}/teams`),
+
+  generateTeams: (gameId: number, mode: 'random' | 'balanced') =>
+    apiFetch<{ teamA: number[]; teamB: number[] }>(`/games/${gameId}/teams`, {
+      method: 'POST',
+      body: JSON.stringify({ mode }),
+    }),
+
+  swapTeamPlayers: (gameId: number, playerIdA: number, playerIdB: number) =>
+    apiFetch<{ success: boolean }>(`/games/${gameId}/teams/swap`, {
+      method: 'POST',
+      body: JSON.stringify({ playerIdA, playerIdB }),
+    }),
+
+  // Tiers (admin)
+  getTiers: () =>
+    apiFetch<TierPlayer[]>('/admin/tiers'),
+
+  updateTier: (userId: number, tier: number) =>
+    apiFetch<TierPlayer>(`/admin/tiers/${userId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ tier }),
     }),
 };
