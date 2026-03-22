@@ -111,7 +111,7 @@ describe('Scheduler Service', () => {
 
     dbResponses = [
       [schedule],        // 1: select active schedule
-      [{ id: 99 }],     // 2: select existing games - found one!
+      [{ id: 99, date: '2026-03-25T18:00:00.000Z', location: 'Campo Principal', format: '7v7', category: 'training' }],     // 2: select existing games - found one on same day!
     ];
 
     await checkAndCreateGames();
