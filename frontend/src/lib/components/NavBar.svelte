@@ -230,7 +230,7 @@
           type="text"
           readonly
           value={inviteUrl}
-          class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-50 text-gray-700"
+          class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-50 text-gray-700 truncate"
         />
         <button
           onclick={copyInviteUrl}
