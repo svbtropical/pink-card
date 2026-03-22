@@ -80,90 +80,94 @@ describe('Schedule CRUD Routes', () => {
     return testApp;
   }
 
-  describe('PUT /api/schedule', () => {
-    it('creates/updates a recurring schedule (admin-only, returns schedule object)', async () => {
-      const scheduleData = {
-        id: 1,
-        dayOfWeek: 3, // Wednesday
-        time: '18:00',
-        location: 'Campo Principal',
-        format: '7v7',
-        active: true,
-        createdBy: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+  const sampleSchedule = {
+    id: 1,
+    dayOfWeek: 3,
+    time: '18:00',
+    location: 'Campo Principal',
+    format: '7v7',
+    active: true,
+    createdBy: 1,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
 
-      // delete all existing + insert new
-      mockDbResponses = [
-        [],          // delete all
-        [scheduleData], // insert returning
-      ];
+  const validPayload = {
+    dayOfWeek: 3,
+    time: '18:00',
+    location: 'Campo Principal',
+    format: '7v7',
+    active: true,
+  };
+
+  describe('GET /api/schedule', () => {
+    it('returns all schedules as an array', async () => {
+      mockDbResponses = [[sampleSchedule]];
+
+      const app = appFor(playerUser);
+      const res = await request(app).get('/api/schedule');
+
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].dayOfWeek).toBe(3);
+    });
+
+    it('returns empty array if no schedules exist', async () => {
+      mockDbResponses = [[]];
+
+      const app = appFor(playerUser);
+      const res = await request(app).get('/api/schedule');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([]);
+    });
+  });
+
+  describe('POST /api/schedule', () => {
+    it('creates a new schedule (admin only)', async () => {
+      mockDbResponses = [[sampleSchedule]]; // insert returning
 
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '18:00',
-          location: 'Campo Principal',
-          format: '7v7',
-          active: true,
-        });
+        .post('/api/schedule')
+        .send(validPayload);
 
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(201);
       expect(res.body).toHaveProperty('id');
       expect(res.body.dayOfWeek).toBe(3);
-      expect(res.body.time).toBe('18:00');
       expect(res.body.location).toBe('Campo Principal');
-      expect(res.body.format).toBe('7v7');
-      expect(res.body.active).toBe(true);
     });
 
-    it('deactivates the schedule with active=false', async () => {
-      const scheduleData = {
-        id: 1,
-        dayOfWeek: 3,
-        time: '18:00',
-        location: 'Campo Principal',
-        format: '7v7',
-        active: false,
-        createdBy: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+    it('returns 403 when non-admin tries POST', async () => {
+      const app = appFor(playerUser);
+      const res = await request(app)
+        .post('/api/schedule')
+        .send(validPayload);
 
-      mockDbResponses = [
-        [],             // delete all
-        [scheduleData], // insert returning
-      ];
+      expect(res.status).toBe(403);
+    });
+  });
+
+  describe('PUT /api/schedule/:id', () => {
+    it('updates an existing schedule (admin only)', async () => {
+      const updated = { ...sampleSchedule, time: '20:00' };
+      mockDbResponses = [[updated]]; // update returning
 
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '18:00',
-          location: 'Campo Principal',
-          format: '7v7',
-          active: false,
-        });
+        .put('/api/schedule/1')
+        .send({ ...validPayload, time: '20:00' });
 
       expect(res.status).toBe(200);
-      expect(res.body.active).toBe(false);
+      expect(res.body.time).toBe('20:00');
     });
 
-    it('returns 403 when non-admin tries PUT /api/schedule', async () => {
+    it('returns 403 when non-admin tries PUT', async () => {
       const app = appFor(playerUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '18:00',
-          location: 'Campo Principal',
-          format: '7v7',
-          active: true,
-        });
+        .put('/api/schedule/1')
+        .send(validPayload);
 
       expect(res.status).toBe(403);
     });
@@ -171,14 +175,8 @@ describe('Schedule CRUD Routes', () => {
     it('rejects invalid dayOfWeek (outside 0-6)', async () => {
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 7,
-          time: '18:00',
-          location: 'Campo Principal',
-          format: '7v7',
-          active: true,
-        });
+        .put('/api/schedule/1')
+        .send({ ...validPayload, dayOfWeek: 7 });
 
       expect(res.status).toBe(400);
       expect(res.body).toHaveProperty('errors');
@@ -187,14 +185,8 @@ describe('Schedule CRUD Routes', () => {
     it('rejects empty location', async () => {
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '18:00',
-          location: '',
-          format: '7v7',
-          active: true,
-        });
+        .put('/api/schedule/1')
+        .send({ ...validPayload, location: '' });
 
       expect(res.status).toBe(400);
     });
@@ -202,14 +194,8 @@ describe('Schedule CRUD Routes', () => {
     it('rejects invalid format', async () => {
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '18:00',
-          location: 'Campo Principal',
-          format: '3v3',
-          active: true,
-        });
+        .put('/api/schedule/1')
+        .send({ ...validPayload, format: '3v3' });
 
       expect(res.status).toBe(400);
     });
@@ -217,50 +203,29 @@ describe('Schedule CRUD Routes', () => {
     it('rejects invalid time format', async () => {
       const app = appFor(adminUser);
       const res = await request(app)
-        .put('/api/schedule')
-        .send({
-          dayOfWeek: 3,
-          time: '25:70',
-          location: 'Campo Principal',
-          format: '7v7',
-          active: true,
-        });
+        .put('/api/schedule/1')
+        .send({ ...validPayload, time: '25:70' });
 
       expect(res.status).toBe(400);
     });
   });
 
-  describe('GET /api/schedule', () => {
-    it('returns the active schedule', async () => {
-      const scheduleData = {
-        id: 1,
-        dayOfWeek: 3,
-        time: '18:00',
-        location: 'Campo Principal',
-        format: '7v7',
-        active: true,
-        createdBy: 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+  describe('DELETE /api/schedule/:id', () => {
+    it('deletes a schedule (admin only)', async () => {
+      mockDbResponses = [[sampleSchedule]]; // delete returning
 
-      mockDbResponses = [[scheduleData]];
-
-      const app = appFor(playerUser);
-      const res = await request(app).get('/api/schedule');
+      const app = appFor(adminUser);
+      const res = await request(app).delete('/api/schedule/1');
 
       expect(res.status).toBe(200);
-      expect(res.body).toHaveProperty('id');
-      expect(res.body.dayOfWeek).toBe(3);
+      expect(res.body.message).toBe('Schedule deleted');
     });
 
-    it('returns 404 if no schedule exists', async () => {
-      mockDbResponses = [[]];
-
+    it('returns 403 when non-admin tries DELETE', async () => {
       const app = appFor(playerUser);
-      const res = await request(app).get('/api/schedule');
+      const res = await request(app).delete('/api/schedule/1');
 
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(403);
     });
   });
 });

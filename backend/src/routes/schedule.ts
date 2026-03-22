@@ -2,12 +2,13 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { recurringSchedules } from '../db/schema.js';
+import { eq } from 'drizzle-orm';
 import { isAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
 // --- Schema ---
 
-const upsertScheduleSchema = z.object({
+const scheduleSchema = z.object({
   dayOfWeek: z.number().int().min(0).max(6),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be in HH:mm format'),
   location: z.string().min(1).max(255),
@@ -19,29 +20,22 @@ const upsertScheduleSchema = z.object({
 
 export const scheduleRouter = Router();
 
-// GET /api/schedule - Get the current schedule (any authenticated user)
+// GET /api/schedule - Get all schedules (any authenticated user)
 scheduleRouter.get('/', async (_req: Request, res: Response) => {
   try {
-    const rows = await db.select().from(recurringSchedules).limit(1);
-    if (rows.length === 0) {
-      return res.status(404).json({ message: 'No schedule configured' });
-    }
-    res.json(rows[0]);
+    const rows = await db.select().from(recurringSchedules);
+    res.json(rows);
   } catch (error) {
-    console.error('Error getting schedule:', error);
-    res.status(500).json({ message: 'Failed to get schedule' });
+    console.error('Error getting schedules:', error);
+    res.status(500).json({ message: 'Failed to get schedules' });
   }
 });
 
-// PUT /api/schedule - Upsert the single schedule (admin only)
-scheduleRouter.put('/', isAdmin, validate(upsertScheduleSchema), async (req: Request, res: Response) => {
+// POST /api/schedule - Create a new schedule (admin only)
+scheduleRouter.post('/', isAdmin, validate(scheduleSchema), async (req: Request, res: Response) => {
   try {
     const { dayOfWeek, time, location, format, active } = req.body;
 
-    // Delete all existing schedules (single-row pattern)
-    await db.delete(recurringSchedules);
-
-    // Insert the new schedule
     const [schedule] = await db.insert(recurringSchedules).values({
       dayOfWeek,
       time,
@@ -51,9 +45,60 @@ scheduleRouter.put('/', isAdmin, validate(upsertScheduleSchema), async (req: Req
       createdBy: req.user!.id,
     }).returning();
 
-    res.json(schedule);
+    res.status(201).json(schedule);
+  } catch (error) {
+    console.error('Error creating schedule:', error);
+    res.status(500).json({ message: 'Failed to create schedule' });
+  }
+});
+
+// PUT /api/schedule/:id - Update a schedule (admin only)
+scheduleRouter.put('/:id', isAdmin, validate(scheduleSchema), async (req: Request, res: Response) => {
+  try {
+    const id = parseInt(req.params.id as string, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid schedule ID' });
+    }
+
+    const { dayOfWeek, time, location, format, active } = req.body;
+
+    const [updated] = await db
+      .update(recurringSchedules)
+      .set({ dayOfWeek, time, location, format, active, updatedAt: new Date().toISOString() })
+      .where(eq(recurringSchedules.id, id))
+      .returning();
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Schedule not found' });
+    }
+
+    res.json(updated);
   } catch (error) {
     console.error('Error updating schedule:', error);
     res.status(500).json({ message: 'Failed to update schedule' });
+  }
+});
+
+// DELETE /api/schedule/:id - Delete a schedule (admin only)
+scheduleRouter.delete('/:id', isAdmin, async (req: Request, res: Response) => {
+  try {
+    const id = parseInt(req.params.id as string, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid schedule ID' });
+    }
+
+    const [deleted] = await db
+      .delete(recurringSchedules)
+      .where(eq(recurringSchedules.id, id))
+      .returning();
+
+    if (!deleted) {
+      return res.status(404).json({ message: 'Schedule not found' });
+    }
+
+    res.json({ message: 'Schedule deleted' });
+  } catch (error) {
+    console.error('Error deleting schedule:', error);
+    res.status(500).json({ message: 'Failed to delete schedule' });
   }
 });

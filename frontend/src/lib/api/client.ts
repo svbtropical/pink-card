@@ -330,14 +330,23 @@ export const api = {
     }),
 
   // Schedule
-  getSchedule: () =>
-    apiFetch<Schedule>('/schedule'),
+  getSchedules: () =>
+    apiFetch<Schedule[]>('/schedule'),
 
-  updateSchedule: (data: { dayOfWeek: number; time: string; location: string; format: string; active: boolean }) =>
+  createSchedule: (data: { dayOfWeek: number; time: string; location: string; format: string; active: boolean }) =>
     apiFetch<Schedule>('/schedule', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateSchedule: (id: number, data: { dayOfWeek: number; time: string; location: string; format: string; active: boolean }) =>
+    apiFetch<Schedule>(`/schedule/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
+
+  deleteSchedule: (id: number) =>
+    apiFetch<void>(`/schedule/${id}`, { method: 'DELETE' }),
 
   // Teams
   getTeams: (gameId: number) =>
