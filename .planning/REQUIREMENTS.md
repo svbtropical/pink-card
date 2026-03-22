@@ -59,10 +59,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Team Generation
 
-- [ ] **TEAM-01**: Admin can randomly generate two teams from confirmed roster
-- [ ] **TEAM-02**: Admin can assign skill tiers to players (hidden from non-admins)
-- [ ] **TEAM-03**: Admin can generate balanced teams using hidden tier data
-- [ ] **TEAM-04**: Tier information is never visible to non-admin players in any UI or API response
+- [x] **TEAM-01**: Admin can randomly generate two teams from confirmed roster
+- [x] **TEAM-02**: Admin can assign skill tiers to players (hidden from non-admins)
+- [x] **TEAM-03**: Admin can generate balanced teams using hidden tier data
+- [x] **TEAM-04**: Tier information is never visible to non-admin players in any UI or API response
 
 ## v2 Requirements
 
@@ -131,10 +131,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | STAT-04 | Phase 3 | Complete |
 | STAT-05 | Phase 3 | Complete |
 | STAT-06 | Phase 3 | Complete |
-| TEAM-01 | Phase 4 | Pending |
-| TEAM-02 | Phase 4 | Pending |
-| TEAM-03 | Phase 4 | Pending |
-| TEAM-04 | Phase 4 | Pending |
+| TEAM-01 | Phase 4 | Complete |
+| TEAM-02 | Phase 4 | Complete |
+| TEAM-03 | Phase 4 | Complete |
+| TEAM-04 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 39 total

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-22T11:08:30Z"
-last_activity: 2026-03-22 -- Phase 4 plan 1 complete, recurring schedule + auto-game scheduler
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-03-22T11:15:48.580Z"
+last_activity: 2026-03-22 -- Phase 4 plan 2 complete, team generation + tier management
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 12
-  completed_plans: 12
+  total_plans: 14
+  completed_plans: 13
   percent: 100
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-13)
 ## Current Position
 
 Phase: 4 of 4 (Automation and Team Generation)
-Plan: 1 of 1 in current phase (04-01 COMPLETE)
-Status: Phase 4 Plan 1 Complete
-Last activity: 2026-03-22 -- Phase 4 plan 1 complete, recurring schedule + auto-game scheduler
+Plan: 2 of 3 in current phase (04-02 COMPLETE)
+Status: Phase 4 Plan 2 Complete
+Last activity: 2026-03-22 -- Phase 4 plan 2 complete, team generation + tier management
 
 Progress: [██████████] 100%
 
@@ -58,6 +58,7 @@ Progress: [██████████] 100%
 | Phase 03 P02 | 6min | 2 tasks | 6 files |
 | Phase 03 P03 | 5min | 2 tasks | 26 files |
 | Phase 04 P01 | 5min | 2 tasks | 7 files |
+| Phase 04 P02 | 3min | 1 task | 6 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,11 @@ Recent decisions affecting current work:
 - [04-01]: MaxPlayers derived from format: 5v5=12, 7v7=16, 11v11=24
 - [04-01]: Auto-created games use schedule.createdBy as game creator (no system user)
 - [04-01]: Idempotency via JS date-range filter on existing games with same location/format/category
+- [04-02]: Fisher-Yates shuffle for random team generation with ceil/floor split
+- [04-02]: Greedy assignment sorted by tier desc for balanced teams (minimizes mean tier diff)
+- [04-02]: Tier stripping uses explicit column selection in Drizzle queries (not post-hoc filtering)
+- [04-02]: Min 4 confirmed players required for team generation
+- [04-02]: Tier CRUD validates 1-3 range via Zod schema
 
 ### Pending Todos
 
@@ -124,6 +130,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-22T11:08:30Z
-Stopped at: Completed 04-01-PLAN.md
-Resume file: .planning/phases/04-automation-and-team-generation/04-01-SUMMARY.md
+Last session: 2026-03-22T11:14:25Z
+Stopped at: Completed 04-02-PLAN.md
+Resume file: .planning/phases/04-automation-and-team-generation/04-02-SUMMARY.md
