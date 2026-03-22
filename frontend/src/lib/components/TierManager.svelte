@@ -44,7 +44,7 @@
 </script>
 
 <div>
-  <h2 class="text-lg font-bold text-gray-900 mb-4">Gestionar Niveles de Jugadores</h2>
+  <h2 class="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">Gestionar Niveles de Jugadores</h2>
 
   <!-- Search -->
   <div class="mb-4">
@@ -52,7 +52,7 @@
       type="text"
       bind:value={search}
       placeholder="Buscar jugador..."
-      class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
     />
   </div>
 
@@ -60,32 +60,32 @@
     <div class="space-y-3">
       {#each Array(5) as _}
         <div class="flex items-center gap-3 py-2 animate-pulse">
-          <div class="w-8 h-8 bg-gray-200 rounded-full"></div>
-          <div class="h-4 bg-gray-200 rounded w-32"></div>
+          <div class="w-8 h-8 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+          <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
           <div class="ml-auto flex gap-1">
-            <div class="w-6 h-6 bg-gray-200 rounded"></div>
-            <div class="w-6 h-6 bg-gray-200 rounded"></div>
-            <div class="w-6 h-6 bg-gray-200 rounded"></div>
+            <div class="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            <div class="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded"></div>
+            <div class="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded"></div>
           </div>
         </div>
       {/each}
     </div>
   {:else if filtered.length === 0}
-    <p class="text-sm text-gray-400 text-center py-8">
+    <p class="text-sm text-gray-400 dark:text-gray-500 text-center py-8">
       {search.trim() ? 'No se encontraron jugadores' : 'No hay jugadores registrados'}
     </p>
   {:else}
     <div class="space-y-1">
       {#each filtered as player (player.id)}
-        <div class="flex items-center gap-3 py-2.5 px-3 bg-white rounded-lg border border-gray-100">
+        <div class="flex items-center gap-3 py-2.5 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
           {#if player.avatarUrl}
             <img src={player.avatarUrl} alt={player.displayName} class="w-8 h-8 rounded-full object-cover" />
           {:else}
-            <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-              <span class="text-sm font-medium text-green-700">{player.displayName.charAt(0).toUpperCase()}</span>
+            <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
+              <span class="text-sm font-medium text-green-700 dark:text-green-400">{player.displayName.charAt(0).toUpperCase()}</span>
             </div>
           {/if}
-          <span class="text-sm font-medium text-gray-900 flex-1 truncate">{player.displayName}</span>
+          <span class="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1 truncate">{player.displayName}</span>
           <div class="flex gap-0.5">
             {#each [1, 2, 3] as star}
               <button
@@ -94,7 +94,7 @@
                 aria-label="Nivel {star}"
               >
                 <svg
-                  class="w-6 h-6 {star <= player.tier ? 'text-amber-400' : 'text-gray-300'}"
+                  class="w-6 h-6 {star <= player.tier ? 'text-amber-400' : 'text-gray-300 dark:text-gray-600'}"
                   fill={star <= player.tier ? 'currentColor' : 'none'}
                   stroke="currentColor"
                   viewBox="0 0 24 24"

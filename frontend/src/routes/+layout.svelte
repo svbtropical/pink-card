@@ -1,6 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { themeStore } from '$lib/stores/theme.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import NavBar from '$lib/components/NavBar.svelte';
   import { onMount } from 'svelte';
@@ -16,6 +17,7 @@
   }
 
   onMount(() => {
+    themeStore.init();
     authStore.checkSession();
   });
 
@@ -33,7 +35,7 @@
 </script>
 
 {#if authStore.loading}
-  <div class="flex items-center justify-center min-h-screen bg-gray-50">
+  <div class="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
     <div class="flex flex-col items-center gap-3">
       <div class="w-8 h-8 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
       <p class="text-gray-500 text-sm">Cargando...</p>

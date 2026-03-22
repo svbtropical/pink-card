@@ -17,13 +17,13 @@
 <div class="w-full">
   <div class="flex items-center justify-between text-xs mb-1">
     <span
-      class="font-medium {thresholdMet ? 'text-green-600' : 'text-amber-600'}"
+      class="font-medium {thresholdMet ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}"
     >
       {statusText}
     </span>
-    <span class="text-gray-500">{confirmedCount}/{maxPlayers}</span>
+    <span class="text-gray-500 dark:text-gray-400">{confirmedCount}/{maxPlayers}</span>
   </div>
-  <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+  <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 overflow-hidden">
     <div
       class="h-full rounded-full transition-all duration-300 {thresholdMet ? 'bg-green-500' : 'bg-amber-500'}"
       style="width: {percentage}%"

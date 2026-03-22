@@ -31,15 +31,15 @@
   }
 </script>
 
-<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
   <div class="w-full max-w-md">
-    <div class="bg-white rounded-xl shadow-md p-8">
-      <h1 class="text-2xl font-bold text-center text-gray-900 mb-6">Iniciar sesion</h1>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-900/20 p-8">
+      <h1 class="text-2xl font-bold text-center text-gray-900 dark:text-gray-100 mb-6">Iniciar sesion</h1>
 
       <!-- Google OAuth -->
       <a
         href="/api/auth/google"
-        class="flex items-center justify-center gap-3 w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+        class="flex items-center justify-center gap-3 w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
       >
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
@@ -52,39 +52,39 @@
 
       <!-- Divider -->
       <div class="flex items-center gap-3 my-6">
-        <div class="flex-1 h-px bg-gray-200"></div>
-        <span class="text-sm text-gray-400">o</span>
-        <div class="flex-1 h-px bg-gray-200"></div>
+        <div class="flex-1 h-px bg-gray-200 dark:bg-gray-600"></div>
+        <span class="text-sm text-gray-400 dark:text-gray-500">o</span>
+        <div class="flex-1 h-px bg-gray-200 dark:bg-gray-600"></div>
       </div>
 
       <!-- Email/Password form -->
       <form onsubmit={handleSubmit} class="space-y-4">
         {#if errorMsg}
-          <div class="bg-red-50 text-red-700 text-sm rounded-lg px-4 py-3">
+          <div class="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-sm rounded-lg px-4 py-3">
             {errorMsg}
           </div>
         {/if}
 
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo electronico</label>
+          <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Correo electronico</label>
           <input
             id="email"
             type="email"
             bind:value={email}
             required
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
             placeholder="tu@correo.com"
           />
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contrasena</label>
+          <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contrasena</label>
           <input
             id="password"
             type="password"
             bind:value={password}
             required
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
             placeholder="Introduce tu contrasena"
           />
         </div>
@@ -92,7 +92,7 @@
         <button
           type="submit"
           disabled={submitting}
-          class="w-full py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          class="w-full py-3 bg-green-600 dark:bg-green-700 text-white font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {#if submitting}
             <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -102,12 +102,12 @@
       </form>
 
       <div class="mt-4 text-center">
-        <a href="/reset-password" class="text-sm text-green-600 hover:text-green-700">¿Olvidaste tu contrasena?</a>
+        <a href="/reset-password" class="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300">¿Olvidaste tu contrasena?</a>
       </div>
 
-      <div class="mt-6 text-center text-sm text-gray-600">
+      <div class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
         ¿No tienes cuenta?
-        <a href="/register" class="text-green-600 font-medium hover:text-green-700">Registrate</a>
+        <a href="/register" class="text-green-600 dark:text-green-400 font-medium hover:text-green-700 dark:hover:text-green-300">Registrate</a>
       </div>
     </div>
   </div>

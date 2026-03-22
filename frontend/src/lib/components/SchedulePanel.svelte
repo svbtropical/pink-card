@@ -119,24 +119,24 @@
 
 <div class="mb-4 space-y-2">
   {#if loading}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 animate-pulse">
-      <div class="h-4 bg-gray-200 rounded w-48 mb-2"></div>
-      <div class="h-3 bg-gray-200 rounded w-32"></div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-4 animate-pulse">
+      <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2"></div>
+      <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
     </div>
   {:else}
     <!-- Existing schedules -->
     {#each schedules as s (s.id)}
       {#if editingId === s.id}
         <!-- Editing this schedule -->
-        <div class="bg-white rounded-xl shadow-sm border border-green-200 p-4">
-          <h3 class="text-xs sm:text-sm font-semibold text-gray-900 mb-3">Editar Entrenamiento</h3>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-green-200 dark:border-green-700 p-4">
+          <h3 class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Editar Entrenamiento</h3>
           <form onsubmit={(e) => { e.preventDefault(); handleSave(); }} class="space-y-3">
             <div>
-              <label for="sched-day-{s.id}" class="block text-xs font-medium text-gray-600 mb-1">Dia de la semana</label>
+              <label for="sched-day-{s.id}" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Dia de la semana</label>
               <select
                 id="sched-day-{s.id}"
                 bind:value={formDay}
-                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
               >
                 {#each DAYS_ES as day, i}
                   <option value={i}>{day}</option>
@@ -144,30 +144,30 @@
               </select>
             </div>
             <div>
-              <label for="sched-time-{s.id}" class="block text-xs font-medium text-gray-600 mb-1">Hora</label>
+              <label for="sched-time-{s.id}" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Hora</label>
               <input
                 id="sched-time-{s.id}"
                 type="time"
                 bind:value={formTime}
-                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
               />
             </div>
             <div>
-              <label for="sched-loc-{s.id}" class="block text-xs font-medium text-gray-600 mb-1">Ubicacion</label>
+              <label for="sched-loc-{s.id}" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Ubicacion</label>
               <input
                 id="sched-loc-{s.id}"
                 type="text"
                 bind:value={formLocation}
                 placeholder="Ej: Cancha Municipal"
-                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
               />
             </div>
             <div>
-              <label for="sched-fmt-{s.id}" class="block text-xs font-medium text-gray-600 mb-1">Formato</label>
+              <label for="sched-fmt-{s.id}" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Formato</label>
               <select
                 id="sched-fmt-{s.id}"
                 bind:value={formFormat}
-                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
               >
                 <option value="5v5">5v5</option>
                 <option value="7v7">7v7</option>
@@ -178,14 +178,14 @@
               <button
                 type="submit"
                 disabled={saving || !formLocation.trim()}
-                class="flex-1 py-1.5 sm:py-2 bg-green-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                class="flex-1 py-1.5 sm:py-2 bg-green-600 dark:bg-green-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
               >
                 {saving ? 'Guardando...' : 'Guardar'}
               </button>
               <button
                 type="button"
                 onclick={cancelEdit}
-                class="flex-1 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Cancelar
               </button>
@@ -194,37 +194,37 @@
         </div>
       {:else}
         <!-- Display schedule card -->
-        <div class="bg-white rounded-xl shadow-sm border {s.active ? 'border-green-200' : 'border-gray-200'} p-3 sm:p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border {s.active ? 'border-green-200 dark:border-green-700' : 'border-gray-200 dark:border-gray-600'} p-3 sm:p-4">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs sm:text-sm font-semibold {s.active ? 'text-green-700' : 'text-gray-500'}">
+            <span class="text-xs sm:text-sm font-semibold {s.active ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}">
               {DAYS_ES[s.dayOfWeek]}
             </span>
             <button
               onclick={() => handleToggle(s)}
-              class="relative inline-flex h-5 sm:h-6 w-9 sm:w-11 items-center rounded-full transition-colors {s.active ? 'bg-green-500' : 'bg-gray-300'}"
+              class="relative inline-flex h-5 sm:h-6 w-9 sm:w-11 items-center rounded-full transition-colors {s.active ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}"
               aria-label={s.active ? 'Desactivar' : 'Activar'}
             >
               <span class="inline-block h-3.5 sm:h-4 w-3.5 sm:w-4 transform rounded-full bg-white transition-transform {s.active ? 'translate-x-[18px] sm:translate-x-6' : 'translate-x-1'}"></span>
             </button>
           </div>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-gray-600">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
             <span>{s.time}</span>
             <span class="truncate">{s.location}</span>
-            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium bg-blue-100 text-blue-700">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
               {s.format}
             </span>
           </div>
           <div class="flex gap-3 mt-1.5">
             <button
               onclick={() => openEdit(s)}
-              class="text-[10px] sm:text-xs text-green-600 hover:text-green-700 font-medium"
+              class="text-[10px] sm:text-xs text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
             >
               Editar
             </button>
             <button
               onclick={() => handleDelete(s.id)}
               disabled={deletingId === s.id}
-              class="text-[10px] sm:text-xs text-red-500 hover:text-red-600 font-medium disabled:opacity-50"
+              class="text-[10px] sm:text-xs text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-medium disabled:opacity-50"
             >
               {deletingId === s.id ? 'Eliminando...' : 'Eliminar'}
             </button>
@@ -235,15 +235,15 @@
 
     <!-- New schedule form -->
     {#if editingId === 'new'}
-      <div class="bg-white rounded-xl shadow-sm border border-green-200 p-4">
-        <h3 class="text-xs sm:text-sm font-semibold text-gray-900 mb-3">Nuevo Entrenamiento</h3>
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-green-200 dark:border-green-700 p-4">
+        <h3 class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Nuevo Entrenamiento</h3>
         <form onsubmit={(e) => { e.preventDefault(); handleSave(); }} class="space-y-3">
           <div>
-            <label for="sched-day-new" class="block text-xs font-medium text-gray-600 mb-1">Dia de la semana</label>
+            <label for="sched-day-new" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Dia de la semana</label>
             <select
               id="sched-day-new"
               bind:value={formDay}
-              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
             >
               {#each DAYS_ES as day, i}
                 <option value={i}>{day}</option>
@@ -251,30 +251,30 @@
             </select>
           </div>
           <div>
-            <label for="sched-time-new" class="block text-xs font-medium text-gray-600 mb-1">Hora</label>
+            <label for="sched-time-new" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Hora</label>
             <input
               id="sched-time-new"
               type="time"
               bind:value={formTime}
-              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
             />
           </div>
           <div>
-            <label for="sched-loc-new" class="block text-xs font-medium text-gray-600 mb-1">Ubicacion</label>
+            <label for="sched-loc-new" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Ubicacion</label>
             <input
               id="sched-loc-new"
               type="text"
               bind:value={formLocation}
               placeholder="Ej: Cancha Municipal"
-              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
             />
           </div>
           <div>
-            <label for="sched-fmt-new" class="block text-xs font-medium text-gray-600 mb-1">Formato</label>
+            <label for="sched-fmt-new" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Formato</label>
             <select
               id="sched-fmt-new"
               bind:value={formFormat}
-              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              class="w-full px-3 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
             >
               <option value="5v5">5v5</option>
               <option value="7v7">7v7</option>
@@ -285,14 +285,14 @@
             <button
               type="submit"
               disabled={saving || !formLocation.trim()}
-              class="flex-1 py-1.5 sm:py-2 bg-green-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              class="flex-1 py-1.5 sm:py-2 bg-green-600 dark:bg-green-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               {saving ? 'Guardando...' : 'Crear'}
             </button>
             <button
               type="button"
               onclick={cancelEdit}
-              class="flex-1 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+              class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
               Cancelar
             </button>
@@ -303,7 +303,7 @@
       <!-- Add new button -->
       <button
         onclick={openNew}
-        class="w-full bg-white rounded-xl shadow-sm border border-dashed border-green-300 p-3 sm:p-4 text-center text-xs sm:text-sm font-medium text-green-700 hover:bg-green-50 transition-colors"
+        class="w-full bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-dashed border-green-300 dark:border-green-700 p-3 sm:p-4 text-center text-xs sm:text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors"
       >
         + Agregar Entrenamiento Recurrente
       </button>

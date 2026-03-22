@@ -19,26 +19,26 @@
 
 <div>
   <!-- Game info header -->
-  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+  <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
     <div class="flex items-start justify-between mb-3">
       <div>
-        <h2 class="text-lg font-semibold text-gray-900">{formatShortDate(game.date)}</h2>
-        <p class="text-sm text-gray-500">{game.location}</p>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{formatShortDate(game.date)}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{game.location}</p>
       </div>
       <div class="flex gap-1.5 flex-shrink-0">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
           {formatFormat(game.format)}
         </span>
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-          {game.category === 'match' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}">
+          {game.category === 'match' ? 'bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
           {formatCategory(game.category)}
         </span>
       </div>
     </div>
 
     {#if game.status === 'cancelled'}
-      <div class="px-3 py-2 bg-red-50 border border-red-200 rounded-lg">
-        <p class="text-sm font-medium text-red-700">Este partido ha sido cancelado</p>
+      <div class="px-3 py-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg">
+        <p class="text-sm font-medium text-red-700 dark:text-red-400">Este partido ha sido cancelado</p>
       </div>
     {/if}
   </div>
@@ -46,30 +46,30 @@
   {#if loading}
     <!-- Loading skeleton -->
     <div class="animate-pulse space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <div class="h-4 bg-gray-200 rounded w-20 mb-3"></div>
-        <div class="h-12 bg-gray-200 rounded w-40 mx-auto"></div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
+        <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20 mb-3"></div>
+        <div class="h-12 bg-gray-200 dark:bg-gray-700 rounded w-40 mx-auto"></div>
       </div>
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <div class="h-4 bg-gray-200 rounded w-16 mb-3"></div>
-        <div class="h-8 bg-gray-200 rounded w-32"></div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
+        <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16 mb-3"></div>
+        <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
       </div>
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <div class="h-4 bg-gray-200 rounded w-12 mb-3"></div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
+        <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-12 mb-3"></div>
         {#each Array(3) as _}
-          <div class="h-10 bg-gray-200 rounded mb-2"></div>
+          <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
         {/each}
       </div>
     </div>
   {:else}
     <!-- Score section -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
       <ScoreEntry {game} onScoreUpdated={onRefresh} />
     </div>
 
     <!-- Goals section -->
     {#if stats && currentUserId}
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
         <GoalEntry
           gameId={game.id}
           {currentUserId}
@@ -81,7 +81,7 @@
       </div>
 
       <!-- MVP section -->
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
         <MvpVoting
           gameId={game.id}
           {currentUserId}
@@ -94,8 +94,8 @@
     {/if}
 
     <!-- Attendance list -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <h3 class="text-sm font-semibold text-gray-700 mb-3">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
+      <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
         Jugadores ({game.confirmedPlayers.length})
       </h3>
       <div class="space-y-1.5">
@@ -108,13 +108,13 @@
                 class="w-6 h-6 rounded-full object-cover"
               />
             {:else}
-              <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
-                <span class="text-xs font-medium text-green-700">
+              <div class="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
+                <span class="text-xs font-medium text-green-700 dark:text-green-400">
                   {player.displayName.charAt(0).toUpperCase()}
                 </span>
               </div>
             {/if}
-            <span class="text-sm text-gray-700">{player.displayName}</span>
+            <span class="text-sm text-gray-700 dark:text-gray-300">{player.displayName}</span>
           </div>
         {/each}
       </div>

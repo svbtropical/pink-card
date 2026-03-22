@@ -41,8 +41,8 @@
     <button
       class="px-3 py-1.5 text-xs font-medium rounded-full transition-colors
         {selectedSeason === 'all'
-          ? 'bg-green-600 text-white'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
+          ? 'bg-green-600 dark:bg-green-700 text-white'
+          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'}"
       onclick={() => selectedSeason = 'all'}
     >
       Todos los tiempos
@@ -60,7 +60,7 @@
     {/each}
     {#if authStore.isAdmin && !showNewForm}
       <button
-        class="px-2.5 py-1.5 text-xs font-medium rounded-full border border-dashed border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-500 transition-colors"
+        class="px-2.5 py-1.5 text-xs font-medium rounded-full border border-dashed border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 hover:border-gray-400 dark:hover:border-gray-500 hover:text-gray-500 dark:hover:text-gray-400 transition-colors"
         onclick={() => showNewForm = true}
       >
         + Nueva temporada
@@ -71,34 +71,34 @@
   {#if showNewForm}
     <div class="mt-3 flex items-end gap-2">
       <div class="flex-1">
-        <label for="season-name" class="block text-xs text-gray-500 mb-1">Nombre</label>
+        <label for="season-name" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Nombre</label>
         <input
           id="season-name"
           type="text"
           bind:value={newName}
           placeholder="ej. Primavera 2026"
-          class="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          class="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
         />
       </div>
       <div>
-        <label for="season-start" class="block text-xs text-gray-500 mb-1">Fecha de inicio</label>
+        <label for="season-start" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Fecha de inicio</label>
         <input
           id="season-start"
           type="date"
           bind:value={newStartDate}
-          class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          class="px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
         />
       </div>
       <button
         onclick={handleCreate}
         disabled={creating || !newName.trim() || !newStartDate}
-        class="px-3 py-1.5 text-sm font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+        class="px-3 py-1.5 text-sm font-medium bg-green-600 dark:bg-green-700 text-white rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
       >
         {creating ? '...' : 'Crear'}
       </button>
       <button
         onclick={() => { showNewForm = false; newName = ''; newStartDate = ''; }}
-        class="px-3 py-1.5 text-sm text-gray-500 hover:text-gray-700"
+        class="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
       >
         Cancelar
       </button>

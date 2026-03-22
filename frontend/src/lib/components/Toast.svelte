@@ -30,9 +30,9 @@
     {#each toasts as toast (toast.id)}
       <div
         class="rounded-lg px-4 py-3 shadow-lg text-white text-sm flex items-center justify-between gap-3
-          {toast.type === 'success' ? 'bg-green-600' : ''}
-          {toast.type === 'error' ? 'bg-red-600' : ''}
-          {toast.type === 'info' ? 'bg-blue-600' : ''}"
+          {toast.type === 'success' ? 'bg-green-600 dark:bg-green-700' : ''}
+          {toast.type === 'error' ? 'bg-red-600 dark:bg-red-700' : ''}
+          {toast.type === 'info' ? 'bg-blue-600 dark:bg-blue-700' : ''}"
         role="alert"
       >
         <span>{toast.message}</span>

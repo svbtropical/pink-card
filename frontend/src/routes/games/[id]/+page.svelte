@@ -50,9 +50,9 @@
   let resultBadge = $derived(() => {
     if (!game?.result) return null;
     switch (game.result) {
-      case 'W': return { text: 'Victoria', color: 'bg-green-100 text-green-700' };
-      case 'D': return { text: 'Empate', color: 'bg-gray-100 text-gray-700' };
-      case 'L': return { text: 'Derrota', color: 'bg-red-100 text-red-700' };
+      case 'W': return { text: 'Victoria', color: 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' };
+      case 'D': return { text: 'Empate', color: 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300' };
+      case 'L': return { text: 'Derrota', color: 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400' };
       default: return null;
     }
   });
@@ -280,10 +280,10 @@
   }
 </script>
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Back button -->
-    <a href="/games" class="inline-flex items-center gap-1 text-xs sm:text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Volver a partidos">
+    <a href="/games" class="inline-flex items-center gap-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 mb-4" aria-label="Volver a partidos">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path d="M15 19l-7-7 7-7"/>
       </svg>
@@ -293,30 +293,30 @@
     {#if loading}
       <!-- Loading skeleton -->
       <div class="animate-pulse">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
-          <div class="h-5 bg-gray-200 rounded w-48 mb-2"></div>
-          <div class="h-4 bg-gray-200 rounded w-32 mb-4"></div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
+          <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2"></div>
+          <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 mb-4"></div>
           <div class="flex gap-2 mb-4">
-            <div class="h-6 bg-gray-200 rounded-full w-12"></div>
-            <div class="h-6 bg-gray-200 rounded-full w-16"></div>
+            <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded-full w-12"></div>
+            <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded-full w-16"></div>
           </div>
-          <div class="h-2 bg-gray-200 rounded-full w-full"></div>
+          <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full w-full"></div>
         </div>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
           {#each Array(5) as _}
             <div class="flex items-center gap-3 py-2">
-              <div class="w-5 h-4 bg-gray-200 rounded"></div>
-              <div class="w-7 h-7 bg-gray-200 rounded-full"></div>
-              <div class="h-4 bg-gray-200 rounded w-24"></div>
+              <div class="w-5 h-4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              <div class="w-7 h-7 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
             </div>
           {/each}
         </div>
       </div>
     {:else if error}
       <div class="text-center py-12">
-        <p class="text-red-500 text-xs sm:text-sm mb-3">{error}</p>
+        <p class="text-red-500 dark:text-red-400 text-xs sm:text-sm mb-3">{error}</p>
         <button
-          class="text-xs sm:text-sm text-green-600 hover:text-green-700 font-medium"
+          class="text-xs sm:text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
           onclick={() => loadGame()}
         >
           Reintentar
@@ -333,20 +333,20 @@
         />
       {:else}
         <!-- Upcoming game info card -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
           <div class="flex items-start justify-between mb-3">
             <div>
-              <h2 class="text-base sm:text-lg font-semibold text-gray-900">
+              <h2 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
                 {formatGameDate(game.date)}
               </h2>
-              <p class="text-xs sm:text-sm text-gray-500">{game.location}</p>
+              <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{game.location}</p>
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
                 {formatFormat(game.format)}
               </span>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-                {game.category === 'match' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}">
+                {game.category === 'match' ? 'bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
                 {formatCategory(game.category)}
               </span>
             </div>
@@ -362,7 +362,7 @@
 
           <!-- Ball count -->
           {#if ballCount > 0}
-            <p class="text-xs text-gray-500 mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
               {ballCount} {ballCount === 1 ? 'balón confirmado' : 'balones confirmados'}
             </p>
           {/if}
@@ -375,8 +375,8 @@
                 disabled={actionLoading}
                 class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg transition-colors disabled:opacity-50
                   {isFull
-                    ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-                    : 'bg-green-600 text-white hover:bg-green-700'}"
+                    ? 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-800'
+                    : 'bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600'}"
               >
                 {actionLoading ? 'Uniéndose...' : isFull ? 'Unirse a lista de espera' : 'Unirse al partido'}
               </button>
@@ -385,7 +385,7 @@
                 <button
                   onclick={handleLeave}
                   disabled={actionLoading}
-                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors disabled:opacity-50"
                 >
                   {actionLoading ? 'Saliendo...' : 'Salir del partido'}
                 </button>
@@ -393,8 +393,8 @@
                   onclick={handleBallToggle}
                   class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border transition-colors
                     {bringingBall
-                      ? 'border-amber-300 bg-amber-50 text-amber-700'
-                      : 'border-gray-300 text-gray-500 hover:bg-gray-50'}"
+                      ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
+                      : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
                   title={bringingBall ? 'Vas a traer balón' : 'Toca para traer balón'}
                 >
                   <svg class="w-4 h-4 sm:w-5 sm:h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
@@ -410,7 +410,7 @@
               <button
                 onclick={handleLeave}
                 disabled={actionLoading}
-                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors disabled:opacity-50"
               >
                 {actionLoading ? 'Saliendo...' : `Salir de espera (Posición #${waitlistPosition()})`}
               </button>
@@ -419,22 +419,22 @@
 
           <!-- Admin actions -->
           {#if authStore.isAdmin}
-            <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100">
+            <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
               <a
                 href="/admin/games?edit={game.id}"
-                class="flex-1 py-1.5 sm:py-2 text-center text-xs sm:text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-center text-xs sm:text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Editar partido
               </a>
               <button
                 onclick={handleOpenAddPlayer}
-                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors"
               >
                 Agregar jugador
               </button>
               <button
                 onclick={() => showCancelDialog = true}
-                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
               >
                 Cancelar partido
               </button>
@@ -450,22 +450,22 @@
                 <button
                   onclick={() => showGenMenu = !showGenMenu}
                   disabled={generatingTeams}
-                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 dark:bg-indigo-700 text-white hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors disabled:opacity-50"
                 >
                   {generatingTeams ? 'Generando...' : hasTeams ? 'Regenerar Equipos' : 'Generar Equipos'}
                 </button>
               </div>
               {#if showGenMenu}
-                <div class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-200 z-10 overflow-hidden">
+                <div class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg dark:shadow-gray-900/20 border border-gray-200 dark:border-gray-600 z-10 overflow-hidden">
                   <button
                     onclick={() => handleGenerateTeams('random')}
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 hover:bg-gray-50 transition-colors"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                   >
                     Aleatorio
                   </button>
                   <button
                     onclick={() => handleGenerateTeams('balanced')}
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 hover:bg-gray-50 border-t border-gray-100 transition-colors"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700 transition-colors"
                   >
                     Equilibrado (por nivel)
                   </button>
@@ -474,7 +474,7 @@
             {:else}
               <button
                 disabled
-                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-gray-200 text-gray-400 cursor-not-allowed"
+                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
                 title="Se necesitan al menos 4 jugadores"
               >
                 Generar Equipos (min. 4 jugadores)
@@ -493,7 +493,7 @@
             onSwap={authStore.isAdmin ? handleSwap : undefined}
           />
         {:else}
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
             <RosterList
               confirmed={game.confirmedPlayers}
               waitlisted={game.waitlistedPlayers}
@@ -511,11 +511,11 @@
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50" onclick={() => showAddPlayer = false}>
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-    <div class="bg-white rounded-t-xl sm:rounded-xl shadow-xl w-full max-w-sm max-h-[70vh] flex flex-col" onclick={(e) => e.stopPropagation()}>
-      <div class="p-4 border-b border-gray-100">
+    <div class="bg-white dark:bg-gray-800 rounded-t-xl sm:rounded-xl shadow-xl dark:shadow-gray-900/20 w-full max-w-sm max-h-[70vh] flex flex-col" onclick={(e) => e.stopPropagation()}>
+      <div class="p-4 border-b border-gray-100 dark:border-gray-700">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-semibold text-gray-900">Agregar jugador</h3>
-          <button onclick={() => showAddPlayer = false} class="text-gray-400 hover:text-gray-600" aria-label="Cerrar">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Agregar jugador</h3>
+          <button onclick={() => showAddPlayer = false} class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400" aria-label="Cerrar">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -525,12 +525,12 @@
           type="text"
           placeholder="Buscar jugador..."
           bind:value={addPlayerSearch}
-          class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
         />
       </div>
       <div class="overflow-y-auto flex-1 p-2">
         {#if filteredPlayers.length === 0}
-          <p class="text-sm text-gray-400 text-center py-4">
+          <p class="text-sm text-gray-400 dark:text-gray-500 text-center py-4">
             {addPlayerSearch ? 'Sin resultados' : 'Todos los jugadores ya están en el partido'}
           </p>
         {:else}
@@ -538,18 +538,18 @@
             <button
               onclick={() => handleAddPlayer(player.id)}
               disabled={addingPlayerId === player.id}
-              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 text-left"
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 text-left"
             >
               {#if player.avatarUrl}
                 <img src={player.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
               {:else}
-                <div class="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-sm font-medium">
+                <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400 flex items-center justify-center text-sm font-medium">
                   {player.displayName.charAt(0).toUpperCase()}
                 </div>
               {/if}
-              <span class="text-sm text-gray-700 flex-1">{player.displayName}</span>
+              <span class="text-sm text-gray-700 dark:text-gray-300 flex-1">{player.displayName}</span>
               {#if addingPlayerId === player.id}
-                <span class="text-xs text-gray-400">Agregando...</span>
+                <span class="text-xs text-gray-400 dark:text-gray-500">Agregando...</span>
               {:else}
                 <svg class="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path d="M12 4v16m8-8H4"/>
@@ -566,22 +566,22 @@
 <!-- Cancel confirmation dialog -->
 {#if showCancelDialog}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
-      <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-2">¿Cancelar partido?</h3>
-      <p class="text-xs sm:text-sm text-gray-500 mb-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl dark:shadow-gray-900/20 p-6 mx-4 max-w-sm w-full">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">¿Cancelar partido?</h3>
+      <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">
         Se cancelará el partido y se notificará a todos los jugadores. Esta acción no se puede deshacer.
       </p>
       <div class="flex gap-3">
         <button
           onclick={() => showCancelDialog = false}
-          class="flex-1 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+          class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
         >
           Mantener partido
         </button>
         <button
           onclick={handleCancelGame}
           disabled={actionLoading}
-          class="flex-1 py-1.5 sm:py-2 bg-red-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+          class="flex-1 py-1.5 sm:py-2 bg-red-600 dark:bg-red-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition-colors disabled:opacity-50"
         >
           {actionLoading ? 'Cancelando...' : 'Sí, cancelar'}
         </button>
