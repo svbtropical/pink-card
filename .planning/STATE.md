@@ -119,7 +119,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+1. Admin add players to games on their behalf (area: api)
 
 ### Blockers/Concerns
 
