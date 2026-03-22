@@ -1,11 +1,12 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { api, type GameDetail, type GameStats, type ConfirmedPlayer, type WaitlistedPlayer } from '$lib/api/client';
+  import { api, type GameDetail, type GameStats, type Teams, type ConfirmedPlayer, type WaitlistedPlayer } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';
   import { showToast } from '$lib/components/Toast.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import RosterList from '$lib/components/RosterList.svelte';
   import PostGameDetail from '$lib/components/PostGameDetail.svelte';
+  import TeamDisplay from '$lib/components/TeamDisplay.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
@@ -19,6 +20,10 @@
   let showCancelDialog = $state(false);
   let gameStats = $state<GameStats | null>(null);
   let statsLoading = $state(false);
+  let teams = $state<Teams | null>(null);
+  let teamsLoading = $state(false);
+  let showGenMenu = $state(false);
+  let generatingTeams = $state(false);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -33,6 +38,8 @@
     return entry?.waitlistPosition ?? null;
   });
   let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
+  let hasTeams = $derived(teams && teams.teamA.length > 0);
+  let canGenerate = $derived(game ? game.confirmedPlayers.length >= 4 : false);
 
   // Score display
   let hasScore = $derived(game ? game.scoreHome !== null && game.scoreAway !== null : false);
@@ -60,10 +67,46 @@
       if (game.status === 'completed' || game.status === 'cancelled') {
         loadStats();
       }
+      // Fetch teams
+      loadTeams();
     } catch (e) {
       error = e instanceof Error ? e.message : 'No se pudo cargar el partido';
     } finally {
       loading = false;
+    }
+  }
+
+  async function loadTeams() {
+    teamsLoading = true;
+    try {
+      teams = await api.getTeams(gameId);
+    } catch {
+      teams = null;
+    } finally {
+      teamsLoading = false;
+    }
+  }
+
+  async function handleGenerateTeams(mode: 'random' | 'balanced') {
+    generatingTeams = true;
+    showGenMenu = false;
+    try {
+      await api.generateTeams(gameId, mode);
+      await loadTeams();
+      showToast('Equipos generados', 'success');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Error al generar equipos', 'error');
+    } finally {
+      generatingTeams = false;
+    }
+  }
+
+  async function handleSwap(playerIdA: number, playerIdB: number) {
+    try {
+      await api.swapTeamPlayers(gameId, playerIdA, playerIdB);
+      await loadTeams();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Error al intercambiar jugadores', 'error');
     }
   }
 
@@ -354,14 +397,65 @@
           {/if}
         </div>
 
-        <!-- Roster section -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <RosterList
-            confirmed={game.confirmedPlayers}
-            waitlisted={game.waitlistedPlayers}
-            maxPlayers={game.maxPlayers}
+        <!-- Team generation (admin only, upcoming games) -->
+        {#if authStore.isAdmin && game.status === 'upcoming'}
+          <div class="mb-4 relative">
+            {#if canGenerate}
+              <div class="flex items-center gap-2">
+                <button
+                  onclick={() => showGenMenu = !showGenMenu}
+                  disabled={generatingTeams}
+                  class="flex-1 py-2.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                >
+                  {generatingTeams ? 'Generando...' : hasTeams ? 'Regenerar Equipos' : 'Generar Equipos'}
+                </button>
+              </div>
+              {#if showGenMenu}
+                <div class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-200 z-10 overflow-hidden">
+                  <button
+                    onclick={() => handleGenerateTeams('random')}
+                    class="w-full px-4 py-2.5 text-sm text-left text-gray-700 hover:bg-gray-50 transition-colors"
+                  >
+                    Aleatorio
+                  </button>
+                  <button
+                    onclick={() => handleGenerateTeams('balanced')}
+                    class="w-full px-4 py-2.5 text-sm text-left text-gray-700 hover:bg-gray-50 border-t border-gray-100 transition-colors"
+                  >
+                    Equilibrado (por nivel)
+                  </button>
+                </div>
+              {/if}
+            {:else}
+              <button
+                disabled
+                class="w-full py-2.5 text-sm font-medium rounded-lg bg-gray-200 text-gray-400 cursor-not-allowed"
+                title="Se necesitan al menos 4 jugadores"
+              >
+                Generar Equipos (min. 4 jugadores)
+              </button>
+            {/if}
+          </div>
+        {/if}
+
+        <!-- Teams or Roster section -->
+        {#if hasTeams && teams}
+          <TeamDisplay
+            teamA={teams.teamA}
+            teamB={teams.teamB}
+            isAdmin={authStore.isAdmin}
+            gameId={game.id}
+            onSwap={authStore.isAdmin ? handleSwap : undefined}
           />
-        </div>
+        {:else}
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <RosterList
+              confirmed={game.confirmedPlayers}
+              waitlisted={game.waitlistedPlayers}
+              maxPlayers={game.maxPlayers}
+            />
+          </div>
+        {/if}
       {/if}
     {/if}
   </div>

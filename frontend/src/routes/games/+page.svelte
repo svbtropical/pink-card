@@ -3,6 +3,7 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import GameCard from '$lib/components/GameCard.svelte';
   import RankingsView from '$lib/components/RankingsView.svelte';
+  import SchedulePanel from '$lib/components/SchedulePanel.svelte';
   import { formatShortDate, formatFormat } from '$lib/utils/format';
 
   // Fetch games when tab changes (only for upcoming/history)
@@ -32,6 +33,11 @@
         </a>
       {/if}
     </div>
+
+    <!-- Admin Schedule Panel -->
+    {#if authStore.isAdmin}
+      <SchedulePanel />
+    {/if}
 
     <!-- Tabs -->
     <div class="flex bg-gray-100 rounded-lg p-1 mb-6">

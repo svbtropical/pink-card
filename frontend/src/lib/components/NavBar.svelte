@@ -79,6 +79,13 @@
             Crear partido
           </a>
 
+          <a
+            href="/admin/tiers"
+            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin/tiers') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
+          >
+            Niveles
+          </a>
+
           <button
             onclick={generateInvite}
             disabled={inviteLoading}
@@ -171,6 +178,14 @@
             class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
           >
             Crear partido
+          </a>
+
+          <a
+            href="/admin/tiers"
+            onclick={() => mobileMenuOpen = false}
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/tiers') ? 'bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50'}"
+          >
+            Niveles
           </a>
 
           <button
