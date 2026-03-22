@@ -283,7 +283,7 @@
 <div class="min-h-screen bg-gray-50">
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Back button -->
-    <a href="/games" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Volver a partidos">
+    <a href="/games" class="inline-flex items-center gap-1 text-xs sm:text-sm text-gray-500 hover:text-gray-700 mb-4" aria-label="Volver a partidos">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path d="M15 19l-7-7 7-7"/>
       </svg>
@@ -314,9 +314,9 @@
       </div>
     {:else if error}
       <div class="text-center py-12">
-        <p class="text-red-500 text-sm mb-3">{error}</p>
+        <p class="text-red-500 text-xs sm:text-sm mb-3">{error}</p>
         <button
-          class="text-sm text-green-600 hover:text-green-700 font-medium"
+          class="text-xs sm:text-sm text-green-600 hover:text-green-700 font-medium"
           onclick={() => loadGame()}
         >
           Reintentar
@@ -336,10 +336,10 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
           <div class="flex items-start justify-between mb-3">
             <div>
-              <h2 class="text-lg font-semibold text-gray-900">
+              <h2 class="text-base sm:text-lg font-semibold text-gray-900">
                 {formatGameDate(game.date)}
               </h2>
-              <p class="text-sm text-gray-500">{game.location}</p>
+              <p class="text-xs sm:text-sm text-gray-500">{game.location}</p>
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
@@ -373,7 +373,7 @@
               <button
                 onclick={handleJoin}
                 disabled={actionLoading}
-                class="w-full py-2.5 text-sm font-medium rounded-lg transition-colors disabled:opacity-50
+                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg transition-colors disabled:opacity-50
                   {isFull
                     ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
                     : 'bg-green-600 text-white hover:bg-green-700'}"
@@ -385,19 +385,19 @@
                 <button
                   onclick={handleLeave}
                   disabled={actionLoading}
-                  class="flex-1 py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
                 >
                   {actionLoading ? 'Saliendo...' : 'Salir del partido'}
                 </button>
                 <button
                   onclick={handleBallToggle}
-                  class="px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors
+                  class="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border transition-colors
                     {bringingBall
                       ? 'border-amber-300 bg-amber-50 text-amber-700'
                       : 'border-gray-300 text-gray-500 hover:bg-gray-50'}"
                   title={bringingBall ? 'Vas a traer balón' : 'Toca para traer balón'}
                 >
-                  <svg class="w-5 h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22" fill="none"/>
                     <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22" fill="none"/>
@@ -410,7 +410,7 @@
               <button
                 onclick={handleLeave}
                 disabled={actionLoading}
-                class="w-full py-2.5 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
               >
                 {actionLoading ? 'Saliendo...' : `Salir de espera (Posición #${waitlistPosition()})`}
               </button>
@@ -422,19 +422,19 @@
             <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100">
               <a
                 href="/admin/games?edit={game.id}"
-                class="flex-1 py-2 text-center text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-center text-xs sm:text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Editar partido
               </a>
               <button
                 onclick={handleOpenAddPlayer}
-                class="flex-1 py-2 text-sm font-medium rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-green-300 text-green-700 hover:bg-green-50 transition-colors"
               >
                 Agregar jugador
               </button>
               <button
                 onclick={() => showCancelDialog = true}
-                class="flex-1 py-2 text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition-colors"
               >
                 Cancelar partido
               </button>
@@ -450,7 +450,7 @@
                 <button
                   onclick={() => showGenMenu = !showGenMenu}
                   disabled={generatingTeams}
-                  class="flex-1 py-2.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                  class="flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
                 >
                   {generatingTeams ? 'Generando...' : hasTeams ? 'Regenerar Equipos' : 'Generar Equipos'}
                 </button>
@@ -459,13 +459,13 @@
                 <div class="absolute top-full left-0 right-0 mt-1 bg-white rounded-lg shadow-lg border border-gray-200 z-10 overflow-hidden">
                   <button
                     onclick={() => handleGenerateTeams('random')}
-                    class="w-full px-4 py-2.5 text-sm text-left text-gray-700 hover:bg-gray-50 transition-colors"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     Aleatorio
                   </button>
                   <button
                     onclick={() => handleGenerateTeams('balanced')}
-                    class="w-full px-4 py-2.5 text-sm text-left text-gray-700 hover:bg-gray-50 border-t border-gray-100 transition-colors"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-left text-gray-700 hover:bg-gray-50 border-t border-gray-100 transition-colors"
                   >
                     Equilibrado (por nivel)
                   </button>
@@ -474,7 +474,7 @@
             {:else}
               <button
                 disabled
-                class="w-full py-2.5 text-sm font-medium rounded-lg bg-gray-200 text-gray-400 cursor-not-allowed"
+                class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg bg-gray-200 text-gray-400 cursor-not-allowed"
                 title="Se necesitan al menos 4 jugadores"
               >
                 Generar Equipos (min. 4 jugadores)
@@ -567,21 +567,21 @@
 {#if showCancelDialog}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
     <div class="bg-white rounded-xl shadow-xl p-6 mx-4 max-w-sm w-full">
-      <h3 class="text-lg font-semibold text-gray-900 mb-2">¿Cancelar partido?</h3>
-      <p class="text-sm text-gray-500 mb-4">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-2">¿Cancelar partido?</h3>
+      <p class="text-xs sm:text-sm text-gray-500 mb-4">
         Se cancelará el partido y se notificará a todos los jugadores. Esta acción no se puede deshacer.
       </p>
       <div class="flex gap-3">
         <button
           onclick={() => showCancelDialog = false}
-          class="flex-1 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
+          class="flex-1 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
         >
           Mantener partido
         </button>
         <button
           onclick={handleCancelGame}
           disabled={actionLoading}
-          class="flex-1 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+          class="flex-1 py-1.5 sm:py-2 bg-red-600 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
         >
           {actionLoading ? 'Cancelando...' : 'Sí, cancelar'}
         </button>
