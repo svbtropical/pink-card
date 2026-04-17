@@ -6,6 +6,7 @@ import { eq, and, count, sql, asc } from 'drizzle-orm';
 import { isAuthenticated, isAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate } from '../services/sse.js';
+import { computeGlobalRating } from '../lib/rating.js';
 
 export const adminRouter = Router();
 
@@ -56,10 +57,6 @@ const ratingSchema = z
     (data) => data.technique !== undefined || data.stamina !== undefined || data.positioning !== undefined,
     { message: 'At least one of technique, stamina, or positioning must be provided' }
   );
-
-function computeGlobalRating(technique: number, stamina: number, positioning: number): number {
-  return Math.round(((technique + stamina + positioning) / 3) * 100) / 100;
-}
 
 // GET /api/admin/ratings -- list all users with rating data (admin only)
 adminRouter.get('/ratings', isAuthenticated, isAdmin, async (_req: Request, res: Response) => {

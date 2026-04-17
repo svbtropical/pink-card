@@ -149,6 +149,21 @@ describe('Rating Management Endpoints', () => {
     expect(res.body.globalRating).toBe(4.00);
   });
 
+  it('PUT /api/admin/ratings/:userId rounds globalRating to 2 decimals for non-terminating averages', async () => {
+    mockDbResponses = [
+      [{ id: 2, displayName: 'Bob', avatarUrl: null, technique: 5, stamina: 4, positioning: 4 }],
+    ];
+
+    const app = appFor(adminUser);
+    const res = await request(app)
+      .put('/api/admin/ratings/2')
+      .send({ technique: 5 });
+
+    expect(res.status).toBe(200);
+    // (5 + 4 + 4) / 3 = 4.333... → 4.33 after rounding
+    expect(res.body.globalRating).toBe(4.33);
+  });
+
   it('PUT /api/admin/ratings/:userId rejects values outside 1-5', async () => {
     const app = appFor(adminUser);
 
