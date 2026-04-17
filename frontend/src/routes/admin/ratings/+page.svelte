@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TierManager from '$lib/components/TierManager.svelte';
+  import RatingManager from '$lib/components/RatingManager.svelte';
 </script>
 
 <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -11,6 +11,6 @@
       Volver
     </a>
 
-    <TierManager />
+    <RatingManager />
   </div>
 </div>
