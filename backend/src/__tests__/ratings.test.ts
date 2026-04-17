@@ -71,7 +71,7 @@ const playerUser: Partial<Express.User> = {
   googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
-describe('Tier Management Endpoints', () => {
+describe('Rating Management Endpoints', () => {
   let adminRouter: any;
 
   beforeAll(async () => {
@@ -93,58 +93,98 @@ describe('Tier Management Endpoints', () => {
     return testApp;
   }
 
-  it('GET /api/admin/tiers returns all users with tier data (admin-only)', async () => {
+  it('GET /api/admin/ratings returns all users with sub-ratings and globalRating (admin-only)', async () => {
     mockDbResponses = [
       [
-        { id: 1, displayName: 'Alice', avatarUrl: null, tier: 3 },
-        { id: 2, displayName: 'Bob', avatarUrl: null, tier: 2 },
+        { id: 1, displayName: 'Alice', avatarUrl: null, technique: 5, stamina: 4, positioning: 3 },
+        { id: 2, displayName: 'Bob', avatarUrl: null, technique: 2, stamina: 2, positioning: 2 },
       ],
     ];
 
     const app = appFor(adminUser);
-    const res = await request(app).get('/api/admin/tiers');
+    const res = await request(app).get('/api/admin/ratings');
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(res.body.length).toBe(2);
-    expect(res.body[0]).toHaveProperty('tier');
+    expect(res.body[0]).toMatchObject({
+      id: 1, technique: 5, stamina: 4, positioning: 3, globalRating: 4.00,
+    });
+    expect(res.body[1].globalRating).toBe(2.00);
   });
 
-  it('PUT /api/admin/tiers/:userId sets tier for a user (validates 1-3)', async () => {
+  it('GET /api/admin/ratings returns 403 for non-admin', async () => {
+    const app = appFor(playerUser);
+    const res = await request(app).get('/api/admin/ratings');
+    expect(res.status).toBe(403);
+  });
+
+  it('PUT /api/admin/ratings/:userId updates a single sub-rating and returns globalRating', async () => {
     mockDbResponses = [
-      [{ id: 2, displayName: 'Bob', avatarUrl: null, tier: 3 }], // update returning
+      [{ id: 2, displayName: 'Bob', avatarUrl: null, technique: 5, stamina: 2, positioning: 2 }],
     ];
 
     const app = appFor(adminUser);
     const res = await request(app)
-      .put('/api/admin/tiers/2')
-      .send({ tier: 3 });
+      .put('/api/admin/ratings/2')
+      .send({ technique: 5 });
 
     expect(res.status).toBe(200);
-    expect(res.body.tier).toBe(3);
+    expect(res.body).toMatchObject({
+      id: 2, technique: 5, stamina: 2, positioning: 2, globalRating: 3.00,
+    });
   });
 
-  it('PUT /api/admin/tiers/:userId rejects invalid tier values', async () => {
+  it('PUT /api/admin/ratings/:userId accepts multiple fields in one request', async () => {
+    mockDbResponses = [
+      [{ id: 2, displayName: 'Bob', avatarUrl: null, technique: 4, stamina: 4, positioning: 4 }],
+    ];
+
     const app = appFor(adminUser);
     const res = await request(app)
-      .put('/api/admin/tiers/2')
-      .send({ tier: 5 });
+      .put('/api/admin/ratings/2')
+      .send({ technique: 4, stamina: 4, positioning: 4 });
 
+    expect(res.status).toBe(200);
+    expect(res.body.globalRating).toBe(4.00);
+  });
+
+  it('PUT /api/admin/ratings/:userId rejects values outside 1-5', async () => {
+    const app = appFor(adminUser);
+
+    const tooHigh = await request(app).put('/api/admin/ratings/2').send({ technique: 6 });
+    expect(tooHigh.status).toBe(400);
+
+    const tooLow = await request(app).put('/api/admin/ratings/2').send({ stamina: 0 });
+    expect(tooLow.status).toBe(400);
+
+    const notInt = await request(app).put('/api/admin/ratings/2').send({ positioning: 3.5 });
+    expect(notInt.status).toBe(400);
+  });
+
+  it('PUT /api/admin/ratings/:userId rejects empty body', async () => {
+    const app = appFor(adminUser);
+    const res = await request(app).put('/api/admin/ratings/2').send({});
     expect(res.status).toBe(400);
   });
 
-  it('non-admin gets 403 on GET /api/admin/tiers', async () => {
+  it('PUT /api/admin/ratings/:userId returns 403 for non-admin', async () => {
     const app = appFor(playerUser);
-    const res = await request(app).get('/api/admin/tiers');
+    const res = await request(app)
+      .put('/api/admin/ratings/2')
+      .send({ technique: 3 });
     expect(res.status).toBe(403);
   });
 
-  it('non-admin gets 403 on PUT /api/admin/tiers/:userId', async () => {
-    const app = appFor(playerUser);
+  it('PUT /api/admin/ratings/:userId returns 404 when user does not exist', async () => {
+    mockDbResponses = [[]]; // update returning nothing
+
+    const app = appFor(adminUser);
     const res = await request(app)
-      .put('/api/admin/tiers/2')
-      .send({ tier: 1 });
-    expect(res.status).toBe(403);
+      .put('/api/admin/ratings/999')
+      .send({ technique: 3 });
+
+    expect(res.status).toBe(404);
   });
 });
 

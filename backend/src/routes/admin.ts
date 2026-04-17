@@ -44,44 +44,65 @@ adminRouter.post('/promote/:userId', isAuthenticated, isAdmin, async (req: Reque
   }
 });
 
-// --- Tier Management ---
+// --- Rating Management ---
 
-const tierSchema = z.object({
-  tier: z.number().int().min(1).max(3),
-});
+const ratingSchema = z
+  .object({
+    technique: z.number().int().min(1).max(5).optional(),
+    stamina: z.number().int().min(1).max(5).optional(),
+    positioning: z.number().int().min(1).max(5).optional(),
+  })
+  .refine(
+    (data) => data.technique !== undefined || data.stamina !== undefined || data.positioning !== undefined,
+    { message: 'At least one of technique, stamina, or positioning must be provided' }
+  );
 
-// GET /api/admin/tiers -- list all users with tier data (admin only)
-adminRouter.get('/tiers', isAuthenticated, isAdmin, async (_req: Request, res: Response) => {
+function computeGlobalRating(technique: number, stamina: number, positioning: number): number {
+  return Math.round(((technique + stamina + positioning) / 3) * 100) / 100;
+}
+
+// GET /api/admin/ratings -- list all users with rating data (admin only)
+adminRouter.get('/ratings', isAuthenticated, isAdmin, async (_req: Request, res: Response) => {
   try {
     const allUsers = await db
       .select({
         id: users.id,
         displayName: users.displayName,
         avatarUrl: users.avatarUrl,
-        tier: users.tier,
+        technique: users.technique,
+        stamina: users.stamina,
+        positioning: users.positioning,
       })
       .from(users);
 
-    res.json(allUsers);
+    res.json(
+      allUsers.map((u) => ({
+        ...u,
+        globalRating: computeGlobalRating(u.technique, u.stamina, u.positioning),
+      }))
+    );
   } catch (err) {
-    console.error('Error fetching tiers:', err);
-    res.status(500).json({ message: 'Failed to fetch tiers' });
+    console.error('Error fetching ratings:', err);
+    res.status(500).json({ message: 'Failed to fetch ratings' });
   }
 });
 
-// PUT /api/admin/tiers/:userId -- set tier for a user (admin only)
-adminRouter.put('/tiers/:userId', isAuthenticated, isAdmin, validate(tierSchema), async (req: Request, res: Response) => {
+// PUT /api/admin/ratings/:userId -- partial update of rating fields (admin only)
+adminRouter.put('/ratings/:userId', isAuthenticated, isAdmin, validate(ratingSchema), async (req: Request, res: Response) => {
   try {
     const userId = parseInt(req.params.userId as string, 10);
     if (isNaN(userId)) {
       return res.status(400).json({ message: 'Invalid user ID' });
     }
 
-    const { tier } = req.body;
+    const updates: Partial<{ technique: number; stamina: number; positioning: number }> = {};
+    if (req.body.technique !== undefined) updates.technique = req.body.technique;
+    if (req.body.stamina !== undefined) updates.stamina = req.body.stamina;
+    if (req.body.positioning !== undefined) updates.positioning = req.body.positioning;
 
     const [updated] = await db
       .update(users)
-      .set({ tier })
+      .set(updates)
       .where(eq(users.id, userId))
       .returning();
 
@@ -93,11 +114,14 @@ adminRouter.put('/tiers/:userId', isAuthenticated, isAdmin, validate(tierSchema)
       id: updated.id,
       displayName: updated.displayName,
       avatarUrl: updated.avatarUrl,
-      tier: updated.tier,
+      technique: updated.technique,
+      stamina: updated.stamina,
+      positioning: updated.positioning,
+      globalRating: computeGlobalRating(updated.technique, updated.stamina, updated.positioning),
     });
   } catch (err) {
-    console.error('Error updating tier:', err);
-    res.status(500).json({ message: 'Failed to update tier' });
+    console.error('Error updating rating:', err);
+    res.status(500).json({ message: 'Failed to update rating' });
   }
 });
 
