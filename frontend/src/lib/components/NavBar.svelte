@@ -80,10 +80,10 @@
           </a>
 
           <a
-            href="/admin/tiers"
-            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin/tiers') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            href="/admin/ratings"
+            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin/ratings') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
-            Niveles
+            Valoraciones
           </a>
 
           <button
@@ -181,11 +181,11 @@
           </a>
 
           <a
-            href="/admin/tiers"
+            href="/admin/ratings"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/tiers') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/ratings') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
-            Niveles
+            Valoraciones
           </a>
 
           <button
