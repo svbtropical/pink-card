@@ -16,6 +16,7 @@ import { statsRouter } from './routes/stats.js';
 import { rankingsRouter } from './routes/rankings.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { teamsRouter } from './routes/teams.js';
+import { mockRouter } from './routes/mock.js';
 import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
@@ -60,6 +61,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/invite', inviteRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/admin/mock', mockRouter);
 
 // Game management routes
 app.use('/api/games', gamesRouter);
