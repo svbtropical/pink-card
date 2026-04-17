@@ -161,6 +161,25 @@ export interface RatingPlayer {
 
 export type RatingField = 'technique' | 'stamina' | 'positioning';
 
+export interface MockPlayerCreated {
+  id: number;
+  displayName: string;
+  email: string;
+}
+
+export interface WipeResult {
+  usersDeleted: number;
+  gamesDeleted: number;
+  gamePlayersDeleted: number;
+  playerGoalsDeleted: number;
+  mvpVotesDeleted: number;
+  seasonsDeleted: number;
+  inviteTokensDeleted: number;
+  verificationTokensDeleted: number;
+  schedulesDeleted: number;
+  scoreChangesDeleted: number;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...options,
@@ -387,5 +406,16 @@ export const api = {
     apiFetch<RatingPlayer>(`/admin/ratings/${userId}`, {
       method: 'PUT',
       body: JSON.stringify({ [field]: value }),
+    }),
+
+  createMockPlayer: (displayName: string) =>
+    apiFetch<MockPlayerCreated>('/admin/mock/player', {
+      method: 'POST',
+      body: JSON.stringify({ displayName }),
+    }),
+
+  wipeMockData: () =>
+    apiFetch<WipeResult>('/admin/mock/wipe', {
+      method: 'POST',
     }),
 };
