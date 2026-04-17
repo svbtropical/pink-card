@@ -41,10 +41,8 @@ function slugify(name: string): string {
 }
 
 function randomSuffix(): string {
-  // 4 chars from [a-z0-9]
-  const bytes = randomBytes(3);
-  const hex = bytes.toString('hex'); // 6 hex chars; take 4
-  return hex.slice(0, 4);
+  // 4 hex chars ([a-f0-9]) — sufficient uniqueness for per-name email generation
+  return randomBytes(2).toString('hex');
 }
 
 function randomPassword(): string {
