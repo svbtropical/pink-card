@@ -12,7 +12,9 @@ export const users = sqliteTable('users', {
   role: text('role', { enum: ['player', 'admin'] }).notNull().default('player'),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   emailNotifications: integer('email_notifications', { mode: 'boolean' }).notNull().default(true),
-  tier: integer('tier').notNull().default(2),
+  technique: integer('technique').notNull().default(3),
+  stamina: integer('stamina').notNull().default(3),
+  positioning: integer('positioning').notNull().default(3),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
 
