@@ -238,7 +238,13 @@
     </div>
   {:else if filtered.length === 0}
     <p class="text-sm text-gray-400 dark:text-gray-500 text-center py-8">
-      {search.trim() ? 'No se encontraron jugadores' : 'No hay jugadores registrados'}
+      {#if players.length === 0}
+        No hay jugadores registrados
+      {:else if activeFilterCount > 0}
+        Ningún jugador coincide con los filtros
+      {:else}
+        No se encontraron jugadores
+      {/if}
     </p>
   {:else}
     <div class="space-y-2">
