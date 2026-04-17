@@ -101,34 +101,56 @@ describe('Team Generation Algorithms', () => {
     expect(results.size).toBeGreaterThan(1);
   });
 
-  it('produces balanced teams with similar mean tier rating (diff < 0.5)', () => {
+  it('produces balanced teams with similar globalRating (diff < 0.5)', () => {
     const players = [
-      { id: 1, tier: 3 }, { id: 2, tier: 3 },
-      { id: 3, tier: 2 }, { id: 4, tier: 2 },
-      { id: 5, tier: 1 }, { id: 6, tier: 1 },
+      { id: 1, technique: 5, stamina: 5, positioning: 5 }, // global 5.00
+      { id: 2, technique: 5, stamina: 5, positioning: 5 }, // global 5.00
+      { id: 3, technique: 3, stamina: 3, positioning: 3 }, // global 3.00
+      { id: 4, technique: 3, stamina: 3, positioning: 3 }, // global 3.00
+      { id: 5, technique: 1, stamina: 1, positioning: 1 }, // global 1.00
+      { id: 6, technique: 1, stamina: 1, positioning: 1 }, // global 1.00
     ];
     const [teamA, teamB] = generateBalancedTeams(players);
 
-    // All players accounted for
     const allIds = [...teamA.map((p: any) => p.id), ...teamB.map((p: any) => p.id)].sort();
     expect(allIds).toEqual([1, 2, 3, 4, 5, 6]);
 
-    // Mean tier difference should be small
-    const meanA = teamA.reduce((s: number, p: any) => s + p.tier, 0) / teamA.length;
-    const meanB = teamB.reduce((s: number, p: any) => s + p.tier, 0) / teamB.length;
+    const globalOf = (p: any) => (p.technique + p.stamina + p.positioning) / 3;
+    const meanA = teamA.reduce((s: number, p: any) => s + globalOf(p), 0) / teamA.length;
+    const meanB = teamB.reduce((s: number, p: any) => s + globalOf(p), 0) / teamB.length;
     expect(Math.abs(meanA - meanB)).toBeLessThan(0.5);
   });
 
   it('handles odd player counts (uneven split)', () => {
     const players = [
-      { id: 1, tier: 3 }, { id: 2, tier: 2 },
-      { id: 3, tier: 2 }, { id: 4, tier: 1 },
-      { id: 5, tier: 1 },
+      { id: 1, technique: 5, stamina: 5, positioning: 5 },
+      { id: 2, technique: 3, stamina: 3, positioning: 3 },
+      { id: 3, technique: 3, stamina: 3, positioning: 3 },
+      { id: 4, technique: 1, stamina: 1, positioning: 1 },
+      { id: 5, technique: 1, stamina: 1, positioning: 1 },
     ];
     const [teamA, teamB] = generateBalancedTeams(players);
-    expect(teamA.length).toBe(3); // ceil(5/2)
-    expect(teamB.length).toBe(2); // floor(5/2)
+    expect(teamA.length).toBe(3);
+    expect(teamB.length).toBe(2);
     expect([...teamA.map((p: any) => p.id), ...teamB.map((p: any) => p.id)].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('treats players with same globalRating but different sub-ratings interchangeably', () => {
+    // Both players have global 3.00 but decomposed differently
+    const players = [
+      { id: 1, technique: 5, stamina: 2, positioning: 2 }, // global 3.00
+      { id: 2, technique: 2, stamina: 5, positioning: 2 }, // global 3.00
+      { id: 3, technique: 2, stamina: 2, positioning: 5 }, // global 3.00
+      { id: 4, technique: 3, stamina: 3, positioning: 3 }, // global 3.00
+    ];
+    const [teamA, teamB] = generateBalancedTeams(players);
+    expect(teamA.length).toBe(2);
+    expect(teamB.length).toBe(2);
+
+    const globalOf = (p: any) => (p.technique + p.stamina + p.positioning) / 3;
+    const sumA = teamA.reduce((s: number, p: any) => s + globalOf(p), 0);
+    const sumB = teamB.reduce((s: number, p: any) => s + globalOf(p), 0);
+    expect(sumA).toBe(sumB); // both teams sum to 6.00 (= 2 × 3.00)
   });
 });
 
@@ -166,9 +188,11 @@ describe('Team Generation Endpoints', () => {
     // Mock: game exists, 4 confirmed players with user data
     mockDbResponses = [
       [{ id: 1, status: 'upcoming', format: '5v5', maxPlayers: 12 }], // game
-      [ // confirmed players joined with user tier data
-        { userId: 10, tier: 2 }, { userId: 11, tier: 2 },
-        { userId: 12, tier: 2 }, { userId: 13, tier: 2 },
+      [ // confirmed players joined with user rating data
+        { userId: 10, technique: 2, stamina: 2, positioning: 2 },
+        { userId: 11, technique: 2, stamina: 2, positioning: 2 },
+        { userId: 12, technique: 2, stamina: 2, positioning: 2 },
+        { userId: 13, technique: 2, stamina: 2, positioning: 2 },
       ],
       [], // clear existing teams (update)
       [], [], [], [], // set team for each player (4 updates)
@@ -185,12 +209,14 @@ describe('Team Generation Endpoints', () => {
     expect(res.body.teamA.length + res.body.teamB.length).toBe(4);
   });
 
-  it('POST /api/games/:id/teams with mode=balanced assigns team A/B using tier', async () => {
+  it('POST /api/games/:id/teams with mode=balanced assigns team A/B using globalRating', async () => {
     mockDbResponses = [
       [{ id: 1, status: 'upcoming', format: '5v5', maxPlayers: 12 }], // game
       [
-        { userId: 10, tier: 3 }, { userId: 11, tier: 3 },
-        { userId: 12, tier: 1 }, { userId: 13, tier: 1 },
+        { userId: 10, technique: 5, stamina: 5, positioning: 5 },
+        { userId: 11, technique: 5, stamina: 5, positioning: 5 },
+        { userId: 12, technique: 1, stamina: 1, positioning: 1 },
+        { userId: 13, technique: 1, stamina: 1, positioning: 1 },
       ],
       [], // clear existing teams
       [], [], [], [], // set team for each player
@@ -209,7 +235,10 @@ describe('Team Generation Endpoints', () => {
   it('POST /api/games/:id/teams returns 400 when fewer than 4 confirmed players', async () => {
     mockDbResponses = [
       [{ id: 1, status: 'upcoming', format: '5v5', maxPlayers: 12 }],
-      [{ userId: 10, tier: 2 }, { userId: 11, tier: 2 }], // only 2 players
+      [
+        { userId: 10, technique: 2, stamina: 2, positioning: 2 },
+        { userId: 11, technique: 2, stamina: 2, positioning: 2 },
+      ],
     ];
 
     const app = appFor(adminUser);

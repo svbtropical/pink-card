@@ -149,12 +149,17 @@ export interface Teams {
   teamB: TeamPlayer[];
 }
 
-export interface TierPlayer {
+export interface RatingPlayer {
   id: number;
   displayName: string;
   avatarUrl: string | null;
-  tier: number;
+  technique: number;
+  stamina: number;
+  positioning: number;
+  globalRating: number;
 }
+
+export type RatingField = 'technique' | 'stamina' | 'positioning';
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -374,13 +379,13 @@ export const api = {
       body: JSON.stringify({ userId }),
     }),
 
-  // Tiers (admin)
-  getTiers: () =>
-    apiFetch<TierPlayer[]>('/admin/tiers'),
+  // Ratings (admin)
+  getRatings: () =>
+    apiFetch<RatingPlayer[]>('/admin/ratings'),
 
-  updateTier: (userId: number, tier: number) =>
-    apiFetch<TierPlayer>(`/admin/tiers/${userId}`, {
+  updateRating: (userId: number, field: RatingField, value: number) =>
+    apiFetch<RatingPlayer>(`/admin/ratings/${userId}`, {
       method: 'PUT',
-      body: JSON.stringify({ tier }),
+      body: JSON.stringify({ [field]: value }),
     }),
 };

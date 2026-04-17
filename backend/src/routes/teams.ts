@@ -6,6 +6,7 @@ import { eq, and } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { generateRandomTeams, generateBalancedTeams } from '../services/teams.js';
+import { computeGlobalRating } from '../lib/rating.js';
 
 // --- Schemas ---
 
@@ -42,11 +43,13 @@ teamsRouter.post('/:id/teams', isAdmin, isVerified, validate(generateTeamsSchema
       return res.status(404).json({ message: 'Game not found' });
     }
 
-    // Get confirmed players with tier data
+    // Get confirmed players with rating data
     const confirmedPlayers = await db
       .select({
         userId: gamePlayers.userId,
-        tier: users.tier,
+        technique: users.technique,
+        stamina: users.stamina,
+        positioning: users.positioning,
       })
       .from(gamePlayers)
       .innerJoin(users, eq(gamePlayers.userId, users.id))
@@ -68,7 +71,12 @@ teamsRouter.post('/:id/teams', isAdmin, isVerified, validate(generateTeamsSchema
       const playerIds = confirmedPlayers.map(p => p.userId);
       [teamAIds, teamBIds] = generateRandomTeams(playerIds);
     } else {
-      const players = confirmedPlayers.map(p => ({ id: p.userId, tier: p.tier }));
+      const players = confirmedPlayers.map(p => ({
+        id: p.userId,
+        technique: p.technique,
+        stamina: p.stamina,
+        positioning: p.positioning,
+      }));
       const [teamA, teamB] = generateBalancedTeams(players);
       teamAIds = teamA.map(p => p.id);
       teamBIds = teamB.map(p => p.id);
@@ -213,7 +221,11 @@ teamsRouter.get('/:id/teams', isAuthenticated, isVerified, async (req: Request, 
         displayName: users.displayName,
         avatarUrl: users.avatarUrl,
         team: gamePlayers.team,
-        ...(isAdminUser ? { tier: users.tier } : {}),
+        ...(isAdminUser ? {
+          technique: users.technique,
+          stamina: users.stamina,
+          positioning: users.positioning,
+        } : {}),
       })
       .from(gamePlayers)
       .innerJoin(users, eq(gamePlayers.userId, users.id))
@@ -231,7 +243,11 @@ teamsRouter.get('/:id/teams', isAuthenticated, isVerified, async (req: Request, 
         displayName: users.displayName,
         avatarUrl: users.avatarUrl,
         team: gamePlayers.team,
-        ...(isAdminUser ? { tier: users.tier } : {}),
+        ...(isAdminUser ? {
+          technique: users.technique,
+          stamina: users.stamina,
+          positioning: users.positioning,
+        } : {}),
       })
       .from(gamePlayers)
       .innerJoin(users, eq(gamePlayers.userId, users.id))
@@ -242,12 +258,17 @@ teamsRouter.get('/:id/teams', isAuthenticated, isVerified, async (req: Request, 
         )
       );
 
-    // Normalize response: rename userId→id, strip tier for non-admin
+    // Normalize response: rename userId→id, attach globalRating for admin, strip rating fields for non-admin
     const normalize = (players: any[]) =>
-      players.map(({ userId, tier, ...rest }) => ({
+      players.map(({ userId, technique, stamina, positioning, ...rest }) => ({
         id: userId,
         ...rest,
-        ...(isAdminUser ? { tier } : {}),
+        ...(isAdminUser ? {
+          technique,
+          stamina,
+          positioning,
+          globalRating: computeGlobalRating(technique, stamina, positioning),
+        } : {}),
       }));
 
     res.json({
