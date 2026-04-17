@@ -7,17 +7,33 @@
   let loading = $state(true);
   let search = $state('');
 
-  let filtered = $derived(
-    search.trim()
-      ? players.filter(p => p.displayName.toLowerCase().includes(search.toLowerCase()))
-      : players
-  );
+  let filtered = $derived.by(() => {
+    const term = search.trim().toLowerCase();
+    const searched = term
+      ? players.filter(p => p.displayName.toLowerCase().includes(term))
+      : players;
+    return [...searched].sort(compareForSort);
+  });
 
   const dimensions: { field: RatingField; label: string }[] = [
     { field: 'technique', label: 'Técnica' },
     { field: 'stamina', label: 'Físico' },
     { field: 'positioning', label: 'Posicionamiento' },
   ];
+
+  type SortKey = 'name' | 'global' | RatingField;
+
+  let sortKey = $state<SortKey>('name');
+
+  function compareForSort(a: RatingPlayer, b: RatingPlayer): number {
+    if (sortKey === 'name') {
+      return a.displayName.localeCompare(b.displayName);
+    }
+    const valueOf = (p: RatingPlayer) =>
+      sortKey === 'global' ? p.globalRating : p[sortKey as RatingField];
+    const diff = valueOf(b) - valueOf(a); // descending
+    return diff !== 0 ? diff : a.displayName.localeCompare(b.displayName);
+  }
 
   function computeGlobal(p: RatingPlayer): number {
     return Math.round(((p.technique + p.stamina + p.positioning) / 3) * 100) / 100;
@@ -66,6 +82,25 @@
       placeholder="Buscar jugador..."
       class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
     />
+  </div>
+
+  <!-- Sort pills -->
+  <div class="mb-4 flex flex-wrap gap-2">
+    {#each [
+      { key: 'name', label: 'Nombre' },
+      { key: 'global', label: 'Global' },
+      { key: 'technique', label: 'Técnica' },
+      { key: 'stamina', label: 'Físico' },
+      { key: 'positioning', label: 'Posicionamiento' },
+    ] as { key, label }}
+      <button
+        type="button"
+        onclick={() => sortKey = key as SortKey}
+        class="px-3 py-1 rounded-full text-xs font-medium transition-colors {sortKey === key ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-700' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+      >
+        {label}
+      </button>
+    {/each}
   </div>
 
   {#if loading}
