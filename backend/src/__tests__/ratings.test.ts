@@ -203,7 +203,7 @@ describe('Rating Management Endpoints', () => {
   });
 });
 
-describe('Tier Stripping Security', () => {
+describe('Rating Stripping Security', () => {
   let gamesRouter: any;
   let rosterRouter: any;
   let teamsRouter: any;
@@ -233,7 +233,7 @@ describe('Tier Stripping Security', () => {
     return testApp;
   }
 
-  it('GET /api/games/:id does NOT include tier field in confirmedPlayers for non-admin', async () => {
+  it('GET /api/games/:id does NOT include any rating fields in confirmedPlayers for non-admin', async () => {
     const gameData = {
       id: 1, createdBy: 1, date: new Date(Date.now() + 86400000).toISOString(),
       location: 'Field', format: '5v5', category: 'training',
@@ -243,36 +243,39 @@ describe('Tier Stripping Security', () => {
     };
 
     mockDbResponses = [
-      [gameData],              // game select
-      [{ confirmedCount: 2 }], // confirmed count
-      [{ waitlistCount: 0 }],  // waitlist count
-      [                        // confirmed players -- DB returns these fields
+      [gameData],
+      [{ confirmedCount: 2 }],
+      [{ waitlistCount: 0 }],
+      [
         { id: 10, displayName: 'Alice', avatarUrl: null, bringingBall: false, joinedAt: '2026-01-01' },
         { id: 11, displayName: 'Bob', avatarUrl: null, bringingBall: true, joinedAt: '2026-01-02' },
       ],
-      [],                      // waitlisted players
-      [],                      // current user status
+      [],
+      [],
     ];
 
     const app = appFor(playerUser);
     const res = await request(app).get('/api/games/1');
 
     expect(res.status).toBe(200);
-    // Tier must NOT appear in player objects for non-admin
     for (const player of res.body.confirmedPlayers) {
+      expect(player).not.toHaveProperty('technique');
+      expect(player).not.toHaveProperty('stamina');
+      expect(player).not.toHaveProperty('positioning');
+      expect(player).not.toHaveProperty('globalRating');
       expect(player).not.toHaveProperty('tier');
     }
   });
 
-  it('GET /api/games/:id/teams strips tier for non-admin', async () => {
+  it('GET /api/games/:id/teams strips all rating fields for non-admin', async () => {
     mockDbResponses = [
-      [{ id: 1, status: 'upcoming' }], // game
-      [ // team A players
-        { userId: 10, displayName: 'Alice', avatarUrl: null, team: 'A', tier: 3 },
-        { userId: 11, displayName: 'Bob', avatarUrl: null, team: 'A', tier: 2 },
+      [{ id: 1, status: 'upcoming' }],
+      [
+        { userId: 10, displayName: 'Alice', avatarUrl: null, team: 'A', technique: 5, stamina: 4, positioning: 3 },
+        { userId: 11, displayName: 'Bob', avatarUrl: null, team: 'A', technique: 2, stamina: 2, positioning: 2 },
       ],
-      [ // team B players
-        { userId: 12, displayName: 'Carol', avatarUrl: null, team: 'B', tier: 1 },
+      [
+        { userId: 12, displayName: 'Carol', avatarUrl: null, team: 'B', technique: 3, stamina: 3, positioning: 3 },
       ],
     ];
 
@@ -280,9 +283,34 @@ describe('Tier Stripping Security', () => {
     const res = await request(app).get('/api/games/1/teams');
 
     expect(res.status).toBe(200);
-    // Tier must NOT appear for non-admin
     for (const player of [...res.body.teamA, ...res.body.teamB]) {
-      expect(player).not.toHaveProperty('tier');
+      expect(player).not.toHaveProperty('technique');
+      expect(player).not.toHaveProperty('stamina');
+      expect(player).not.toHaveProperty('positioning');
+      expect(player).not.toHaveProperty('globalRating');
     }
+  });
+
+  it('GET /api/games/:id/teams includes all rating fields for admin', async () => {
+    mockDbResponses = [
+      [{ id: 1, status: 'upcoming' }],
+      [
+        { userId: 10, displayName: 'Alice', avatarUrl: null, team: 'A', technique: 5, stamina: 4, positioning: 3 },
+      ],
+      [
+        { userId: 12, displayName: 'Carol', avatarUrl: null, team: 'B', technique: 3, stamina: 3, positioning: 3 },
+      ],
+    ];
+
+    const app = appFor(adminUser);
+    const res = await request(app).get('/api/games/1/teams');
+
+    expect(res.status).toBe(200);
+    expect(res.body.teamA[0]).toMatchObject({
+      technique: 5, stamina: 4, positioning: 3, globalRating: 4.00,
+    });
+    expect(res.body.teamB[0]).toMatchObject({
+      technique: 3, stamina: 3, positioning: 3, globalRating: 3.00,
+    });
   });
 });
