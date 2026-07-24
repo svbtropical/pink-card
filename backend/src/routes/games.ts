@@ -117,11 +117,23 @@ gamesRouter.get('/', isAuthenticated, isVerified, async (req: Request, res: Resp
             )
           );
 
+        const [{ ballCount }] = await db
+          .select({ ballCount: count() })
+          .from(gamePlayers)
+          .where(
+            and(
+              eq(gamePlayers.gameId, game.id),
+              eq(gamePlayers.status, 'confirmed'),
+              eq(gamePlayers.bringingBall, true)
+            )
+          );
+
         const minPlayers = getMinPlayers(game.format);
 
         const base = {
           ...game,
           confirmedCount: Number(confirmedCount),
+          ballCount: Number(ballCount),
           minPlayers,
           thresholdMet: Number(confirmedCount) >= minPlayers,
         };

@@ -47,7 +47,7 @@
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{game.location}</p>
       </div>
       <div class="flex gap-1.5 flex-shrink-0">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-info-100 dark:bg-info-900 text-info-700 dark:text-info-300 border border-info-200 dark:border-info-800">
           {formatFormat(game.format)}
         </span>
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
@@ -72,8 +72,8 @@
       <div class="flex -space-x-2">
         {#if game.confirmedCount > 0}
           {#each Array(Math.min(game.confirmedCount, 4)) as _, i}
-            <div class="w-7 h-7 rounded-full bg-green-100 dark:bg-green-900 border-2 border-white dark:border-gray-800 flex items-center justify-center">
-              <span class="text-[10px] font-medium text-green-700 dark:text-green-400">{i + 1}</span>
+            <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 border-2 border-white dark:border-gray-800 flex items-center justify-center">
+              <span class="text-[10px] font-medium text-gray-600 dark:text-gray-400">{i + 1}</span>
             </div>
           {/each}
           {#if game.confirmedCount > 4}
@@ -88,14 +88,16 @@
 
       <!-- Ball count indicator -->
       {#if game.confirmedCount > 0}
-        <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400" title="Balones confirmados">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22"/>
-            <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22"/>
-            <line x1="2" y1="12" x2="22" y2="12"/>
-          </svg>
-        </div>
+        {#if game.ballCount > 0}
+          <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400" title="{game.ballCount} {game.ballCount === 1 ? 'balón confirmado' : 'balones confirmados'}">
+            <span class="text-sm leading-none" role="img" aria-label="Balón">⚽</span>
+            <span>{game.ballCount}</span>
+          </div>
+        {:else}
+          <div class="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400" title="Nadie trae balón todavía">
+            <span class="text-sm leading-none" role="img" aria-label="Nadie trae balón">🥺</span>
+          </div>
+        {/if}
       {/if}
     </div>
   </a>

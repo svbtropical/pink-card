@@ -3,6 +3,7 @@
   import { api } from '$lib/api/client';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
+  import logoImg from '../../images/7853199.png';
 
   let mobileMenuOpen = $state(false);
   let inviteModalOpen = $state(false);
@@ -55,40 +56,54 @@
 </script>
 
 <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-600 sticky top-0 z-50">
-  <div class="max-w-6xl mx-auto px-4">
-    <div class="flex items-center justify-between h-14">
-      <!-- Logo -->
-      <a href="/games" class="flex items-center gap-2 text-green-700 dark:text-green-400 font-bold text-lg hover:text-green-800 dark:hover:text-green-300 transition-colors">
-        Partio a do Gole
-      </a>
-
-      <!-- Desktop nav -->
-      <div class="hidden md:flex items-center gap-4">
-        <a
-          href="/games"
-          class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/games') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
-        >
-          Partidos
+  <div class="px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center h-14 gap-4">
+      <!-- Left: Logo -->
+      <div class="flex-1 flex items-center min-w-0">
+        <a href="/games" class="flex items-center gap-2 text-blush-600 dark:text-blush-400 font-bold text-lg hover:text-blush-700 dark:hover:text-blush-300 transition-colors whitespace-nowrap">
+          Pink Card
+          <img src={logoImg} alt="" class="w-8 h-8 object-contain" />
         </a>
+      </div>
 
-        {#if authStore.isAdmin}
+      {#if !authStore.isAdmin}
+        <!-- Non-admin: center column mirrors the main content's max-w-lg container,
+             so "Partidos" sits at the same x-position as the page's heading below. -->
+        <div class="hidden lg:block w-full max-w-lg px-4">
+          <a
+            href="/games"
+            class="inline-flex px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          >
+            Partidos
+          </a>
+        </div>
+      {:else}
+        <!-- Admin: keep the wider auto-centered cluster -->
+        <div class="hidden lg:flex items-center gap-3">
+          <a
+            href="/games"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          >
+            Partidos
+          </a>
+
           <a
             href="/admin/games"
-            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Crear partido
           </a>
 
           <a
             href="/admin/ratings"
-            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin/ratings') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Valoraciones
           </a>
 
           <a
             href="/admin/mock"
-            class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors {isActive('/admin/mock') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Jugadores de prueba
           </a>
@@ -96,50 +111,51 @@
           <button
             onclick={generateInvite}
             disabled={inviteLoading}
-            class="px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
           >
-            {inviteLoading ? 'Generando...' : 'Enlace de invitación'}
+            {inviteLoading ? 'Generando...' : 'Invitar'}
           </button>
-        {/if}
+        </div>
+      {/if}
 
-        <!-- User info -->
-        <div class="flex items-center gap-2 ml-2 pl-4 border-l border-gray-200 dark:border-gray-600">
+      <!-- Right: User info (desktop) + mobile hamburger -->
+      <div class="flex-1 flex items-center justify-end">
+        <div class="hidden lg:flex items-center gap-2">
           {#if authStore.user?.avatarUrl}
-            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full" />
+            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full flex-shrink-0" />
           {:else if authStore.user}
-            <div class="w-7 h-7 rounded-full bg-green-600 dark:bg-green-700 text-white flex items-center justify-center text-xs font-semibold">
+            <div class="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
               {getInitial(authStore.user.displayName)}
             </div>
           {/if}
 
-          <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">{authStore.user?.displayName}</span>
+          <span class="text-sm text-gray-700 dark:text-gray-300 font-medium whitespace-nowrap">{authStore.user?.displayName}</span>
 
           {#if authStore.isAdmin}
-            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded font-medium">Admin</span>
+            <span class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded font-medium whitespace-nowrap">Admin</span>
           {/if}
 
           <a
             href="/settings"
-            class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+            class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors whitespace-nowrap ml-2"
           >
             Ajustes
           </a>
 
           <button
             onclick={handleLogout}
-            class="ml-2 text-sm text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            class="ml-2 text-sm text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors whitespace-nowrap"
           >
-            Cerrar sesión
+            Salir
           </button>
         </div>
-      </div>
 
-      <!-- Mobile hamburger -->
-      <button
-        onclick={() => mobileMenuOpen = !mobileMenuOpen}
-        class="md:hidden p-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700"
-        aria-label="Toggle menu"
-      >
+        <!-- Mobile hamburger -->
+        <button
+          onclick={() => mobileMenuOpen = !mobileMenuOpen}
+          class="lg:hidden p-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700"
+          aria-label="Toggle menu"
+        >
         {#if mobileMenuOpen}
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -149,31 +165,32 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         {/if}
-      </button>
+        </button>
+      </div>
     </div>
 
     <!-- Mobile menu -->
     {#if mobileMenuOpen}
-      <div class="md:hidden border-t border-gray-100 dark:border-gray-700 py-2">
+      <div class="lg:hidden border-t border-gray-100 dark:border-gray-700 py-2">
         <!-- User info -->
         <div class="flex items-center gap-2 px-3 py-2 mb-1">
           {#if authStore.user?.avatarUrl}
             <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full" />
           {:else if authStore.user}
-            <div class="w-7 h-7 rounded-full bg-green-600 dark:bg-green-700 text-white flex items-center justify-center text-xs font-semibold">
+            <div class="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white flex items-center justify-center text-xs font-semibold">
               {getInitial(authStore.user.displayName)}
             </div>
           {/if}
           <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">{authStore.user?.displayName}</span>
           {#if authStore.isAdmin}
-            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded font-medium">Admin</span>
+            <span class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded font-medium">Admin</span>
           {/if}
         </div>
 
         <a
           href="/games"
           onclick={() => mobileMenuOpen = false}
-          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
         >
           Partidos
         </a>
@@ -182,7 +199,7 @@
           <a
             href="/admin/games"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Crear partido
           </a>
@@ -190,7 +207,7 @@
           <a
             href="/admin/ratings"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/ratings') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Valoraciones
           </a>
@@ -198,7 +215,7 @@
           <a
             href="/admin/mock"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/mock') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Jugadores de prueba
           </a>
@@ -215,7 +232,7 @@
         <a
           href="/settings"
           onclick={() => mobileMenuOpen = false}
-          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/settings') ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/settings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
         >
           Ajustes
         </a>
@@ -249,7 +266,7 @@
         />
         <button
           onclick={copyInviteUrl}
-          class="px-4 py-2 bg-green-600 dark:bg-green-700 text-white text-sm font-medium rounded-md hover:bg-green-700 dark:hover:bg-green-600 transition-colors whitespace-nowrap"
+          class="px-4 py-2 bg-blush-600 dark:bg-blush-700 text-white text-sm font-medium rounded-md hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors whitespace-nowrap"
         >
           {inviteCopied ? '¡Copiado!' : 'Copiar'}
         </button>

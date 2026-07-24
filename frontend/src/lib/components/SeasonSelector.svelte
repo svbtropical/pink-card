@@ -41,7 +41,7 @@
     <button
       class="px-3 py-1.5 text-xs font-medium rounded-full transition-colors
         {selectedSeason === 'all'
-          ? 'bg-green-600 dark:bg-green-700 text-white'
+          ? 'bg-gray-700 dark:bg-gray-600 text-white'
           : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'}"
       onclick={() => selectedSeason = 'all'}
     >
@@ -51,7 +51,7 @@
       <button
         class="px-3 py-1.5 text-xs font-medium rounded-full transition-colors
           {selectedSeason === season.id
-            ? 'bg-green-600 text-white'
+            ? 'bg-gray-700 text-white'
             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}"
         onclick={() => selectedSeason = season.id}
       >
@@ -77,7 +77,7 @@
           type="text"
           bind:value={newName}
           placeholder="ej. Primavera 2026"
-          class="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
+          class="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent"
         />
       </div>
       <div>
@@ -86,13 +86,13 @@
           id="season-start"
           type="date"
           bind:value={newStartDate}
-          class="px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
+          class="px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent"
         />
       </div>
       <button
         onclick={handleCreate}
         disabled={creating || !newName.trim() || !newStartDate}
-        class="px-3 py-1.5 text-sm font-medium bg-green-600 dark:bg-green-700 text-white rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+        class="px-3 py-1.5 text-sm font-medium bg-blush-600 dark:bg-blush-700 text-white rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
       >
         {creating ? '...' : 'Crear'}
       </button>

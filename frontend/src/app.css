@@ -1,3 +1,69 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Brand: "blush" — a clean, vibrant pink (Tailwind-pink family). Bright mid
+     shades (400-600) give the brand its pop on the warm-dark surfaces; deep
+     shades (700-900) stay saturated so pink reads as intentional, not muddy.
+     Pink is the app's primary accent: logo "Rosa", primary buttons, active nav
+     (+ the pink half of the A/B team colours). */
+  --color-blush-50:  #fdf2f8;
+  --color-blush-100: #fce7f3;
+  --color-blush-200: #fbcfe8;
+  --color-blush-300: #f9a8d4;
+  --color-blush-400: #f472b6;
+  --color-blush-500: #ec4899;
+  --color-blush-600: #db2777;
+  --color-blush-700: #be185d;
+  --color-blush-800: #9d174d;
+  --color-blush-900: #831843;
+
+  /* Info: "triadic blue" — pink's triadic partner (~213°), muted so it reads as
+     a calm informational tag rather than a second brand colour. Used only for
+     the game-format badge (5v5 / 7v7 / 11v11), which needs to be legible without
+     borrowing the brand pink. */
+  --color-info-50:  #eff4fb;
+  --color-info-100: #e8f0fb;
+  --color-info-200: #c9d9f2;
+  --color-info-300: #a9c4ee;
+  --color-info-400: #7ba0d8;
+  --color-info-500: #5b86c9;
+  --color-info-600: #456aa8;
+  --color-info-700: #2f5fa6;
+  --color-info-800: #2c4066;
+  --color-info-900: #202f49;
+
+  /* Neutrals: warm plum/aubergine — NOT cool slate. Light shades (50-500) are a
+     soft warm stone so light mode harmonizes with pink (kept as-is: light mode
+     already reads well). Dark shades (600-900) carry a deeper aubergine (wine)
+     undertone with a touch more chroma than a flat grey, so dark-mode panels
+     feel warm and alive rather than "dead". gray-900 is the page base beneath
+     the radial glow defined in the base layer below. */
+  --color-gray-50:  #faf7f8;
+  --color-gray-100: #f4eef1;
+  --color-gray-200: #e8dfe4;
+  --color-gray-300: #d4c8ce;
+  --color-gray-400: #a89aa1;
+  --color-gray-500: #7a6d74;
+  --color-gray-600: #4a3d46;  /* borders, muted controls */
+  --color-gray-700: #33232e;  /* inputs, elevated surfaces */
+  --color-gray-800: #271a24;  /* card panels — warm aubergine */
+  --color-gray-900: #1b1119;  /* page base — deep aubergine */
+}
+
+/* Dark-mode page background: a soft radial "aubergine glow" at the top that
+   fades into the deep base. Fixed to the viewport so it stays put while the page
+   scrolls. Page-level wrappers use `dark:bg-transparent` so this shows through;
+   light mode keeps the flat warm-stone ground. */
+@layer base {
+  body {
+    background-color: var(--color-gray-50);
+  }
+  :where(.dark) body {
+    background-color: #130d13;
+    background-image: radial-gradient(1100px 560px at 50% -8%, #341f2e 0%, #1b1119 55%, #130d13 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+}

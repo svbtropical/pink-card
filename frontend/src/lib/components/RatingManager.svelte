@@ -132,12 +132,12 @@
       type="text"
       bind:value={search}
       placeholder="Buscar jugador..."
-      class="flex-1 min-w-0 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
+      class="flex-1 min-w-0 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-gray-400"
     />
     <button
       type="button"
       onclick={() => filtersOpen = !filtersOpen}
-      class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex-shrink-0 {filtersOpen || activeFilterCount > 0 ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-700' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'}"
+      class="px-3 py-2 rounded-lg text-sm font-medium transition-colors flex-shrink-0 {filtersOpen || activeFilterCount > 0 ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'}"
     >
       Filtrar{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
     </button>
@@ -155,7 +155,7 @@
       <button
         type="button"
         onclick={() => sortKey = key as SortKey}
-        class="px-3 py-1 rounded-full text-xs font-medium transition-colors {sortKey === key ? 'bg-green-50 dark:bg-green-900 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-700' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+        class="px-3 py-1 rounded-full text-xs font-medium transition-colors {sortKey === key ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'}"
       >
         {label}
       </button>
@@ -178,7 +178,7 @@
               <button
                 type="button"
                 onclick={() => setFilterOp(key, op as FilterOp)}
-                class="px-2 py-1 text-xs font-medium transition-colors {f.op === op ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+                class="px-2 py-1 text-xs font-medium transition-colors {f.op === op ? 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
               >
                 {opLabel}
               </button>
@@ -255,8 +255,8 @@
             {#if player.avatarUrl}
               <img src={player.avatarUrl} alt={player.displayName} class="w-8 h-8 rounded-full object-cover" />
             {:else}
-              <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-                <span class="text-sm font-medium text-green-700 dark:text-green-400">{player.displayName.charAt(0).toUpperCase()}</span>
+              <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{player.displayName.charAt(0).toUpperCase()}</span>
               </div>
             {/if}
             <span class="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1 truncate">{player.displayName}</span>

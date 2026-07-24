@@ -44,7 +44,7 @@
   {#if loading}
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/20 border border-gray-200 dark:border-gray-600 p-6">
       <div class="flex items-center gap-3">
-        <div class="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+        <div class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
         <span class="text-gray-500 dark:text-gray-400 text-sm">Cargando ajustes...</span>
       </div>
     </div>
@@ -52,7 +52,7 @@
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/20 border border-gray-200 dark:border-gray-600 p-6">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">Notificaciones por email</h2>
       <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-        Recibe emails cuando se crea un partido, se alcanza el minimo de jugadores, o te toca plaza de la lista de espera.
+        Recibe emails cuando se crea un partido, se alcanza el mínimo de jugadores, o te toca plaza de la lista de espera.
       </p>
 
       {#if error}
@@ -66,7 +66,7 @@
           <button
             onclick={toggleNotifications}
             disabled={saving}
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 {emailNotifications ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}"
+            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:opacity-50 {emailNotifications ? 'bg-[#4f9d78]' : 'bg-gray-300 dark:bg-gray-600'}"
             role="switch"
             aria-checked={emailNotifications}
           >
@@ -74,7 +74,7 @@
               class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform {emailNotifications ? 'translate-x-6' : 'translate-x-1'}"
             ></span>
           </button>
-          <span class="text-sm font-medium {emailNotifications ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}">
+          <span class="text-sm font-medium {emailNotifications ? 'text-gray-600 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'}">
             {emailNotifications ? 'Activadas' : 'Desactivadas'}
           </span>
         </div>
@@ -84,7 +84,7 @@
         {/if}
 
         {#if saving}
-          <div class="w-4 h-4 border-2 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+          <div class="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
         {/if}
       </div>
     </div>
@@ -100,7 +100,7 @@
       <div class="flex items-center gap-3">
         <button
           onclick={() => themeStore.toggle()}
-          class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 {themeStore.dark ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}"
+          class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 {themeStore.dark ? 'bg-[#4f9d78]' : 'bg-gray-300 dark:bg-gray-600'}"
           role="switch"
           aria-checked={themeStore.dark}
           aria-label="Modo oscuro"
@@ -109,7 +109,7 @@
             class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform {themeStore.dark ? 'translate-x-6' : 'translate-x-1'}"
           ></span>
         </button>
-        <span class="text-sm font-medium {themeStore.dark ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}">
+        <span class="text-sm font-medium {themeStore.dark ? 'text-gray-600 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'}">
           {themeStore.dark ? 'Oscuro' : 'Claro'}
         </span>
       </div>

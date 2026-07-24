@@ -15,7 +15,7 @@
   });
 </script>
 
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="bg-gray-50 dark:bg-transparent">
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
@@ -23,7 +23,7 @@
       {#if authStore.isAdmin}
         <a
           href="/admin/games"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-600 dark:bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush-600 dark:bg-blush-700 text-white text-sm font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -84,7 +84,7 @@
       <div class="text-center py-12">
         <p class="text-red-500 dark:text-red-400 text-sm mb-3">{gamesStore.error}</p>
         <button
-          class="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
+          class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-medium"
           onclick={() => gamesStore.refresh()}
         >
           Reintentar
@@ -111,52 +111,63 @@
         {#each gamesStore.games as game (game.id)}
           <a
             href="/games/{game.id}"
-            class="flex items-center justify-between bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 px-4 py-3 hover:shadow-sm dark:hover:shadow-gray-900/20 transition-all"
+            class="block bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 px-4 py-3 hover:shadow-sm dark:hover:shadow-gray-900/20 transition-all"
           >
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{formatShortDate(game.date)}</p>
+            <div class="flex items-start justify-between gap-2">
+              <!-- Result + meta (hero) -->
+              <div class="min-w-0 flex-1">
                 {#if game.scoreHome !== null && game.scoreAway !== null}
                   {#if game.category === 'training'}
-                    {#if game.captainHomeName}
-                      <span class="text-xs text-green-700 dark:text-green-400 font-medium">{game.captainHomeName}</span>
-                    {/if}
-                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">{game.scoreHome} - {game.scoreAway}</span>
-                    {#if game.captainAwayName}
-                      <span class="text-xs text-red-600 dark:text-red-400 font-medium">{game.captainAwayName}</span>
-                    {/if}
+                    <div class="flex items-baseline gap-1.5 min-w-0">
+                      {#if game.captainHomeName}
+                        <span class="truncate min-w-0 text-xs font-medium text-blush-600 dark:text-blush-400">{game.captainHomeName}</span>
+                      {/if}
+                      <span class="shrink-0 text-sm font-semibold text-gray-800 dark:text-gray-200">{game.scoreHome} - {game.scoreAway}</span>
+                      {#if game.captainAwayName}
+                        <span class="truncate min-w-0 text-xs font-medium text-emerald-600 dark:text-emerald-400">{game.captainAwayName}</span>
+                      {/if}
+                    </div>
                   {:else}
-                    <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">{game.scoreHome} - {game.scoreAway}</span>
-                    {#if game.result === 'W'}
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400">V</span>
-                    {:else if game.result === 'D'}
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400">E</span>
-                    {:else if game.result === 'L'}
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400">D</span>
-                    {/if}
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">{game.scoreHome} - {game.scoreAway}</span>
+                      {#if game.result === 'W'}
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400">V</span>
+                      {:else if game.result === 'D'}
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400">E</span>
+                      {:else if game.result === 'L'}
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400">D</span>
+                      {/if}
+                    </div>
                   {/if}
+                {:else if game.status !== 'cancelled'}
+                  <span class="text-sm font-medium text-gray-400 dark:text-gray-500">Sin resultado</span>
+                {/if}
+                <div class="flex items-center gap-2 mt-0.5 min-w-0">
+                  <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{game.location}</p>
+                  {#if game.mvpWinnerName}
+                    <span class="text-xs text-purple-600 dark:text-purple-400 flex-shrink-0">MVP: {game.mvpWinnerName}</span>
+                  {/if}
+                </div>
+              </div>
+              <!-- Date (small, corner) + format + status -->
+              <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                <span class="text-[11px] leading-tight text-gray-400 dark:text-gray-500 whitespace-nowrap">{formatShortDate(game.date)}</span>
+                <div class="flex items-center gap-1.5">
+                  {#if game.status === 'cancelled'}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400">
+                      Cancelado
+                    </span>
+                  {/if}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-info-100 dark:bg-info-900 text-info-700 dark:text-info-300 border border-info-200 dark:border-info-800">
+                    {formatFormat(game.format)}
+                  </span>
+                </div>
+                {#if game.currentUserHasStats === false && game.status === 'completed'}
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-400">
+                    Registra tus stats
+                  </span>
                 {/if}
               </div>
-              <div class="flex items-center gap-2 mt-0.5">
-                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{game.location}</p>
-                {#if game.mvpWinnerName}
-                  <span class="text-xs text-purple-600 dark:text-purple-400 flex-shrink-0">MVP: {game.mvpWinnerName}</span>
-                {/if}
-              </div>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0 ml-2">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
-                {formatFormat(game.format)}
-              </span>
-              {#if game.status === 'cancelled'}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400">
-                  Cancelado
-                </span>
-              {:else if game.currentUserHasStats === false && game.status === 'completed'}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-400">
-                  Registra tus stats
-                </span>
-              {/if}
             </div>
           </a>
         {/each}

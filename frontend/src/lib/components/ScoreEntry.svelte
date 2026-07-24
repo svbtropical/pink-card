@@ -25,7 +25,7 @@
   let resultBadge = $derived(() => {
     if (!game.result) return null;
     switch (game.result) {
-      case 'W': return { text: 'Victoria', color: 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' };
+      case 'W': return { text: 'Victoria', color: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' };
       case 'D': return { text: 'Empate', color: 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300' };
       case 'L': return { text: 'Derrota', color: 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400' };
       default: return null;
@@ -60,7 +60,7 @@
     {#if game.category === 'training' && game.captainHomeName}
       <div class="flex items-center justify-center gap-3 py-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
         <div class="text-center">
-          <span class="block text-xs font-medium text-green-700 dark:text-green-400 mb-1">Equipo {game.captainHomeName}</span>
+          <span class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Equipo {game.captainHomeName}</span>
           <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{game.scoreHome}</span>
         </div>
         <span class="text-lg text-gray-400 dark:text-gray-500">-</span>
@@ -83,7 +83,7 @@
     {/if}
     <button
       onclick={startEdit}
-      class="mt-2 text-xs text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
+      class="mt-2 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-medium"
     >
       Editar resultado
     </button>
@@ -97,7 +97,7 @@
           min="0"
           max="99"
           bind:value={scoreHome}
-          class="w-16 text-center text-xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
+          class="w-16 text-center text-xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-gray-400"
         />
       </div>
       <span class="text-lg text-gray-400 dark:text-gray-500 mt-5">-</span>
@@ -109,7 +109,7 @@
           min="0"
           max="99"
           bind:value={scoreAway}
-          class="w-16 text-center text-xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
+          class="w-16 text-center text-xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-gray-400"
         />
       </div>
     </div>
@@ -125,7 +125,7 @@
       <button
         onclick={handleSave}
         disabled={saving}
-        class="px-4 py-1.5 text-sm font-medium text-white bg-green-600 dark:bg-green-700 rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+        class="px-4 py-1.5 text-sm font-medium text-white bg-blush-600 dark:bg-blush-700 rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
       >
         {saving ? 'Guardando...' : 'Guardar resultado'}
       </button>

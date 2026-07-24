@@ -8,6 +8,7 @@ let initialized = $state(false);
 export const authStore = {
   get user() { return user; },
   get loading() { return loading; },
+  get initialized() { return initialized; },
   get error() { return error; },
   get isAdmin() { return user?.role === 'admin'; },
   get isVerified() { return user?.emailVerified === true || user?.googleId != null; },
@@ -61,7 +62,6 @@ export const authStore = {
       await api.logout();
     } finally {
       user = null;
-      initialized = false;
     }
   },
 

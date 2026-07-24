@@ -26,7 +26,7 @@
         <p class="text-sm text-gray-500 dark:text-gray-400">{game.location}</p>
       </div>
       <div class="flex gap-1.5 flex-shrink-0">
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-info-100 dark:bg-info-900 text-info-700 dark:text-info-300 border border-info-200 dark:border-info-800">
           {formatFormat(game.format)}
         </span>
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
@@ -43,7 +43,7 @@
     {/if}
   </div>
 
-  {#if loading}
+  {#if loading && game.status !== 'cancelled'}
     <!-- Loading skeleton -->
     <div class="animate-pulse space-y-4">
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
@@ -62,6 +62,7 @@
       </div>
     </div>
   {:else}
+    {#if game.status !== 'cancelled'}
     <!-- Score section -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
       <ScoreEntry {game} onScoreUpdated={onRefresh} />
@@ -92,6 +93,7 @@
         />
       </div>
     {/if}
+    {/if}
 
     <!-- Attendance list -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
@@ -108,8 +110,8 @@
                 class="w-6 h-6 rounded-full object-cover"
               />
             {:else}
-              <div class="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-                <span class="text-xs font-medium text-green-700 dark:text-green-400">
+              <div class="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
                   {player.displayName.charAt(0).toUpperCase()}
                 </span>
               </div>

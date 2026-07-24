@@ -39,7 +39,7 @@
 
   async function handleResend() {
     if (!resendEmail.trim()) {
-      errorMsg = 'Introduce tu correo electronico';
+      errorMsg = 'Introduce tu correo electrónico';
       return;
     }
     resending = true;
@@ -55,13 +55,13 @@
   }
 </script>
 
-<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
+<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-transparent px-4">
   <div class="w-full max-w-md">
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-900/20 p-8 text-center">
 
       {#if mode === 'pending'}
         <div class="mb-4">
-          <svg class="w-16 h-16 mx-auto text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-16 h-16 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
           </svg>
         </div>
@@ -84,12 +84,12 @@
               type="email"
               bind:value={resendEmail}
               placeholder="Tu correo"
-              class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
+              class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent"
             />
             <button
               onclick={handleResend}
               disabled={resending}
-              class="px-4 py-2 bg-green-600 dark:bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+              class="px-4 py-2 bg-blush-600 dark:bg-blush-700 text-white text-sm font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
             >
               {resending ? 'Enviando...' : 'Reenviar'}
             </button>
@@ -97,7 +97,7 @@
         </div>
 
       {:else if mode === 'verifying'}
-        <div class="w-8 h-8 mx-auto border-4 border-green-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <div class="w-8 h-8 mx-auto border-4 border-gray-400 border-t-transparent rounded-full animate-spin mb-4"></div>
         <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">Verificando tu correo...</h1>
 
       {:else if mode === 'success'}
@@ -107,12 +107,12 @@
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Correo verificado!</h1>
-        <p class="text-gray-600 dark:text-gray-400 mb-6">Tu correo ha sido verificado. Ya puedes iniciar sesion.</p>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">Tu correo ha sido verificado. Ya puedes iniciar sesión.</p>
         <a
           href="/login"
-          class="inline-block px-6 py-3 bg-green-600 dark:bg-green-700 text-white font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors"
+          class="inline-block px-6 py-3 bg-blush-600 dark:bg-blush-700 text-white font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors"
         >
-          Ir a iniciar sesion
+          Ir a iniciar sesión
         </a>
 
       {:else if mode === 'error'}
@@ -131,12 +131,12 @@
               type="email"
               bind:value={resendEmail}
               placeholder="Tu correo"
-              class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
+              class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent"
             />
             <button
               onclick={handleResend}
               disabled={resending}
-              class="px-4 py-2 bg-green-600 dark:bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+              class="px-4 py-2 bg-blush-600 dark:bg-blush-700 text-white text-sm font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
             >
               {resending ? 'Enviando...' : 'Reenviar'}
             </button>
