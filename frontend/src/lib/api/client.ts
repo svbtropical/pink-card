@@ -191,16 +191,21 @@ export interface Sanction {
   reason: string;
   isExpulsion: boolean;
   issuedBy: number;
+  banId: number | null;
   createdAt: string;
 }
 
 export interface Ban {
   id: number;
   userId: number;
-  banType: string;
-  gamesRemaining: number;
-  bannedUntil: string | null;
+  type: 'games' | 'time' | 'permanent';
+  reason: string;
+  startAt: string;
+  gamesRequired: number | null;
+  endAt: string | null;
   liftedAt: string | null;
+  liftedBy: number | null;
+  createdBy: number | null;
   createdAt: string;
 }
 
