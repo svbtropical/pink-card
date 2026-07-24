@@ -40,7 +40,7 @@
   }
 </script>
 
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="bg-gray-50 dark:bg-transparent">
   <div class="max-w-lg mx-auto px-4 py-6">
     <a href="/games" class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 mb-4">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -63,12 +63,12 @@
           bind:value={name}
           placeholder="Nombre del jugador"
           maxlength="100"
-          class="flex-1 min-w-0 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
+          class="flex-1 min-w-0 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-gray-400"
         />
         <button
           type="submit"
           disabled={!canCreate}
-          class="px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-shrink-0 bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-shrink-0 bg-blush-600 dark:bg-blush-700 text-white hover:bg-blush-700 dark:hover:bg-blush-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {creating ? 'Creando...' : 'Crear jugador'}
         </button>

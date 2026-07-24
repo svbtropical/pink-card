@@ -38,3 +38,5 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+secrets.local
+secrets.txt

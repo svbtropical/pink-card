@@ -23,6 +23,7 @@ export interface Game {
   scoreAway: number | null;
   result: string | null;
   confirmedCount: number;
+  ballCount: number;
   waitlistedCount: number;
   minPlayers: number;
   mvpWinnerName?: string | null;
@@ -190,12 +191,8 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
     },
   });
 
-  if (res.status === 401) {
-    throw new Error('Unauthorized');
-  }
-
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: 'Request failed' }));
+    const error = await res.json().catch(() => ({ message: res.status === 401 ? 'Unauthorized' : 'Request failed' }));
     throw new Error(error.message);
   }
 

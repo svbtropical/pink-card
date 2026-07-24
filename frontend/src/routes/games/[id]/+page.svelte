@@ -42,6 +42,7 @@
     return entry?.waitlistPosition ?? null;
   });
   let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
+  let ballBringerIds = $derived(new Set(game ? game.confirmedPlayers.filter(p => p.bringingBall).map(p => p.id) : []));
   let hasTeams = $derived(teams && teams.teamA.length > 0);
   let canGenerate = $derived(game ? game.confirmedPlayers.length >= 4 : false);
 
@@ -50,7 +51,7 @@
   let resultBadge = $derived(() => {
     if (!game?.result) return null;
     switch (game.result) {
-      case 'W': return { text: 'Victoria', color: 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' };
+      case 'W': return { text: 'Victoria', color: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' };
       case 'D': return { text: 'Empate', color: 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300' };
       case 'L': return { text: 'Derrota', color: 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400' };
       default: return null;
@@ -280,7 +281,7 @@
   }
 </script>
 
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="bg-gray-50 dark:bg-transparent">
   <div class="max-w-lg mx-auto px-4 py-6">
     <!-- Back button -->
     <a href="/games" class="inline-flex items-center gap-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 mb-4" aria-label="Volver a partidos">
@@ -316,7 +317,7 @@
       <div class="text-center py-12">
         <p class="text-red-500 dark:text-red-400 text-xs sm:text-sm mb-3">{error}</p>
         <button
-          class="text-xs sm:text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
+          class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-medium"
           onclick={() => loadGame()}
         >
           Reintentar
@@ -342,7 +343,7 @@
               <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{game.location}</p>
             </div>
             <div class="flex gap-1.5 flex-shrink-0">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-400">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-info-100 dark:bg-info-900 text-info-700 dark:text-info-300 border border-info-200 dark:border-info-800">
                 {formatFormat(game.format)}
               </span>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
@@ -362,8 +363,14 @@
 
           <!-- Ball count -->
           {#if ballCount > 0}
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
+              <span role="img" aria-label="Balón">⚽</span>
               {ballCount} {ballCount === 1 ? 'balón confirmado' : 'balones confirmados'}
+            </p>
+          {:else}
+            <p class="text-xs text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1">
+              <span role="img" aria-label="Nadie trae balón">🥺</span>
+              Nadie trae balón todavía
             </p>
           {/if}
 
@@ -376,7 +383,7 @@
                 class="w-full py-2 sm:py-2.5 text-xs sm:text-sm font-medium rounded-lg transition-colors disabled:opacity-50
                   {isFull
                     ? 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-800'
-                    : 'bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600'}"
+                    : 'bg-blush-600 dark:bg-blush-700 text-white hover:bg-blush-700 dark:hover:bg-blush-600'}"
               >
                 {actionLoading ? 'Uniéndose...' : isFull ? 'Unirse a lista de espera' : 'Unirse al partido'}
               </button>
@@ -397,12 +404,7 @@
                       : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
                   title={bringingBall ? 'Vas a traer balón' : 'Toca para traer balón'}
                 >
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5 inline-block" viewBox="0 0 24 24" fill={bringingBall ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22" fill="none"/>
-                    <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22" fill="none"/>
-                    <line x1="2" y1="12" x2="22" y2="12"/>
-                  </svg>
+                  <span class="text-sm sm:text-base leading-none inline-block" role="img" aria-label="Balón">⚽</span>
                   {bringingBall ? 'Trae balón' : 'Traer balón'}
                 </button>
               </div>
@@ -428,7 +430,7 @@
               </a>
               <button
                 onclick={handleOpenAddPlayer}
-                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-green-300 dark:border-green-700 text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors"
+                class="flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
               >
                 Agregar jugador
               </button>
@@ -488,6 +490,7 @@
           <TeamDisplay
             teamA={teams.teamA}
             teamB={teams.teamB}
+            {ballBringerIds}
             isAdmin={authStore.isAdmin}
             gameId={game.id}
             onSwap={authStore.isAdmin ? handleSwap : undefined}
@@ -525,7 +528,7 @@
           type="text"
           placeholder="Buscar jugador..."
           bind:value={addPlayerSearch}
-          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-transparent"
+          class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent"
         />
       </div>
       <div class="overflow-y-auto flex-1 p-2">
@@ -543,7 +546,7 @@
               {#if player.avatarUrl}
                 <img src={player.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
               {:else}
-                <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400 flex items-center justify-center text-sm font-medium">
+                <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 flex items-center justify-center text-sm font-medium">
                   {player.displayName.charAt(0).toUpperCase()}
                 </div>
               {/if}
@@ -551,7 +554,7 @@
               {#if addingPlayerId === player.id}
                 <span class="text-xs text-gray-400 dark:text-gray-500">Agregando...</span>
               {:else}
-                <svg class="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path d="M12 4v16m8-8H4"/>
                 </svg>
               {/if}

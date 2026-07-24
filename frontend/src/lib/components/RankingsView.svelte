@@ -70,7 +70,7 @@
     <div class="text-center py-12">
       <p class="text-red-500 dark:text-red-400 text-sm mb-3">{error}</p>
       <button
-        class="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
+        class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-medium"
         onclick={() => fetchRankings(selectedSeason)}
       >
         Reintentar
@@ -94,7 +94,7 @@
           <div class="divide-y divide-gray-50 dark:divide-gray-700">
             {#each rankings.gamesPlayed as entry, i}
               <div class="flex items-center gap-3 py-2">
-                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
+                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
                 <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                   {#if entry.avatarUrl}
                     <img src={entry.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
@@ -103,7 +103,7 @@
                   {/if}
                 </div>
                 <span class="text-sm text-gray-900 dark:text-gray-100 flex-1 truncate">{entry.displayName}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
                   {entry.count}
                 </span>
               </div>
@@ -116,18 +116,13 @@
       {#if rankings.topScorers.length > 0}
         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-4">
           <h3 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-            <svg class="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22"/>
-              <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22"/>
-              <line x1="2" y1="12" x2="22" y2="12"/>
-            </svg>
+            <span class="text-base leading-none" role="img" aria-label="Balón">⚽</span>
             Máximo goleador
           </h3>
           <div class="divide-y divide-gray-50 dark:divide-gray-700">
             {#each rankings.topScorers as entry, i}
               <div class="flex items-center gap-3 py-2">
-                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
+                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
                 <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                   {#if entry.avatarUrl}
                     <img src={entry.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
@@ -136,7 +131,7 @@
                   {/if}
                 </div>
                 <span class="text-sm text-gray-900 dark:text-gray-100 flex-1 truncate">{entry.displayName}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
                   {entry.totalGoals}
                 </span>
               </div>
@@ -157,7 +152,7 @@
           <div class="divide-y divide-gray-50 dark:divide-gray-700">
             {#each rankings.mostMvps as entry, i}
               <div class="flex items-center gap-3 py-2">
-                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
+                <span class="w-6 text-right text-xs font-bold {i === 0 ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500'}">#{i + 1}</span>
                 <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                   {#if entry.avatarUrl}
                     <img src={entry.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
@@ -166,7 +161,7 @@
                   {/if}
                 </div>
                 <span class="text-sm text-gray-900 dark:text-gray-100 flex-1 truncate">{entry.displayName}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {i === 0 ? 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
                   {entry.mvpCount}
                 </span>
               </div>

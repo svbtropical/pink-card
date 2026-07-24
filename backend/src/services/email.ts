@@ -1,20 +1,26 @@
-import { Resend } from 'resend';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { createHmac } from 'crypto';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
-const resendApiKey = process.env.RESEND_API_KEY || '';
+const gmailUser = process.env.GMAIL_USER || '';
+const gmailAppPassword = process.env.GMAIL_APP_PASSWORD || '';
 export const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-export const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
+// Gmail forces From to match the authenticated user, so we derive it rather
+// than letting FROM_EMAIL be a separate knob.
+export const fromEmail = gmailUser ? `"Pink Card" <${gmailUser}>` : '';
 
-let resend: Resend | null = null;
+let transporter: Transporter | null = null;
 
-export function getResendClient(): Resend | null {
-  if (!resendApiKey) return null;
-  if (!resend) {
-    resend = new Resend(resendApiKey);
+function getTransporter(): Transporter | null {
+  if (!gmailUser || !gmailAppPassword) return null;
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: gmailUser, pass: gmailAppPassword },
+    });
   }
-  return resend;
+  return transporter;
 }
 
 // --- Unsubscribe Token (HMAC-signed) ---
@@ -65,7 +71,7 @@ function formatGameDate(dateStr: string): string {
 
 function gameDetailsBlock(game: GameForEmail): string {
   return `
-    <div style="background:#e8f5e9;padding:16px;border-radius:8px;margin:16px 0;">
+    <div style="background:#fdf2f8;padding:16px;border-radius:8px;margin:16px 0;">
       <p style="margin:4px 0;"><strong>Fecha:</strong> ${formatGameDate(game.date)}</p>
       <p style="margin:4px 0;"><strong>Lugar:</strong> ${game.location}</p>
       <p style="margin:4px 0;"><strong>Formato:</strong> ${game.format} ${categoryLabel(game.category)}</p>
@@ -76,7 +82,7 @@ function gameDetailsBlock(game: GameForEmail): string {
 function ctaButton(gameId: number): string {
   return `
     <p style="text-align:center;margin:24px 0;">
-      <a href="${frontendUrl}/games/${gameId}" style="background:#2e7d32;color:#fff;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:bold;">Ver partido</a>
+      <a href="${frontendUrl}/games/${gameId}" style="background:#db2777;color:#fff;padding:12px 24px;text-decoration:none;border-radius:6px;font-weight:bold;">Ver partido</a>
     </p>
   `;
 }
@@ -85,7 +91,7 @@ function unsubscribeFooter(unsubscribeToken: string): string {
   return `
     <hr style="margin:32px 0;border:none;border-top:1px solid #ddd;" />
     <p style="font-size:12px;color:#888;text-align:center;">
-      No quieres recibir mas emails? <a href="${frontendUrl}/api/settings/unsubscribe?token=${unsubscribeToken}" style="color:#888;">Darse de baja</a>
+      No quieres recibir más emails? <a href="${frontendUrl}/api/settings/unsubscribe?token=${unsubscribeToken}" style="color:#888;">Darse de baja</a>
     </p>
   `;
 }
@@ -99,7 +105,7 @@ function emailWrapper(content: string): string {
 export function buildNewGameHtml(game: GameForEmail, unsubscribeToken: string): string {
   return emailWrapper(`
     <h2>Nuevo ${categoryLabel(game.category)} creado</h2>
-    <p>Se ha creado un nuevo ${categoryLabel(game.category)}. Apuntate!</p>
+    <p>Se ha creado un nuevo ${categoryLabel(game.category)}. Apúntate!</p>
     ${gameDetailsBlock(game)}
     ${ctaButton(game.id)}
     ${unsubscribeFooter(unsubscribeToken)}
@@ -109,7 +115,7 @@ export function buildNewGameHtml(game: GameForEmail, unsubscribeToken: string): 
 export function buildThresholdReachedHtml(game: GameForEmail, unsubscribeToken: string): string {
   return emailWrapper(`
     <h2>Ya somos suficientes para jugar</h2>
-    <p>Se ha alcanzado el minimo de jugadores. El ${categoryLabel(game.category)} va para adelante!</p>
+    <p>Se ha alcanzado el mínimo de jugadores. El ${categoryLabel(game.category)} va para adelante!</p>
     ${gameDetailsBlock(game)}
     ${ctaButton(game.id)}
     ${unsubscribeFooter(unsubscribeToken)}
@@ -119,7 +125,7 @@ export function buildThresholdReachedHtml(game: GameForEmail, unsubscribeToken: 
 export function buildThresholdDroppedHtml(game: GameForEmail, unsubscribeToken: string): string {
   return emailWrapper(`
     <h2>Ya no somos suficientes</h2>
-    <p>Alguien se ha dado de baja y ahora necesitamos mas jugadores. Anima a alguien!</p>
+    <p>Alguien se ha dado de baja y ahora necesitamos más jugadores. Anima a alguien!</p>
     ${gameDetailsBlock(game)}
     ${ctaButton(game.id)}
     ${unsubscribeFooter(unsubscribeToken)}
@@ -129,15 +135,38 @@ export function buildThresholdDroppedHtml(game: GameForEmail, unsubscribeToken: 
 export function buildWaitlistPromotionHtml(game: GameForEmail, unsubscribeToken: string): string {
   return emailWrapper(`
     <h2>Tienes plaza!</h2>
-    <p>Se ha liberado un hueco y has pasado de la lista de espera a confirmado. Nos vemos alli!</p>
+    <p>Se ha liberado un hueco y has pasado de la lista de espera a confirmado. Nos vemos allí!</p>
     ${gameDetailsBlock(game)}
     ${ctaButton(game.id)}
     ${unsubscribeFooter(unsubscribeToken)}
   `);
 }
 
+// --- Single send helper ---
+
+// Used by notifications.ts for one-off sends (e.g. waitlist promotion)
+// where the batch helper would be overkill. Returns true if sent, false if
+// credentials are missing (dev mode).
+export async function sendSingleEmail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  devLogLabel?: string;
+}): Promise<boolean> {
+  const t = getTransporter();
+  if (!t) {
+    console.log(`[DEV] Would send email to ${opts.to}: "${opts.devLogLabel ?? opts.subject}"`);
+    return false;
+  }
+  await t.sendMail({ from: fromEmail, to: opts.to, subject: opts.subject, html: opts.html });
+  return true;
+}
+
 // --- Batch send helper ---
 
+// Gmail SMTP has no "batch" API. We send one message per recipient so each
+// person gets their own unsubscribe token. Sent sequentially to stay well
+// under Gmail's concurrent-connection and daily-send limits.
 export async function sendBatchNotification(
   recipients: { id: number; email: string }[],
   subject: string,
@@ -145,46 +174,44 @@ export async function sendBatchNotification(
 ): Promise<void> {
   if (recipients.length === 0) return;
 
-  const client = getResendClient();
-
-  if (!client) {
+  const t = getTransporter();
+  if (!t) {
     console.log(`[DEV] Would send ${recipients.length} notification emails: "${subject}"`);
     return;
   }
 
-  // Resend batch supports up to 100 emails per call
-  const batchSize = 100;
-  for (let i = 0; i < recipients.length; i += batchSize) {
-    const batch = recipients.slice(i, i + batchSize);
-    const emails = batch.map((r) => ({
-      from: fromEmail,
-      to: r.email,
-      subject,
-      html: htmlBuilder(generateUnsubscribeToken(r.id)),
-    }));
-
-    await (client as any).batch.send(emails);
+  for (const r of recipients) {
+    try {
+      await t.sendMail({
+        from: fromEmail,
+        to: r.email,
+        subject,
+        html: htmlBuilder(generateUnsubscribeToken(r.id)),
+      });
+    } catch (err) {
+      console.error(`[email] failed to send "${subject}" to ${r.email}:`, err);
+    }
   }
 }
 
 /**
  * Send email verification link to user.
- * Falls back to console logging in dev mode (no RESEND_API_KEY).
+ * Falls back to console logging in dev mode (no Gmail creds).
  */
 export async function sendVerificationEmail(email: string, token: string): Promise<void> {
   const verifyUrl = `${frontendUrl}/verify-email?token=${token}`;
-  const client = getResendClient();
+  const t = getTransporter();
 
-  if (!client) {
+  if (!t) {
     console.log(`[DEV] Verification email for ${email}: ${verifyUrl}`);
     console.log(`[DEV] Token: ${token}`);
     return;
   }
 
-  await client.emails.send({
+  await t.sendMail({
     from: fromEmail,
     to: email,
-    subject: 'Verify your email - Partio a do Gole',
+    subject: 'Verify your email - Pink Card',
     html: `
       <h1>Verify your email</h1>
       <p>Click the link below to verify your email address:</p>
@@ -197,22 +224,22 @@ export async function sendVerificationEmail(email: string, token: string): Promi
 
 /**
  * Send password reset link to user.
- * Falls back to console logging in dev mode (no RESEND_API_KEY).
+ * Falls back to console logging in dev mode (no Gmail creds).
  */
 export async function sendPasswordResetEmail(email: string, token: string): Promise<void> {
   const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
-  const client = getResendClient();
+  const t = getTransporter();
 
-  if (!client) {
+  if (!t) {
     console.log(`[DEV] Password reset email for ${email}: ${resetUrl}`);
     console.log(`[DEV] Token: ${token}`);
     return;
   }
 
-  await client.emails.send({
+  await t.sendMail({
     from: fromEmail,
     to: email,
-    subject: 'Reset your password - Partio a do Gole',
+    subject: 'Reset your password - Pink Card',
     html: `
       <h1>Reset your password</h1>
       <p>Click the link below to reset your password:</p>

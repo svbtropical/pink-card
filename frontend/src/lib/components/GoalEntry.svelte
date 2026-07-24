@@ -67,14 +67,14 @@
   <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Goles</h3>
 
   <!-- Current user's goals -->
-  <div class="mb-4 p-3 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-100 dark:border-green-700">
-    <p class="text-xs text-green-700 dark:text-green-400 font-medium mb-2">Tus goles</p>
+  <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+    <p class="text-xs text-gray-600 dark:text-gray-400 font-medium mb-2">Tus goles</p>
     {#if myGoals && !editingOwn}
       <div class="flex items-center justify-between">
         <span class="text-lg font-bold text-gray-900 dark:text-gray-100">{myGoals.goals}</span>
         <button
           onclick={startEditOwn}
-          class="text-xs text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium flex items-center gap-1"
+          class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 font-medium flex items-center gap-1"
         >
           <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
@@ -89,12 +89,12 @@
           min="0"
           max="50"
           bind:value={ownGoalInput}
-          class="w-16 text-center text-lg font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-1.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500"
+          class="w-16 text-center text-lg font-bold border border-gray-300 dark:border-gray-600 rounded-lg py-1.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-gray-400"
         />
         <button
           onclick={saveOwnGoals}
           disabled={savingOwn}
-          class="px-3 py-1.5 text-sm font-medium text-white bg-green-600 dark:bg-green-700 rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+          class="px-3 py-1.5 text-sm font-medium text-white bg-blush-600 dark:bg-blush-700 rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
         >
           {savingOwn ? 'Guardando...' : 'Guardar'}
         </button>
@@ -123,8 +123,8 @@
               class="w-7 h-7 rounded-full object-cover"
             />
           {:else}
-            <div class="w-7 h-7 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-              <span class="text-xs font-medium text-green-700 dark:text-green-400">
+            <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+              <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
                 {scorer.displayName.charAt(0).toUpperCase()}
               </span>
             </div>
@@ -138,12 +138,12 @@
                 min="0"
                 max="50"
                 bind:value={adminGoalInput}
-                class="w-12 text-center text-sm border border-gray-300 dark:border-gray-600 rounded py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400"
+                class="w-12 text-center text-sm border border-gray-300 dark:border-gray-600 rounded py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500"
               />
               <button
                 onclick={() => saveAdminGoals(scorer.userId)}
                 disabled={savingAdmin}
-                class="text-xs text-green-600 dark:text-green-400 font-medium disabled:opacity-50"
+                class="text-xs text-gray-500 dark:text-gray-400 font-medium disabled:opacity-50"
               >
                 Guardar
               </button>
@@ -155,11 +155,11 @@
               </button>
             </div>
           {:else}
-            <span class="text-sm font-semibold text-green-700 dark:text-green-400">{scorer.goals}</span>
+            <span class="text-sm font-semibold text-gray-600 dark:text-gray-400">{scorer.goals}</span>
             {#if isAdmin}
               <button
                 onclick={() => startAdminEdit(scorer.userId, scorer.goals)}
-                class="text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400"
+                class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                 title="Editar goles"
               >
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

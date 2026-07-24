@@ -79,7 +79,7 @@
           <div class="flex items-center gap-2 py-1.5 px-3 bg-gray-50 dark:bg-gray-900 rounded text-xs text-gray-600 dark:text-gray-400">
             <span class="font-medium text-gray-700 dark:text-gray-300">{vote.voterName}</span>
             <span class="text-gray-400 dark:text-gray-500">votó por</span>
-            <span class="font-medium text-green-700 dark:text-green-400">{vote.voteeName}</span>
+            <span class="font-medium text-gray-600 dark:text-gray-400">{vote.voteeName}</span>
           </div>
         {/each}
       </div>
@@ -98,7 +98,7 @@
           <button
             onclick={() => confirmTarget = player}
             disabled={voting}
-            class="w-full flex items-center gap-3 py-2.5 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-green-300 dark:hover:border-green-700 hover:bg-green-50 dark:hover:bg-green-900/30 transition-colors text-left disabled:opacity-50"
+            class="w-full flex items-center gap-3 py-2.5 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left disabled:opacity-50"
           >
             {#if player.avatarUrl}
               <img
@@ -107,8 +107,8 @@
                 class="w-7 h-7 rounded-full object-cover"
               />
             {:else}
-              <div class="w-7 h-7 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-                <span class="text-xs font-medium text-green-700 dark:text-green-400">
+              <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
                   {player.displayName.charAt(0).toUpperCase()}
                 </span>
               </div>
@@ -139,7 +139,7 @@
         <button
           onclick={() => castVote(confirmTarget!.id)}
           disabled={voting}
-          class="flex-1 py-2 bg-green-600 dark:bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50"
+          class="flex-1 py-2 bg-blush-600 dark:bg-blush-700 text-white text-sm font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50"
         >
           {voting ? 'Votando...' : 'Confirmar voto'}
         </button>

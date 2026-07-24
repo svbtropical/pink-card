@@ -26,22 +26,15 @@
             class="w-7 h-7 rounded-full object-cover"
           />
         {:else}
-          <div class="w-7 h-7 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-            <span class="text-xs font-medium text-green-700 dark:text-green-400">
+          <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
               {player.displayName.charAt(0).toUpperCase()}
             </span>
           </div>
         {/if}
         <span class="text-sm text-gray-900 dark:text-gray-100 flex-1">{player.displayName}</span>
         {#if player.bringingBall}
-          <span title="Trae balón" class="text-amber-500">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 2 C12 2, 7 7, 7 12 C7 17, 12 22, 12 22" fill="none" stroke="white" stroke-width="1.5"/>
-              <path d="M12 2 C12 2, 17 7, 17 12 C17 17, 12 22, 12 22" fill="none" stroke="white" stroke-width="1.5"/>
-              <line x1="2" y1="12" x2="22" y2="12" stroke="white" stroke-width="1.5"/>
-            </svg>
-          </span>
+          <span title="Trae balón" class="text-base leading-none" role="img" aria-label="Trae balón">⚽</span>
         {/if}
       </div>
     {/each}

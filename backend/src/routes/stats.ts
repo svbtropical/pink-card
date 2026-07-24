@@ -72,6 +72,11 @@ statsRouter.post('/:id/score', isAuthenticated, isVerified, validate(updateScore
     // Auto-transition if past-dated
     game = await autoTransitionGame(game);
 
+    // Stats are meaningless for a cancelled game
+    if (game.status === 'cancelled') {
+      return res.status(400).json({ message: 'Cannot enter stats for a cancelled game' });
+    }
+
     // Verify user is attendee
     const attendance = await verifyAttendee(gameId, req.user!.id);
     if (!attendance) {
@@ -153,6 +158,11 @@ statsRouter.post('/:id/goals', isAuthenticated, isVerified, validate(goalsSchema
 
     game = await autoTransitionGame(game);
 
+    // Stats are meaningless for a cancelled game
+    if (game.status === 'cancelled') {
+      return res.status(400).json({ message: 'Cannot enter stats for a cancelled game' });
+    }
+
     // Verify attendee
     const attendance = await verifyAttendee(gameId, req.user!.id);
     if (!attendance) {
@@ -195,6 +205,11 @@ statsRouter.put('/:id/goals/:userId', isAdmin, isVerified, validate(goalsSchema)
     }
 
     game = await autoTransitionGame(game);
+
+    // Stats are meaningless for a cancelled game
+    if (game.status === 'cancelled') {
+      return res.status(400).json({ message: 'Cannot enter stats for a cancelled game' });
+    }
 
     // Verify target user was an attendee
     const attendance = await verifyAttendee(gameId, targetUserId);
@@ -249,6 +264,11 @@ statsRouter.post('/:id/mvp-vote', isAuthenticated, isVerified, validate(mvpVoteS
     }
 
     game = await autoTransitionGame(game);
+
+    // Stats are meaningless for a cancelled game
+    if (game.status === 'cancelled') {
+      return res.status(400).json({ message: 'Cannot enter stats for a cancelled game' });
+    }
 
     // Cannot vote for self
     if (voterId === voteeId) {

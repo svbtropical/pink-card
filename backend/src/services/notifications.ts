@@ -4,13 +4,12 @@ import { eq, and, ne, count, or, isNotNull } from 'drizzle-orm';
 import { getMinPlayers } from '../routes/games.js';
 import {
   sendBatchNotification,
+  sendSingleEmail,
   buildNewGameHtml,
   buildThresholdReachedHtml,
   buildThresholdDroppedHtml,
   buildWaitlistPromotionHtml,
   generateUnsubscribeToken,
-  getResendClient,
-  fromEmail,
 } from './email.js';
 
 // --- Debounce ---
@@ -96,7 +95,7 @@ export async function notifyNewGame(game: GameRow, creatorUserId: number): Promi
   const label = game.category === 'training' ? 'entrenamiento' : 'partido';
   await sendBatchNotification(
     recipients,
-    `Nuevo ${label} - Partio a do Gole`,
+    `Nuevo ${label} - Pink Card`,
     (token) => buildNewGameHtml(game, token)
   );
 }
@@ -118,7 +117,7 @@ export async function notifyThresholdReached(gameId: number, excludeUserId: numb
   const recipients = await getConfirmedPlayersOptedIn(gameId, excludeUserId);
   await sendBatchNotification(
     recipients,
-    'Ya somos suficientes - Partio a do Gole',
+    'Ya somos suficientes - Pink Card',
     (token) => buildThresholdReachedHtml(game, token)
   );
 }
@@ -140,7 +139,7 @@ export async function notifyThresholdDropped(gameId: number, excludeUserId: numb
   const recipients = await getConfirmedPlayersOptedIn(gameId, excludeUserId);
   await sendBatchNotification(
     recipients,
-    'Necesitamos mas jugadores - Partio a do Gole',
+    'Necesitamos más jugadores - Pink Card',
     (token) => buildThresholdDroppedHtml(game, token)
   );
 }
@@ -157,19 +156,13 @@ export async function notifyWaitlistPromotion(gameId: number, promotedUserId: nu
   const [game] = await db.select().from(games).where(eq(games.id, gameId));
   if (!game) return;
 
-  const client = getResendClient();
   const token = generateUnsubscribeToken(user.id);
   const html = buildWaitlistPromotionHtml(game, token);
 
-  if (!client) {
-    console.log(`[DEV] Would send waitlist promotion email to ${user.email}: "Tienes plaza confirmada - Partio a do Gole"`);
-    return;
-  }
-
-  await client.emails.send({
-    from: fromEmail,
+  await sendSingleEmail({
     to: user.email,
-    subject: 'Tienes plaza confirmada - Partio a do Gole',
+    subject: 'Tienes plaza confirmada - Pink Card',
     html,
+    devLogLabel: 'waitlist promotion',
   });
 }
