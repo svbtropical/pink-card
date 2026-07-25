@@ -1,3 +1,5 @@
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
 import type { Game } from '$lib/api/client';
 
 export interface StoryCardProps {
@@ -10,11 +12,8 @@ export interface StoryCardProps {
   mvpName: string | null;
 }
 
-const MONTHS = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
-
 export function formatStoryDate(iso: string): string {
-  const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z');
-  return `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return format(parseISO(iso), 'dd MMM yyyy', { locale: es }).replace(/\./g, '').toUpperCase();
 }
 
 export function canShareResult(game: Game): boolean {

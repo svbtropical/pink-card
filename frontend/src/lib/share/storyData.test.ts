@@ -19,6 +19,7 @@ describe('canShareResult', () => {
     expect(canShareResult({ ...base, status: 'upcoming' })).toBe(false);
     expect(canShareResult({ ...base, status: 'cancelled' })).toBe(false);
     expect(canShareResult({ ...base, scoreHome: null })).toBe(false);
+    expect(canShareResult({ ...base, scoreAway: null })).toBe(false);
   });
 });
 
