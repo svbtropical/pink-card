@@ -186,6 +186,7 @@
         teamAway={cardProps.teamAway}
         format={cardProps.format}
         dateLabel={cardProps.dateLabel}
+        typeLabel={cardProps.typeLabel}
         mvpName={cardProps.mvpName}
         logoSrc={shareLogo}
       />

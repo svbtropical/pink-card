@@ -4,7 +4,7 @@ import type { StoryCardProps } from './storyData';
 
 const props: StoryCardProps = {
   scoreHome: 6, scoreAway: 2, teamHome: 'Equipo Aitor', teamAway: 'Equipo Julián',
-  format: '5v5', dateLabel: '25 JUL 2026', mvpName: 'Aitor',
+  format: '5v5', dateLabel: '25 JUL 2026', typeLabel: 'Partido', mvpName: 'Aitor',
 };
 
 describe('buildCaption', () => {

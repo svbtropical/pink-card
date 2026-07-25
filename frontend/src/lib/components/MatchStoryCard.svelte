@@ -7,10 +7,11 @@
     teamAway: string;
     format: string;
     dateLabel: string;
+    typeLabel: string;
     mvpName: string | null;
     logoSrc: string;
   }
-  let { scoreHome, scoreAway, teamHome, teamAway, format, dateLabel, mvpName, logoSrc }: Props = $props();
+  let { scoreHome, scoreAway, teamHome, teamAway, format, dateLabel, typeLabel, mvpName, logoSrc }: Props = $props();
 
   function split(title: string): { lead: string; rest: string } {
     const [lead, ...rest] = title.split(' ');
@@ -32,7 +33,7 @@
   </div>
 
   <div class="eyebrow">
-    <span class="label">Resultado</span>
+    <span class="label">{typeLabel}</span>
     <span class="date">{dateLabel}</span>
   </div>
 

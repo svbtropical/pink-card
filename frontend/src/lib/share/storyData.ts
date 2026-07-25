@@ -9,6 +9,7 @@ export interface StoryCardProps {
   teamAway: string;
   format: string;
   dateLabel: string;
+  typeLabel: string;
   mvpName: string | null;
 }
 
@@ -38,6 +39,10 @@ function teamName(captain: string | null | undefined, fallback: string): string 
   return c ? `Equipo ${c}` : `Equipo ${fallback}`;
 }
 
+function categoryLabel(category: Game['category']): string {
+  return category === 'training' ? 'Entrenamiento' : 'Partido';
+}
+
 export function toStoryCardProps(game: Game): StoryCardProps {
   return {
     scoreHome: game.scoreHome as number,
@@ -46,6 +51,7 @@ export function toStoryCardProps(game: Game): StoryCardProps {
     teamAway: teamName(game.captainAwayName, 'Visitante'),
     format: game.format,
     dateLabel: formatStoryDate(game.date),
+    typeLabel: categoryLabel(game.category),
     mvpName: game.mvpWinnerName?.trim() || null,
   };
 }

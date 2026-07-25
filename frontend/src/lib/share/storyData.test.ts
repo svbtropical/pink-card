@@ -33,8 +33,12 @@ describe('toStoryCardProps', () => {
   it('maps a full match', () => {
     expect(toStoryCardProps(base)).toEqual({
       scoreHome: 6, scoreAway: 2, teamHome: 'Equipo Aitor', teamAway: 'Equipo Julián',
-      format: '5v5', dateLabel: '25 JUL 2026', mvpName: 'Aitor',
+      format: '5v5', dateLabel: '25 JUL 2026', typeLabel: 'Partido', mvpName: 'Aitor',
     });
+  });
+  it('labels trainings as Entrenamiento and matches as Partido', () => {
+    expect(toStoryCardProps({ ...base, category: 'training' }).typeLabel).toBe('Entrenamiento');
+    expect(toStoryCardProps({ ...base, category: 'match' }).typeLabel).toBe('Partido');
   });
   it('falls back when captains missing and drops empty MVP', () => {
     const p = toStoryCardProps({ ...base, captainHomeName: null, captainAwayName: '  ', mvpWinnerName: '' });
