@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canShareResult, toStoryCardProps, formatStoryDate } from './storyData';
+import { canShareResult, toStoryCardProps, formatStoryDate, pickMvpName } from './storyData';
 import type { Game } from '$lib/api/client';
 
 const base: Game = {
@@ -30,21 +30,37 @@ describe('canShareResult', () => {
 });
 
 describe('toStoryCardProps', () => {
-  it('maps a full match', () => {
-    expect(toStoryCardProps(base)).toEqual({
+  it('maps a full match (MVP name is passed in, not read from the game)', () => {
+    expect(toStoryCardProps(base, 'Aitor')).toEqual({
       scoreHome: 6, scoreAway: 2, teamHome: 'Equipo Aitor', teamAway: 'Equipo Julián',
       format: '5v5', dateLabel: '25 JUL 2026', typeLabel: 'Partido', mvpName: 'Aitor',
     });
   });
   it('labels trainings as Entrenamiento and matches as Partido', () => {
-    expect(toStoryCardProps({ ...base, category: 'training' }).typeLabel).toBe('Entrenamiento');
-    expect(toStoryCardProps({ ...base, category: 'match' }).typeLabel).toBe('Partido');
+    expect(toStoryCardProps({ ...base, category: 'training' }, null).typeLabel).toBe('Entrenamiento');
+    expect(toStoryCardProps({ ...base, category: 'match' }, null).typeLabel).toBe('Partido');
   });
-  it('falls back when captains missing and drops empty MVP', () => {
-    const p = toStoryCardProps({ ...base, captainHomeName: null, captainAwayName: '  ', mvpWinnerName: '' });
+  it('falls back when captains missing and drops a blank MVP name', () => {
+    const p = toStoryCardProps({ ...base, captainHomeName: null, captainAwayName: '  ' }, '  ');
     expect(p.teamHome).toBe('Equipo Local');
     expect(p.teamAway).toBe('Equipo Visitante');
     expect(p.mvpName).toBeNull();
+  });
+});
+
+describe('pickMvpName', () => {
+  it('returns null when there are no MVP winners', () => {
+    expect(pickMvpName([])).toBeNull();
+  });
+  it('returns the sole winner when there is no tie', () => {
+    expect(pickMvpName([{ displayName: 'Aitor' }])).toBe('Aitor');
+  });
+  it('picks one of the tied winners on a draw', () => {
+    const tied = [{ displayName: 'Aitor' }, { displayName: 'Julián' }, { displayName: 'Marco' }];
+    const names = tied.map((t) => t.displayName);
+    for (let i = 0; i < 30; i++) {
+      expect(names).toContain(pickMvpName(tied));
+    }
   });
 });
 

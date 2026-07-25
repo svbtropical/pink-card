@@ -43,7 +43,18 @@ function categoryLabel(category: Game['category']): string {
   return category === 'training' ? 'Entrenamiento' : 'Partido';
 }
 
-export function toStoryCardProps(game: Game): StoryCardProps {
+// Resolve the MVP name to show on the card. We take it from the game's stats
+// (stats.mvpWinners), NOT game.mvpWinnerName — the single-game detail endpoint
+// doesn't populate mvpWinnerName (only the list endpoint does). stats.mvpWinners
+// already holds every candidate tied at the top vote count, so on a draw we pick
+// one at random.
+export function pickMvpName(mvpWinners: { displayName: string }[]): string | null {
+  if (mvpWinners.length === 0) return null;
+  const idx = Math.floor(Math.random() * mvpWinners.length);
+  return mvpWinners[idx].displayName;
+}
+
+export function toStoryCardProps(game: Game, mvpName: string | null): StoryCardProps {
   return {
     scoreHome: game.scoreHome as number,
     scoreAway: game.scoreAway as number,
@@ -52,6 +63,6 @@ export function toStoryCardProps(game: Game): StoryCardProps {
     format: game.format,
     dateLabel: formatStoryDate(game.date),
     typeLabel: categoryLabel(game.category),
-    mvpName: game.mvpWinnerName?.trim() || null,
+    mvpName: mvpName?.trim() || null,
   };
 }

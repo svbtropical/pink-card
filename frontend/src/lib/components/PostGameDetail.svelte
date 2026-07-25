@@ -6,7 +6,7 @@
   import GoalEntry from '$lib/components/GoalEntry.svelte';
   import MvpVoting from '$lib/components/MvpVoting.svelte';
   import MatchStoryCard from '$lib/components/MatchStoryCard.svelte';
-  import { canShareResult, toStoryCardProps, type StoryCardProps } from '$lib/share/storyData';
+  import { canShareResult, toStoryCardProps, pickMvpName, type StoryCardProps } from '$lib/share/storyData';
   import { buildCaption } from '$lib/share/caption';
   import { generateStoryImage } from '$lib/share/generateStoryImage';
   import { shareResult } from '$lib/share/shareImage';
@@ -31,7 +31,7 @@
   async function handleShareResult() {
     if (sharing) return;
     sharing = true;
-    cardProps = toStoryCardProps(game);
+    cardProps = toStoryCardProps(game, pickMvpName(stats?.mvpWinners ?? []));
     await tick(); // mount the off-screen card
     try {
       if (!captureEl) throw new Error('capture node missing');
