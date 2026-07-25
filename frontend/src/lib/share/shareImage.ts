@@ -29,7 +29,16 @@ export async function shareResult(opts: {
 
   if (chooseShareStrategy(file, navigator) === 'share') {
     try {
-      await navigator.share({ files: [file], text: opts.caption });
+      // Share the image ONLY. Passing `text` alongside `files` makes some targets
+      // (notably WhatsApp, and the Windows share sheet on desktop) send the caption
+      // as text and silently drop the image. The suggested caption is copied to the
+      // clipboard instead so it can still be pasted as the message.
+      await navigator.share({ files: [file] });
+      try {
+        await navigator.clipboard?.writeText(opts.caption);
+      } catch {
+        // clipboard is best-effort
+      }
       return 'shared';
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
