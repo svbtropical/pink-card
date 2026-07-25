@@ -16,10 +16,15 @@ export function formatStoryDate(iso: string): string {
   return format(parseISO(iso), 'dd MMM yyyy', { locale: es }).replace(/\./g, '').toUpperCase();
 }
 
+// Shareable when a match has a final score and isn't cancelled. We intentionally
+// do NOT require status === 'completed': the app treats any past-dated game as
+// "finished" (see isPast in games/[id]/+page.svelte), and seeded/historic matches
+// can carry a score while their status is still 'upcoming' (status only flips to
+// 'completed' on a stats mutation). The score is the real "has a result" signal.
 export function canShareResult(game: Game): boolean {
   return (
     game.category === 'match' &&
-    game.status === 'completed' &&
+    game.status !== 'cancelled' &&
     game.scoreHome != null &&
     game.scoreAway != null
   );

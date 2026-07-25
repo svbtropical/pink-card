@@ -14,9 +14,13 @@ describe('canShareResult', () => {
   it('is true for a completed match with a score', () => {
     expect(canShareResult(base)).toBe(true);
   });
-  it('is false for trainings, non-completed, or missing score', () => {
+  it('is true for a scored match still marked upcoming (past/seeded match)', () => {
+    // Historic/seeded matches keep status 'upcoming' but carry a score; they are
+    // shown as finished (isPast) and must be shareable.
+    expect(canShareResult({ ...base, status: 'upcoming' })).toBe(true);
+  });
+  it('is false for trainings, cancelled games, or missing score', () => {
     expect(canShareResult({ ...base, category: 'training' })).toBe(false);
-    expect(canShareResult({ ...base, status: 'upcoming' })).toBe(false);
     expect(canShareResult({ ...base, status: 'cancelled' })).toBe(false);
     expect(canShareResult({ ...base, scoreHome: null })).toBe(false);
     expect(canShareResult({ ...base, scoreAway: null })).toBe(false);
