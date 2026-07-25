@@ -20,7 +20,7 @@
   const away = $derived(split(teamAway));
 </script>
 
-<div class="card" data-story-card>
+<div class="card">
   <div class="pride-top"></div>
 
   <div class="brand">
