@@ -1,9 +1,17 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { GameDetail, GameStats } from '$lib/api/client';
   import { authStore } from '$lib/stores/auth.svelte';
   import ScoreEntry from '$lib/components/ScoreEntry.svelte';
   import GoalEntry from '$lib/components/GoalEntry.svelte';
   import MvpVoting from '$lib/components/MvpVoting.svelte';
+  import MatchStoryCard from '$lib/components/MatchStoryCard.svelte';
+  import { canShareResult, toStoryCardProps, type StoryCardProps } from '$lib/share/storyData';
+  import { buildCaption } from '$lib/share/caption';
+  import { generateStoryImage } from '$lib/share/generateStoryImage';
+  import { shareResult } from '$lib/share/shareImage';
+  import { showToast } from '$lib/components/Toast.svelte';
+  import shareLogo from '../../images/7853199.png';
   import { formatShortDate, formatFormat, formatCategory } from '$lib/utils/format';
 
   let { game, stats, loading, onRefresh }: {
@@ -15,6 +23,35 @@
 
   let currentUserId = $derived(authStore.user?.id ?? 0);
   let isAdmin = $derived(authStore.isAdmin);
+
+  let sharing = $state(false);
+  let captureEl = $state<HTMLElement | undefined>();
+  let cardProps = $state<StoryCardProps | null>(null);
+
+  async function handleShareResult() {
+    if (sharing) return;
+    sharing = true;
+    cardProps = toStoryCardProps(game);
+    await tick(); // mount the off-screen card
+    try {
+      if (!captureEl) throw new Error('capture node missing');
+      const blob = await generateStoryImage(captureEl);
+      const outcome = await shareResult({
+        blob,
+        filename: `pinkcard-partido-${game.id}.png`,
+        caption: buildCaption(cardProps),
+      });
+      if (outcome === 'shared') showToast('¡Listo para compartir!', 'success');
+      else if (outcome === 'downloaded') showToast('Imagen descargada — súbela a Instagram', 'success');
+      // 'cancelled' → no toast
+    } catch (e) {
+      console.error('share result failed', e);
+      showToast('No se pudo generar la imagen', 'error');
+    } finally {
+      cardProps = null;
+      sharing = false;
+    }
+  }
 </script>
 
 <div>
@@ -66,6 +103,21 @@
     <!-- Score section -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6 mb-4">
       <ScoreEntry {game} onScoreUpdated={onRefresh} />
+
+      {#if canShareResult(game)}
+        <button
+          onclick={handleShareResult}
+          disabled={sharing}
+          class="w-full mt-4 py-3 bg-blush-600 dark:bg-blush-700 text-white font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {#if sharing}
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            Generando…
+          {:else}
+            📷 Compartir resultado
+          {/if}
+        </button>
+      {/if}
     </div>
 
     <!-- Goals section -->
@@ -123,3 +175,20 @@
     </div>
   {/if}
 </div>
+
+{#if cardProps}
+  <div style="position:fixed; left:-99999px; top:0; width:360px; pointer-events:none; opacity:1; z-index:-1;" aria-hidden="true">
+    <div bind:this={captureEl}>
+      <MatchStoryCard
+        scoreHome={cardProps.scoreHome}
+        scoreAway={cardProps.scoreAway}
+        teamHome={cardProps.teamHome}
+        teamAway={cardProps.teamAway}
+        format={cardProps.format}
+        dateLabel={cardProps.dateLabel}
+        mvpName={cardProps.mvpName}
+        logoSrc={shareLogo}
+      />
+    </div>
+  </div>
+{/if}
