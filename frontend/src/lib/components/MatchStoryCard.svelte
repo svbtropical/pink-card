@@ -46,7 +46,6 @@
 
     <div class="fmt">
       <span class="chip format">{format}</span>
-      <span class="chip sala">Fútbol Sala</span>
     </div>
 
     {#if mvpName}
@@ -108,7 +107,6 @@
   .fmt { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
   .chip { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; padding: 5px 11px; border-radius: 999px; }
   .chip.format { background: rgba(91,134,201,0.2); color: #a9c4ee; border: 1px solid rgba(91,134,201,0.4); }
-  .chip.sala { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.12); }
 
   .mvp { margin-top: 20px; display: flex; align-items: center; gap: 12px;
     background: linear-gradient(180deg, rgba(245,181,68,0.14), rgba(245,181,68,0.05));
