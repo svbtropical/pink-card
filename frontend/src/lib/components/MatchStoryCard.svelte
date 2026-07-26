@@ -31,7 +31,7 @@
     <div class="logo"><img src={logoSrc} alt="Pink Card" /></div>
     <div class="word">
       <div class="name">Pink <span class="c">Card</span></div>
-      <div class="sub">GMadrid Fútbol Sala</div>
+      <div class="sub">GMadrid Futsal</div>
     </div>
   </div>
 
@@ -89,7 +89,7 @@
   .word { line-height: 1; }
   .word .name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
   .word .name .c { color: #f472b6; }
-  .word .sub { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 3px; }
+  .word .sub { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 3px; white-space: nowrap; }
 
   .eyebrow { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
   .eyebrow .label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.62); white-space: nowrap; }
