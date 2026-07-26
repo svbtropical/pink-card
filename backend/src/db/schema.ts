@@ -128,3 +128,34 @@ export const verificationTokens = sqliteTable('verification_tokens', {
   expiresAt: text('expires_at').notNull(),
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
+
+// Sanctions -- permanent disciplinary log, one row per sanction
+export const sanctions = sqliteTable('sanctions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  level: text('level', { enum: ['small', 'medium', 'severe'] }).notNull(),
+  points: integer('points').notNull(), // stored at issue time (1/2/4)
+  reason: text('reason').notNull(),
+  isExpulsion: integer('is_expulsion', { mode: 'boolean' }).notNull().default(false),
+  issuedBy: integer('issued_by').notNull().references(() => users.id),
+  banId: integer('ban_id').references(() => bans.id), // set when consumed by a ban
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});
+
+// Bans -- one row per ban. Three types:
+//   games     -> barred for `gamesRequired` completed games since startAt (accumulation)
+//   time      -> barred until endAt (severe = 30 days)
+//   permanent -> expulsion (admin), never auto-lifts
+export const bans = sqliteTable('bans', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  type: text('type', { enum: ['games', 'time', 'permanent'] }).notNull(),
+  reason: text('reason').notNull(),
+  startAt: text('start_at').notNull().default(sql`(datetime('now'))`),
+  gamesRequired: integer('games_required'), // games bans only (=2); null otherwise
+  endAt: text('end_at'), // time bans only (start+30d); null for games/permanent
+  liftedAt: text('lifted_at'),
+  liftedBy: integer('lifted_by').references(() => users.id),
+  createdBy: integer('created_by').references(() => users.id), // null = system accumulation ban
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});

@@ -181,6 +181,62 @@ export interface WipeResult {
   scoreChangesDeleted: number;
 }
 
+export type SanctionLevel = 'small' | 'medium' | 'severe';
+
+export interface Sanction {
+  id: number;
+  userId: number;
+  level: SanctionLevel;
+  points: number;
+  reason: string;
+  isExpulsion: boolean;
+  issuedBy: number;
+  banId: number | null;
+  createdAt: string;
+}
+
+export interface Ban {
+  id: number;
+  userId: number;
+  type: 'games' | 'time' | 'permanent';
+  reason: string;
+  startAt: string;
+  gamesRequired: number | null;
+  endAt: string | null;
+  liftedAt: string | null;
+  liftedBy: number | null;
+  createdBy: number | null;
+  createdAt: string;
+}
+
+export interface SanctionStatus {
+  activePoints: number;
+  isBanned: boolean;
+  isExpelled: boolean;
+  currentBan: Ban | null;
+  gamesRemaining: number;
+}
+
+export interface UserSanctions {
+  sanctions: Sanction[];
+  bans: Ban[];
+  activePoints: number;
+  lifetimePoints: number;
+  timesBanned: number;
+}
+
+export interface SanctionOverviewRow {
+  id: number;
+  displayName: string;
+  avatarUrl: string | null;
+  activePoints: number;
+  isBanned: boolean;
+  isExpelled: boolean;
+  banType: string | null;
+  bannedUntil: string | null;
+  gamesRemaining: number;
+}
+
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...options,
@@ -413,6 +469,30 @@ export const api = {
 
   wipeMockData: () =>
     apiFetch<WipeResult>('/admin/mock/wipe', {
+      method: 'POST',
+    }),
+
+  // Sanctions
+  getMySanctions: () =>
+    apiFetch<UserSanctions & { status: SanctionStatus }>('/sanctions/me'),
+
+  getSanctionsOverview: () =>
+    apiFetch<SanctionOverviewRow[]>('/sanctions/admin/overview'),
+
+  getUserSanctions: (userId: number) =>
+    apiFetch<UserSanctions & { status: SanctionStatus }>(`/sanctions/admin/user/${userId}`),
+
+  issueSanction: (userId: number, data: { level: SanctionLevel; reason: string; isExpulsion: boolean }) =>
+    apiFetch<Sanction>(`/sanctions/admin/user/${userId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  deleteSanction: (id: number) =>
+    apiFetch<void>(`/sanctions/admin/${id}`, { method: 'DELETE' }),
+
+  liftBan: (banId: number) =>
+    apiFetch<Ban>(`/sanctions/admin/ban/${banId}/lift`, {
       method: 'POST',
     }),
 };

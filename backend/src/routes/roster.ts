@@ -8,6 +8,7 @@ import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate, sseHandler } from '../services/sse.js';
 import { getMinPlayers } from './games.js';
 import { debounceNotification, notifyThresholdReached, notifyThresholdDropped, notifyWaitlistPromotion } from '../services/notifications.js';
+import { getStatus } from '../services/sanctionsService.js';
 
 // --- Schemas ---
 
@@ -28,6 +29,18 @@ rosterRouter.post('/:id/join', isAuthenticated, isVerified, async (req: Request,
     }
 
     const userId = req.user!.id;
+
+    const sanctionStatus = await getStatus(userId);
+    if (sanctionStatus.isBanned) {
+      return res.status(403).json({
+        message: sanctionStatus.isExpelled
+          ? 'Has sido expulsado y no puedes unirte a partidos'
+          : 'Estás sancionado y no puedes unirte a partidos',
+        banType: sanctionStatus.currentBan?.type ?? null,     // 'games' | 'time' | 'permanent'
+        bannedUntil: sanctionStatus.currentBan?.endAt ?? null, // set for 'time' bans
+        gamesRemaining: sanctionStatus.gamesRemaining,         // set for 'games' bans
+      });
+    }
 
     const result = await db.transaction(async (tx) => {
       // SQLite serializes writes, so no explicit row locking needed

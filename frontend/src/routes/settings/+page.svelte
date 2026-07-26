@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { api } from '$lib/api/client';
+  import { api, type UserSanctions, type SanctionStatus, type SanctionLevel } from '$lib/api/client';
   import { themeStore } from '$lib/stores/theme.svelte';
 
   let emailNotifications = $state(false);
@@ -7,6 +7,39 @@
   let saving = $state(false);
   let error = $state<string | null>(null);
   let saved = $state(false);
+
+  let mySanctions = $state<(UserSanctions & { status: SanctionStatus }) | null>(null);
+  let sanctionsLoading = $state(true);
+  let sanctionsError = $state<string | null>(null);
+
+  const levelLabels: Record<SanctionLevel, string> = {
+    small: 'Leve',
+    medium: 'Media',
+    severe: 'Grave',
+  };
+
+  function formatDate(iso: string): string {
+    const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z');
+    return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function formatShortDate(iso: string): string {
+    const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z');
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function statusText(status: SanctionStatus): string {
+    if (status.isExpelled) return 'Expulsado';
+    if (status.isBanned && status.currentBan) {
+      if (status.currentBan.type === 'games') {
+        return `Baneado: ${status.gamesRemaining} partidos`;
+      }
+      if (status.currentBan.type === 'time' && status.currentBan.endAt) {
+        return `Baneado hasta ${formatShortDate(status.currentBan.endAt)}`;
+      }
+    }
+    return 'OK';
+  }
 
   $effect(() => {
     api.getNotificationSettings()
@@ -18,6 +51,17 @@
       })
       .finally(() => {
         loading = false;
+      });
+
+    api.getMySanctions()
+      .then((res) => {
+        mySanctions = res;
+      })
+      .catch((e) => {
+        sanctionsError = e.message || 'Error al cargar las sanciones';
+      })
+      .finally(() => {
+        sanctionsLoading = false;
       });
   });
 
@@ -113,5 +157,46 @@
           {themeStore.dark ? 'Oscuro' : 'Claro'}
         </span>
       </div>
+    </div>
+
+    <!-- Mis sanciones -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/20 border border-gray-200 dark:border-gray-600 p-6 mt-4">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">Mis sanciones</h2>
+
+      {#if sanctionsLoading}
+        <div class="flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-gray-500 dark:text-gray-400 text-sm">Cargando sanciones...</span>
+        </div>
+      {:else if sanctionsError}
+        <div class="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-md text-sm text-red-700 dark:text-red-400">
+          {sanctionsError}
+        </div>
+      {:else if mySanctions}
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm text-gray-600 dark:text-gray-400">Puntos activos: <span class="font-medium text-gray-900 dark:text-gray-100">{mySanctions.activePoints} / 3</span></span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium {mySanctions.status.isBanned ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
+            {statusText(mySanctions.status)}
+          </span>
+        </div>
+
+        {#if mySanctions.sanctions.length === 0}
+          <p class="text-sm text-gray-400 dark:text-gray-500 text-center py-4">No tienes sanciones registradas</p>
+        {:else}
+          <div class="space-y-2">
+            {#each [...mySanctions.sanctions].reverse() as s (s.id)}
+              <div class="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-100 dark:border-gray-700">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                    {levelLabels[s.level]} ({s.points} pts)
+                  </span>
+                  <span class="text-xs text-gray-400 dark:text-gray-500">{formatDate(s.createdAt)}</span>
+                </div>
+                <p class="text-sm text-gray-700 dark:text-gray-300">{s.reason}</p>
+              </div>
+            {/each}
+          </div>
+        {/if}
+      {/if}
     </div>
 </div>

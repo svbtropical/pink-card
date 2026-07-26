@@ -2,6 +2,7 @@
   import { authStore } from '$lib/stores/auth.svelte';
   import { goto } from '$app/navigation';
   import { showToast } from '$lib/components/Toast.svelte';
+  import logoImg from '../../images/7853199.png';
 
   let email = $state('');
   let password = $state('');
@@ -38,7 +39,18 @@
 <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-transparent px-4">
   <div class="w-full max-w-md">
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md dark:shadow-gray-900/20 p-8">
-      <h1 class="text-2xl font-bold text-center text-gray-900 dark:text-gray-100 mb-6">Iniciar sesión</h1>
+      <!-- Brand lockup -->
+      <div class="flex flex-col items-center gap-2 mb-6">
+        <div class="w-20 h-20 rounded-3xl flex items-center justify-center bg-gradient-to-b from-blush-50 to-blush-100 dark:from-[#3a2130] dark:to-[#2b1a24] shadow-sm">
+          <img src={logoImg} alt="Pink Card" class="w-14 h-14 object-contain" />
+        </div>
+        <div class="text-2xl font-extrabold tracking-tight leading-none">
+          <span class="text-gray-900 dark:text-gray-100">Pink</span> <span class="text-blush-600 dark:text-blush-400">Card</span>
+        </div>
+        <div class="text-[11px] text-gray-400 dark:text-gray-500">GMadrid Fútbol Sala</div>
+      </div>
+
+      <h1 class="text-xl font-bold text-center text-gray-900 dark:text-gray-100 mb-6">Iniciar sesión</h1>
 
       <!-- Email/Password form -->
       <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="space-y-4">

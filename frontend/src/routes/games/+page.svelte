@@ -4,6 +4,7 @@
   import GameCard from '$lib/components/GameCard.svelte';
   import RankingsView from '$lib/components/RankingsView.svelte';
   import SchedulePanel from '$lib/components/SchedulePanel.svelte';
+  import SanctionBanner from '$lib/components/SanctionBanner.svelte';
   import { formatShortDate, formatFormat } from '$lib/utils/format';
 
   // Fetch games when tab changes (only for upcoming/history)
@@ -17,6 +18,8 @@
 
 <div class="bg-gray-50 dark:bg-transparent">
   <div class="max-w-lg mx-auto px-4 py-6">
+    <SanctionBanner />
+
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">Partidos</h1>

@@ -17,6 +17,7 @@ import { rankingsRouter } from './routes/rankings.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { teamsRouter } from './routes/teams.js';
 import { mockRouter } from './routes/mock.js';
+import { sanctionsRouter } from './routes/sanctions.js';
 import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
@@ -83,6 +84,9 @@ app.use('/api/schedule', isAuthenticated, scheduleRouter);
 
 // Settings routes (notification preferences + unsubscribe)
 app.use('/api/settings', settingsRouter);
+
+// Sanctions routes (admin + self)
+app.use('/api/sanctions', sanctionsRouter);
 
 // Serve SPA static files in production
 if (env.NODE_ENV === 'production') {

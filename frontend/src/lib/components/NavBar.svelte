@@ -72,7 +72,7 @@
         <div class="hidden lg:block w-full max-w-lg px-4">
           <a
             href="/games"
-            class="inline-flex px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="inline-flex px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Partidos
           </a>
@@ -82,30 +82,37 @@
         <div class="hidden lg:flex items-center gap-3">
           <a
             href="/games"
-            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Partidos
           </a>
 
           <a
             href="/admin/games"
-            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Crear partido
           </a>
 
           <a
             href="/admin/ratings"
-            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Valoraciones
           </a>
 
           <a
             href="/admin/mock"
-            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Jugadores de prueba
+          </a>
+
+          <a
+            href="/admin/sanctions"
+            class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/sanctions') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          >
+            Sanciones
           </a>
 
           <button
@@ -190,7 +197,7 @@
         <a
           href="/games"
           onclick={() => mobileMenuOpen = false}
-          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
         >
           Partidos
         </a>
@@ -199,7 +206,7 @@
           <a
             href="/admin/games"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/games') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Crear partido
           </a>
@@ -207,7 +214,7 @@
           <a
             href="/admin/ratings"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/ratings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Valoraciones
           </a>
@@ -215,9 +222,17 @@
           <a
             href="/admin/mock"
             onclick={() => mobileMenuOpen = false}
-            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
           >
             Jugadores de prueba
+          </a>
+
+          <a
+            href="/admin/sanctions"
+            onclick={() => mobileMenuOpen = false}
+            class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/sanctions') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          >
+            Sanciones
           </a>
 
           <button
@@ -232,7 +247,7 @@
         <a
           href="/settings"
           onclick={() => mobileMenuOpen = false}
-          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/settings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-400' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+          class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/settings') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
         >
           Ajustes
         </a>
