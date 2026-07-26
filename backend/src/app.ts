@@ -22,6 +22,10 @@ import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
 
+// Trust the reverse proxy (Cloudflare Tunnel / nginx) so `secure` cookies are
+// sent and req.protocol reflects the original HTTPS request. Harmless locally.
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
