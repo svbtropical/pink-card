@@ -92,8 +92,8 @@
   .word .sub { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-top: 3px; }
 
   .eyebrow { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
-  .eyebrow .label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.62); }
-  .eyebrow .date { font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+  .eyebrow .label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.62); white-space: nowrap; }
+  .eyebrow .date { font-size: 11px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); white-space: nowrap; flex: none; }
 
   .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
