@@ -30,8 +30,25 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // sent and req.protocol reflects the original HTTPS request. Harmless locally.
 app.set('trust proxy', 1);
 
-// Security headers
-app.use(helmet());
+// Security headers. The default CSP blocks inline scripts (which SvelteKit's
+// hydration bootstrap needs) and external images (Gravatar / Google avatars),
+// so we relax those directives. A stricter, nonce/hash-based CSP can be added
+// later via SvelteKit's kit.csp config.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"], // SvelteKit inline bootstrap
+        styleSrc: ["'self'", "'unsafe-inline'"], // Tailwind / inline styles
+        imgSrc: ["'self'", 'data:', 'https:'], // Gravatar, Google avatars
+        connectSrc: ["'self'"], // API + SSE, same-origin
+        fontSrc: ["'self'", 'data:'],
+        objectSrc: ["'none'"],
+      },
+    },
+  }),
+);
 
 // CORS configuration
 app.use(cors({
