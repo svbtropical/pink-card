@@ -26,13 +26,8 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
 
-Clone the repo:
-
-```bash
-cd ~
-git clone https://github.com/svbtropical/pink-card.git
-cd pink-card
-```
+No git needed on the Pi — your **laptop** pushes the code (step 3). Just confirm
+you can SSH in over Tailscale: `ssh <user>@<pi-name>`.
 
 ---
 
@@ -53,17 +48,22 @@ Email and Google are optional (see steps 6–7).
 
 ---
 
-## 3. First deploy
+## 3. First deploy (from your laptop)
+
+From the repo on your **laptop** (not the Pi):
 
 ```bash
-chmod +x deploy.sh deploy/backup-db.sh
-./deploy.sh
+./deploy.sh <user>@<pi-name>        # e.g. ./deploy.sh pi@raspberrypi
 ```
 
-`deploy.sh` pulls latest, runs `npm ci` + build for frontend and backend
-(native modules compile **on the Pi**), runs DB migrations (creating the fresh
-schema), and restarts the service. On the very first run the service doesn't
-exist yet — install it now (step 4), then re-run `./deploy.sh`.
+This streams your working copy to the Pi over SSH (no git on the Pi), then runs
+`npm ci` + build for frontend and backend **on the Pi** (native modules compile
+there), migrates the DB, and restarts the service. Your laptop's `.env` and the
+Pi's database are never sent, so the Pi keeps its own config/data.
+
+On the very first run it stops and tells you to create `backend/.env` (step 2)
+and install the service (step 4) — do those on the Pi, then run
+`./deploy.sh <user>@<pi>` from the laptop again.
 
 ---
 
@@ -151,17 +151,14 @@ Pi entirely (another machine / cloud) so a dead SD card can't lose the data.
 
 ## 9. Updating later (from your laptop)
 
-Push from your laptop, then trigger a deploy on the Pi over Tailscale SSH:
+From your laptop, one command re-syncs your working copy and rebuilds on the Pi:
 
 ```bash
-# on your laptop
-git push
-
-# then
-ssh <user>@<pi-name> 'cd ~/pink-card && ./deploy.sh'
+./deploy.sh <user>@<pi-name>
 ```
 
-That's the whole loop: push → one SSH command → live.
+That's the whole loop: edit → one command → live. (Push to GitHub too if you
+want history — but the deploy doesn't depend on git being on the Pi.)
 
 ---
 
