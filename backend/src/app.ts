@@ -4,6 +4,7 @@ import passport from 'passport';
 import helmet from 'helmet';
 import cors from 'cors';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { configurePassport } from './config/passport.js';
 import { authRouter } from './routes/auth.js';
@@ -21,6 +22,9 @@ import { sanctionsRouter } from './routes/sanctions.js';
 import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
+
+// ESM has no __dirname; derive it for serving the built frontend below.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Trust the reverse proxy (Cloudflare Tunnel / nginx) so `secure` cookies are
 // sent and req.protocol reflects the original HTTPS request. Harmless locally.
@@ -96,7 +100,10 @@ app.use('/api/sanctions', sanctionsRouter);
 if (env.NODE_ENV === 'production') {
   const frontendPath = path.join(__dirname, '../../frontend/build');
   app.use(express.static(frontendPath));
-  app.get('*', (_req, res) => {
+  // SPA fallback: serve index.html for non-API GET requests (Express 5 no
+  // longer accepts a bare '*' route, and we must not swallow /api 404s).
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
     res.sendFile(path.join(frontendPath, 'index.html'));
   });
 }
