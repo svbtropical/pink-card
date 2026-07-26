@@ -5,6 +5,7 @@ import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
 import { eq, count } from 'drizzle-orm';
 import type { PassportStatic } from 'passport';
+import { gravatarUrl } from '../utils/gravatar.js';
 
 export function configurePassport(passport: PassportStatic): void {
   // Serialize user ID into session
@@ -90,7 +91,8 @@ export function configurePassport(passport: PassportStatic): void {
               email: email || `google-${googleId}@noemail.local`,
               googleId,
               displayName,
-              avatarUrl,
+              // Prefer the Google profile photo; fall back to the email's Gravatar.
+              avatarUrl: avatarUrl || gravatarUrl(email || `google-${googleId}@noemail.local`),
               emailVerified: true,
               role: isFirstUser ? 'admin' : 'player',
             })

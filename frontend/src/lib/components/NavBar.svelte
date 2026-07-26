@@ -4,6 +4,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import logoImg from '../../images/7853199.png';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let mobileMenuOpen = $state(false);
   let inviteModalOpen = $state(false);
@@ -50,9 +51,6 @@
     inviteCopied = false;
   }
 
-  function getInitial(name: string): string {
-    return name.charAt(0).toUpperCase();
-  }
 </script>
 
 <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-600 sticky top-0 z-50">
@@ -128,12 +126,10 @@
       <!-- Right: User info (desktop) + mobile hamburger -->
       <div class="flex-1 flex items-center justify-end">
         <div class="hidden lg:flex items-center gap-2">
-          {#if authStore.user?.avatarUrl}
-            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full flex-shrink-0" />
-          {:else if authStore.user}
-            <div class="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
-              {getInitial(authStore.user.displayName)}
-            </div>
+          {#if authStore.user}
+            <Avatar src={authStore.user.avatarUrl} name={authStore.user.displayName}
+              class="w-7 h-7 rounded-full object-cover flex-shrink-0"
+              fallbackClass="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white text-xs font-semibold flex-shrink-0" />
           {/if}
 
           <span class="text-sm text-gray-700 dark:text-gray-300 font-medium whitespace-nowrap">{authStore.user?.displayName}</span>
@@ -181,12 +177,10 @@
       <div class="lg:hidden border-t border-gray-100 dark:border-gray-700 py-2">
         <!-- User info -->
         <div class="flex items-center gap-2 px-3 py-2 mb-1">
-          {#if authStore.user?.avatarUrl}
-            <img src={authStore.user.avatarUrl} alt="" class="w-7 h-7 rounded-full" />
-          {:else if authStore.user}
-            <div class="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white flex items-center justify-center text-xs font-semibold">
-              {getInitial(authStore.user.displayName)}
-            </div>
+          {#if authStore.user}
+            <Avatar src={authStore.user.avatarUrl} name={authStore.user.displayName}
+              class="w-7 h-7 rounded-full object-cover"
+              fallbackClass="w-7 h-7 rounded-full bg-blush-600 dark:bg-blush-700 text-white text-xs font-semibold" />
           {/if}
           <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">{authStore.user?.displayName}</span>
           {#if authStore.isAdmin}

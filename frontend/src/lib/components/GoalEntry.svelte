@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api, type PlayerGoalEntry, type ConfirmedPlayer } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let { gameId, currentUserId, isAdmin, playerGoals, confirmedPlayers, onGoalsUpdated }: {
     gameId: number;
@@ -116,19 +117,9 @@
     <div class="space-y-1.5">
       {#each sortedGoalScorers as scorer}
         <div class="flex items-center gap-3 py-2 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
-          {#if scorer.avatarUrl}
-            <img
-              src={scorer.avatarUrl}
-              alt={scorer.displayName}
-              class="w-7 h-7 rounded-full object-cover"
-            />
-          {:else}
-            <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-              <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-                {scorer.displayName.charAt(0).toUpperCase()}
-              </span>
-            </div>
-          {/if}
+          <Avatar src={scorer.avatarUrl} name={scorer.displayName}
+            class="w-7 h-7 rounded-full object-cover"
+            fallbackClass="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-xs font-medium text-gray-600 dark:text-gray-400" />
           <span class="text-sm text-gray-900 dark:text-gray-100 flex-1">{scorer.displayName}</span>
 
           {#if editingPlayerId === scorer.userId}

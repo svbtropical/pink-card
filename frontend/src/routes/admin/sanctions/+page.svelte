@@ -8,6 +8,7 @@
   } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
   import { onMount } from 'svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let players = $state<SanctionOverviewRow[]>([]);
   let loading = $state(true);
@@ -199,13 +200,9 @@
       </button>
 
       <div class="flex items-center gap-3 mb-4">
-        {#if selectedPlayer.avatarUrl}
-          <img src={selectedPlayer.avatarUrl} alt={selectedPlayer.displayName} class="w-10 h-10 rounded-full object-cover" />
-        {:else}
-          <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{selectedPlayer.displayName.charAt(0).toUpperCase()}</span>
-          </div>
-        {/if}
+        <Avatar src={selectedPlayer.avatarUrl} name={selectedPlayer.displayName}
+          class="w-10 h-10 rounded-full object-cover"
+          fallbackClass="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400" />
         <h2 class="text-lg font-bold text-gray-900 dark:text-gray-100">{selectedPlayer.displayName}</h2>
         <span class="text-xs px-2 py-0.5 rounded-full font-medium {selectedBadge.classes}">{selectedBadge.text}</span>
       </div>
@@ -392,13 +389,9 @@
               onclick={() => selectPlayer(player)}
               class="w-full text-left p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors flex items-center gap-3"
             >
-              {#if player.avatarUrl}
-                <img src={player.avatarUrl} alt={player.displayName} class="w-8 h-8 rounded-full object-cover" />
-              {:else}
-                <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                  <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{player.displayName.charAt(0).toUpperCase()}</span>
-                </div>
-              {/if}
+              <Avatar src={player.avatarUrl} name={player.displayName}
+                class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                fallbackClass="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400 flex-shrink-0" />
               <span class="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1 truncate">{player.displayName}</span>
               <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums flex-shrink-0">{player.activePoints}/3</span>
               <span class="text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 {badge.classes}">{badge.text}</span>

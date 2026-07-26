@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { TeamPlayer } from '$lib/api/client';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let {
     teamA,
@@ -62,13 +63,9 @@
               {isSelected(player.id) ? 'ring-2 ring-blush-400 bg-blush-50 dark:bg-blush-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-700'}
               {!isAdmin ? 'cursor-default' : 'cursor-pointer'}"
           >
-            {#if player.avatarUrl}
-              <img src={player.avatarUrl} alt={player.displayName} class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover" />
-            {:else}
-              <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blush-100 dark:bg-blush-900 flex items-center justify-center">
-                <span class="text-[10px] sm:text-xs font-medium text-blush-700 dark:text-blush-400">{player.displayName.charAt(0).toUpperCase()}</span>
-              </div>
-            {/if}
+            <Avatar src={player.avatarUrl} name={player.displayName}
+              class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover"
+              fallbackClass="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blush-100 dark:bg-blush-900 text-[10px] sm:text-xs font-medium text-blush-700 dark:text-blush-400" />
             <span class="text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">{player.displayName}</span>
             {#if ballBringerIds.has(player.id)}
               <span role="img" aria-label="Trae balón" title="Trae balón" class="text-xs leading-none flex-shrink-0">⚽</span>
@@ -90,13 +87,9 @@
               {isSelected(player.id) ? 'ring-2 ring-emerald-400 bg-emerald-50 dark:bg-emerald-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-700'}
               {!isAdmin ? 'cursor-default' : 'cursor-pointer'}"
           >
-            {#if player.avatarUrl}
-              <img src={player.avatarUrl} alt={player.displayName} class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover" />
-            {:else}
-              <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center">
-                <span class="text-[10px] sm:text-xs font-medium text-emerald-700 dark:text-emerald-400">{player.displayName.charAt(0).toUpperCase()}</span>
-              </div>
-            {/if}
+            <Avatar src={player.avatarUrl} name={player.displayName}
+              class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover"
+              fallbackClass="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 dark:bg-emerald-900 text-[10px] sm:text-xs font-medium text-emerald-700 dark:text-emerald-400" />
             <span class="text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">{player.displayName}</span>
             {#if ballBringerIds.has(player.id)}
               <span role="img" aria-label="Trae balón" title="Trae balón" class="text-xs leading-none flex-shrink-0">⚽</span>

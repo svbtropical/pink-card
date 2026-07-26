@@ -9,6 +9,7 @@ import { createToken, consumeToken } from '../services/tokens.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../services/email.js';
 import { isAuthenticated } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { gravatarUrl } from '../utils/gravatar.js';
 
 export const authRouter = Router();
 
@@ -71,6 +72,9 @@ authRouter.post('/register', validate(registerSchema), async (req: Request, res:
         displayName,
         role: isFirstUser ? 'admin' : 'player',
         emailVerified: false,
+        // Default avatar = the email's Gravatar (falls back to initials in the
+        // UI when the address has no Gravatar set).
+        avatarUrl: gravatarUrl(email),
       })
       .returning();
 

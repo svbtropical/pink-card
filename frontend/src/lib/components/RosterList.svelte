@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ConfirmedPlayer, WaitlistedPlayer } from '$lib/api/client';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let { confirmed, waitlisted, maxPlayers }: {
     confirmed: ConfirmedPlayer[];
@@ -19,19 +20,9 @@
     {#each confirmed as player, i}
       <div class="flex items-center gap-3 py-2 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
         <span class="text-xs font-medium text-gray-400 dark:text-gray-500 w-5 text-right">{i + 1}</span>
-        {#if player.avatarUrl}
-          <img
-            src={player.avatarUrl}
-            alt={player.displayName}
-            class="w-7 h-7 rounded-full object-cover"
-          />
-        {:else}
-          <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-              {player.displayName.charAt(0).toUpperCase()}
-            </span>
-          </div>
-        {/if}
+        <Avatar src={player.avatarUrl} name={player.displayName}
+          class="w-7 h-7 rounded-full object-cover"
+          fallbackClass="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-xs font-medium text-gray-600 dark:text-gray-400" />
         <span class="text-sm text-gray-900 dark:text-gray-100 flex-1">{player.displayName}</span>
         {#if player.bringingBall}
           <span title="Trae balón" class="text-base leading-none" role="img" aria-label="Trae balón">⚽</span>
@@ -67,19 +58,9 @@
           <span class="text-xs font-medium text-amber-500 w-5 text-right">
             #{player.waitlistPosition}
           </span>
-          {#if player.avatarUrl}
-            <img
-              src={player.avatarUrl}
-              alt={player.displayName}
-              class="w-7 h-7 rounded-full object-cover"
-            />
-          {:else}
-            <div class="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center">
-              <span class="text-xs font-medium text-amber-700 dark:text-amber-400">
-                {player.displayName.charAt(0).toUpperCase()}
-              </span>
-            </div>
-          {/if}
+          <Avatar src={player.avatarUrl} name={player.displayName}
+            class="w-7 h-7 rounded-full object-cover"
+            fallbackClass="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-900 text-xs font-medium text-amber-700 dark:text-amber-400" />
           <span class="text-sm text-gray-900 dark:text-gray-100 flex-1">{player.displayName}</span>
         </div>
       {/each}

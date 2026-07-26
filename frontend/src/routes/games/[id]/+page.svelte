@@ -7,6 +7,7 @@
   import RosterList from '$lib/components/RosterList.svelte';
   import PostGameDetail from '$lib/components/PostGameDetail.svelte';
   import TeamDisplay from '$lib/components/TeamDisplay.svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
@@ -543,13 +544,9 @@
               disabled={addingPlayerId === player.id}
               class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 text-left"
             >
-              {#if player.avatarUrl}
-                <img src={player.avatarUrl} alt="" class="w-8 h-8 rounded-full object-cover" />
-              {:else}
-                <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 flex items-center justify-center text-sm font-medium">
-                  {player.displayName.charAt(0).toUpperCase()}
-                </div>
-              {/if}
+              <Avatar src={player.avatarUrl} name={player.displayName}
+                class="w-8 h-8 rounded-full object-cover"
+                fallbackClass="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-sm font-medium" />
               <span class="text-sm text-gray-700 dark:text-gray-300 flex-1">{player.displayName}</span>
               {#if addingPlayerId === player.id}
                 <span class="text-xs text-gray-400 dark:text-gray-500">Agregando...</span>

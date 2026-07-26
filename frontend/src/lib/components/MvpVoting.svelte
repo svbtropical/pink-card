@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api, type ConfirmedPlayer, type MvpVoteEntry, type MvpWinner } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let { gameId, currentUserId, confirmedPlayers, mvpVotes, mvpWinners, onVoteCast }: {
     gameId: number;
@@ -46,19 +47,9 @@
         {#each mvpWinners as winner}
           <div class="flex items-center gap-3 py-3 px-4 bg-amber-50 dark:bg-amber-900/30 rounded-lg border border-amber-200 dark:border-amber-700 mb-2">
             <span class="text-xl" role="img" aria-label="Trophy">&#127942;</span>
-            {#if winner.avatarUrl}
-              <img
-                src={winner.avatarUrl}
-                alt={winner.displayName}
-                class="w-8 h-8 rounded-full object-cover"
-              />
-            {:else}
-              <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center">
-                <span class="text-sm font-medium text-amber-700 dark:text-amber-400">
-                  {winner.displayName.charAt(0).toUpperCase()}
-                </span>
-              </div>
-            {/if}
+            <Avatar src={winner.avatarUrl} name={winner.displayName}
+              class="w-8 h-8 rounded-full object-cover"
+              fallbackClass="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900 text-sm font-medium text-amber-700 dark:text-amber-400" />
             <div class="flex-1">
               <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{winner.displayName}</p>
               <p class="text-xs text-amber-600 dark:text-amber-400">{winner.voteCount} {winner.voteCount === 1 ? 'voto' : 'votos'}</p>
@@ -100,19 +91,9 @@
             disabled={voting}
             class="w-full flex items-center gap-3 py-2.5 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left disabled:opacity-50"
           >
-            {#if player.avatarUrl}
-              <img
-                src={player.avatarUrl}
-                alt={player.displayName}
-                class="w-7 h-7 rounded-full object-cover"
-              />
-            {:else}
-              <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {player.displayName.charAt(0).toUpperCase()}
-                </span>
-              </div>
-            {/if}
+            <Avatar src={player.avatarUrl} name={player.displayName}
+              class="w-7 h-7 rounded-full object-cover"
+              fallbackClass="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-xs font-medium text-gray-600 dark:text-gray-400" />
             <span class="text-sm text-gray-900 dark:text-gray-100">{player.displayName}</span>
           </button>
         {/each}

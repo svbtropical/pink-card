@@ -11,6 +11,7 @@
   import { generateStoryImage } from '$lib/share/generateStoryImage';
   import { shareResult } from '$lib/share/shareImage';
   import { showToast } from '$lib/components/Toast.svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
   import shareLogo from '../../images/7853199.png';
   import { formatShortDate, formatFormat, formatCategory } from '$lib/utils/format';
 
@@ -160,19 +161,9 @@
       <div class="space-y-1.5">
         {#each game.confirmedPlayers as player}
           <div class="flex items-center gap-3 py-1.5 px-3">
-            {#if player.avatarUrl}
-              <img
-                src={player.avatarUrl}
-                alt={player.displayName}
-                class="w-6 h-6 rounded-full object-cover"
-              />
-            {:else}
-              <div class="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
-                  {player.displayName.charAt(0).toUpperCase()}
-                </span>
-              </div>
-            {/if}
+            <Avatar src={player.avatarUrl} name={player.displayName}
+              class="w-6 h-6 rounded-full object-cover"
+              fallbackClass="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 text-xs font-medium text-gray-600 dark:text-gray-400" />
             <span class="text-sm text-gray-700 dark:text-gray-300">{player.displayName}</span>
           </div>
         {/each}

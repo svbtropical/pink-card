@@ -2,6 +2,7 @@
   import { api, type RatingPlayer, type RatingField } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
   import { onMount } from 'svelte';
+  import Avatar from '$lib/components/Avatar.svelte';
 
   let players = $state<RatingPlayer[]>([]);
   let loading = $state(true);
@@ -252,13 +253,9 @@
         <div class="p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
           <!-- Header: avatar + name -->
           <div class="flex items-center gap-3 mb-3">
-            {#if player.avatarUrl}
-              <img src={player.avatarUrl} alt={player.displayName} class="w-8 h-8 rounded-full object-cover" />
-            {:else}
-              <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{player.displayName.charAt(0).toUpperCase()}</span>
-              </div>
-            {/if}
+            <Avatar src={player.avatarUrl} name={player.displayName}
+              class="w-8 h-8 rounded-full object-cover"
+              fallbackClass="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-sm font-medium text-gray-600 dark:text-gray-400" />
             <span class="text-sm font-medium text-gray-900 dark:text-gray-100 flex-1 truncate">{player.displayName}</span>
           </div>
 
