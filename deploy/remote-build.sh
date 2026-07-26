@@ -6,6 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."   # repo root on the Pi
 
+# fnm-managed Node isn't on PATH for non-interactive SSH shells (~/.bashrc is
+# skipped), so add the default version explicitly. Harmless with apt-installed
+# Node (the dir just won't exist).
+export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"
+
 mkdir -p backend/data
 
 echo "==> Frontend: install + build"
