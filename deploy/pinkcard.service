@@ -1,0 +1,29 @@
+# systemd unit for Pink Card.
+#
+# Install (adjust User + paths to match your Pi):
+#   sudo cp deploy/pinkcard.service /etc/systemd/system/pinkcard.service
+#   sudo nano /etc/systemd/system/pinkcard.service   # edit User / paths / node path
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now pinkcard
+#   sudo systemctl status pinkcard
+#
+# The app reads its secrets from backend/.env itself (via dotenv), so no
+# EnvironmentFile is needed here — we only force NODE_ENV=production.
+# Find your node path with:  which node   (below assumes the apt default).
+
+[Unit]
+Description=Pink Card (GMadrid Futsal)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/pink-card/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
