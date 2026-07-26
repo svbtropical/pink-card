@@ -60,12 +60,6 @@
   </div>
 
   <div class="foot">
-    <div class="pride">
-      <span class="flag">
-        <span style="background:#e40303"></span><span style="background:#ff8c00"></span><span style="background:#ffed00"></span><span style="background:#008026"></span><span style="background:#004dff"></span><span style="background:#750787"></span>
-      </span>
-      Play with Pride
-    </div>
     <img class="gmadrid" src={gogogoLogo} alt="GMadrid" />
   </div>
 </div>
@@ -125,10 +119,7 @@
   .mvp .txt .k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #f5b544; white-space: nowrap; }
   .mvp .txt .v { font-size: 17px; font-weight: 800; margin-top: 3px; }
 
-  .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 20px;
+  .foot { display: flex; align-items: center; justify-content: center; margin-top: 20px;
     padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-  .foot .pride { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.62); }
-  .foot .pride .flag { width: 26px; height: 14px; border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; }
-  .foot .pride .flag span { flex: 1; }
   .foot .gmadrid { height: 15px; width: auto; display: block; }
 </style>
