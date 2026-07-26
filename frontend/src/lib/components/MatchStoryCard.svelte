@@ -13,6 +13,8 @@
   }
   let { scoreHome, scoreAway, teamHome, teamAway, format, dateLabel, typeLabel, mvpName, logoSrc }: Props = $props();
 
+  import gogogoLogo from '../../images/gmadrid-gogogo.png';
+
   function split(title: string): { lead: string; rest: string } {
     const [lead, ...rest] = title.split(' ');
     return { lead, rest: rest.join(' ') };
@@ -64,7 +66,7 @@
       </span>
       Play with Pride
     </div>
-    <div class="handle">pinkcard.app</div>
+    <img class="gmadrid" src={gogogoLogo} alt="GMadrid" />
   </div>
 </div>
 
@@ -128,5 +130,5 @@
   .foot .pride { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.62); }
   .foot .pride .flag { width: 26px; height: 14px; border-radius: 3px; overflow: hidden; display: flex; flex-direction: column; }
   .foot .pride .flag span { flex: 1; }
-  .foot .handle { font-size: 11px; color: rgba(255,255,255,0.42); }
+  .foot .gmadrid { height: 15px; width: auto; display: block; }
 </style>
