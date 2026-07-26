@@ -100,8 +100,8 @@
   .team { text-align: center; }
   .team .title { display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
     gap: 4px 7px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
-  .team.a .title { color: #f9a8d4; }
-  .team.b .title { color: #8fd4b2; }
+  .team.a .title { color: #f9a8d4; justify-content: flex-start; text-align: left; }
+  .team.b .title { color: #8fd4b2; justify-content: flex-end; text-align: right; }
   .team .lead { font-weight: 600; opacity: 0.72; }
   .score { font-size: 58px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .score .dash { opacity: 0.4; font-weight: 600; padding: 0 4px; }
