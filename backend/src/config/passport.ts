@@ -44,7 +44,8 @@ export function configurePassport(passport: PassportStatic): void {
           const googleId = profile.id;
           const email = profile.emails?.[0]?.value;
           const displayName = profile.displayName || 'Google User';
-          const avatarUrl = profile.photos?.[0]?.value || null;
+          // Gravatar first; Google photo as the fallback when no Gravatar exists.
+          const googlePhoto = profile.photos?.[0]?.value || undefined;
 
           // Look up by googleId first
           let [existingUser] = await db
@@ -69,7 +70,7 @@ export function configurePassport(passport: PassportStatic): void {
                 .update(users)
                 .set({
                   googleId,
-                  avatarUrl: avatarUrl || existingUser.avatarUrl,
+                  avatarUrl: gravatarUrl(existingUser.email, googlePhoto),
                   emailVerified: true,
                 })
                 .where(eq(users.id, existingUser.id))
@@ -91,8 +92,8 @@ export function configurePassport(passport: PassportStatic): void {
               email: email || `google-${googleId}@noemail.local`,
               googleId,
               displayName,
-              // Prefer the Google profile photo; fall back to the email's Gravatar.
-              avatarUrl: avatarUrl || gravatarUrl(email || `google-${googleId}@noemail.local`),
+              // Gravatar first; Google photo as the fallback.
+              avatarUrl: gravatarUrl(email || `google-${googleId}@noemail.local`, googlePhoto),
               emailVerified: true,
               role: isFirstUser ? 'admin' : 'player',
             })
