@@ -23,6 +23,7 @@
 
 <div class="card">
   <div class="pride-top"></div>
+  <div class="pitch"></div>
 
   <div class="brand">
     <div class="logo"><img src={logoSrc} alt="Pink Card" /></div>
@@ -79,6 +80,11 @@
   }
   .pride-top { position: absolute; top: 0; left: 0; right: 0; height: 5px;
     background: linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787); }
+  /* faint football-pitch markings: centre circle + halfway line, behind content */
+  .pitch { position: absolute; inset: 0; z-index: -1; opacity: 0.06; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 42%, transparent 78px, #fff 79px, transparent 81px),
+      linear-gradient(90deg, transparent 49.6%, #fff 49.6%, #fff 50.4%, transparent 50.4%); }
 
   .brand { display: flex; align-items: center; gap: 10px; }
   .logo { width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex;
@@ -113,9 +119,9 @@
     border: 1px solid rgba(245,181,68,0.32); border-radius: 16px; padding: 12px 14px; }
   .mvp .star { width: 38px; height: 38px; border-radius: 11px; flex: none; display: flex;
     align-items: center; justify-content: center; background: rgba(245,181,68,0.18); color: #f5b544; font-size: 19px; }
-  .mvp .txt { line-height: 1.2; }
-  .mvp .txt .k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #f5b544; }
-  .mvp .txt .v { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .mvp .txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .mvp .txt .k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #f5b544; white-space: nowrap; }
+  .mvp .txt .v { font-size: 17px; font-weight: 800; margin-top: 3px; }
 
   .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 20px;
     padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
