@@ -59,12 +59,12 @@ async function processSchedule(
   // 2. Not open yet -> nothing to do.
   if (now.getTime() < opensAt.getTime()) return;
 
-  const targetDateISO = gameDate.toISOString();
-
-  // 4. Idempotency: bail if this occurrence's game already exists.
+  // 3. Idempotency: bail if this occurrence's game already exists.
   if (await gameExistsForOccurrence(schedule, gameDate)) return;
 
-  // 5. Create the game
+  const targetDateISO = gameDate.toISOString();
+
+  // 4. Create the game
   const maxPlayers = getMaxPlayersForFormat(schedule.format);
   const [newGame] = await db.insert(games).values({
     createdBy: schedule.createdBy,
@@ -76,7 +76,7 @@ async function processSchedule(
     status: 'upcoming',
   }).returning();
 
-  // 6. Notify (fire-and-forget)
+  // 5. Notify (fire-and-forget)
   notifyNewGame(newGame, schedule.createdBy).catch((err: Error) =>
     console.error('[SCHEDULER] Failed to send notification:', err)
   );

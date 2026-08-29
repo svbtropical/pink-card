@@ -38,5 +38,5 @@ export async function gameExistsForOccurrence(
   const startISO = dayStart.toISOString();
   const endISO = dayEnd.toISOString();
 
-  return candidates.some((g: any) => g.date >= startISO && g.date < endISO);
+  return candidates.some((g: typeof games.$inferSelect) => g.date >= startISO && g.date < endISO);
 }

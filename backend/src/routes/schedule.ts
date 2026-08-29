@@ -46,20 +46,25 @@ scheduleRouter.get('/next', async (_req: Request, res: Response) => {
     const previews = [];
 
     for (const schedule of active) {
-      const { gameDate, opensAt } = nextOccurrence(schedule, now);
+      try {
+        const { gameDate, opensAt } = nextOccurrence(schedule, now);
 
-      // If the game already exists, the real card is showing — never duplicate it.
-      // Same helper the scheduler uses for idempotency, so the two cannot disagree.
-      if (await gameExistsForOccurrence(schedule, gameDate)) continue;
+        // If the game already exists, the real card is showing — never duplicate it.
+        // Same helper the scheduler uses for idempotency, so the two cannot disagree.
+        if (await gameExistsForOccurrence(schedule, gameDate)) continue;
 
-      previews.push({
-        scheduleId: schedule.id,
-        gameDate: gameDate.toISOString(),
-        opensAt: opensAt.toISOString(),
-        location: schedule.location,
-        format: schedule.format,
-        category: 'training' as const,
-      });
+        previews.push({
+          scheduleId: schedule.id,
+          gameDate: gameDate.toISOString(),
+          opensAt: opensAt.toISOString(),
+          location: schedule.location,
+          format: schedule.format,
+          category: 'training' as const,
+        });
+      } catch (err) {
+        console.error(`Error processing schedule #${schedule.id}:`, err);
+        continue;
+      }
     }
 
     previews.sort((a, b) => a.gameDate.localeCompare(b.gameDate));

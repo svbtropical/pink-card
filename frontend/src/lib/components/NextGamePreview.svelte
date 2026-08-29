@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { NextScheduled } from '$lib/api/client';
-  import { formatGameDate, formatFormat } from '$lib/utils/format';
+  import { formatGameDate, formatFormat, formatCategory } from '$lib/utils/format';
   import { format, isSameDay, addDays, parseISO } from 'date-fns';
   import { es } from 'date-fns/locale';
 
@@ -26,7 +26,7 @@
 </script>
 
 <div
-  class="block bg-white/60 dark:bg-gray-800/40 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-4"
+  class="bg-white/60 dark:bg-gray-800/40 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 p-4"
 >
   <!-- Header: Date + badges -->
   <div class="flex items-start justify-between mb-3">
@@ -41,7 +41,7 @@
         {formatFormat(preview.format)}
       </span>
       <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
-        Entrenamiento
+        {formatCategory(preview.category)}
       </span>
     </div>
   </div>

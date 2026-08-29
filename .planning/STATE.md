@@ -108,7 +108,7 @@ Recent decisions affecting current work:
 - [03-03]: Backend GET /api/games?status=past enriched with mvpWinnerName and currentUserHasStats via subqueries
 - [03-03]: All frontend UI text translated to Spanish
 - [04-01]: Schedule is single-row: PUT always replaces (delete all + insert)
-- [04-01]: Scheduler checks every 60min via setInterval, creates game day-before at hour >= 9 UTC
+- [04-01]: Scheduler checks every 60min via setInterval, creates game day-before at 11:00 Madrid time (DST-aware; 09:00 UTC summer / 10:00 UTC winter)
 - [04-01]: MaxPlayers derived from format: 5v5=12, 7v7=16, 11v11=24
 - [04-01]: Auto-created games use schedule.createdBy as game creator (no system user)
 - [04-01]: Idempotency via JS date-range filter on existing games with same location/format/category

@@ -33,8 +33,8 @@ export function formatFormat(gameFormat: string): string {
  */
 export function formatCategory(cat: string): string {
   switch (cat) {
-    case 'training': return 'Training';
-    case 'match': return 'Match';
+    case 'training': return 'Entrenamiento';
+    case 'match': return 'Partido';
     default: return cat;
   }
 }
