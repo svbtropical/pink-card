@@ -24,6 +24,7 @@
 |---|---|
 | `backend/src/services/scheduleOccurrence.ts` (create) | Pure calendar math: next occurrence + opening instant. No DB, no clock. |
 | `backend/src/__tests__/scheduleOccurrence.test.ts` (create) | Unit tests for the above. |
+| `backend/src/services/scheduledGames.ts` (create) | Sole owner of "does a game already exist for this occurrence?". Needs DB, so kept out of the pure module. |
 | `backend/src/services/scheduler.ts` (modify) | Consumes the module; `opensAt` becomes the creation gate. |
 | `backend/src/__tests__/scheduler.test.ts` (modify) | Fix the 3 pre-existing failures; retarget the gate test. |
 | `backend/src/routes/schedule.ts` (modify) | Adds `GET /schedule/next`. |
@@ -263,33 +264,26 @@ In `backend/src/__tests__/scheduler.test.ts`, change the `afterEach` block so ti
 
 Then delete the now-redundant trailing `vi.useRealTimers();` line from the body of **every** test in the file (there are 7).
 
-- [ ] **Step 2: Fix the `inactive` test's premise**
+- [ ] **Step 2: Delete the `inactive` test**
 
-This test cannot work as written: the Proxy DB mock does not interpret `.where(eq(recurringSchedules.active, true))`, so it returns the inactive schedule regardless. Replace the whole test with one that is honest about what this harness can observe:
+This test cannot work as written: the Proxy DB mock does not interpret `.where(eq(recurringSchedules.active, true))`, so it returns the inactive schedule regardless and the code proceeds to create a game.
+
+Repairing it (by feeding it the empty result set SQL would really produce) would make it identical to the existing `does NOT create a game when no schedule exists` test — two names for one assertion, implying coverage that does not exist. **Delete the `does NOT create a game when schedule is inactive` test entirely.**
+
+Add this comment directly above the surviving `does NOT create a game when no schedule exists` test so the gap is recorded rather than forgotten:
 
 ```ts
-  it('does NOT create a game when the active-schedules query returns nothing', async () => {
-    // NOTE: the `active` filter is applied in SQL (`where(eq(schedules.active, true))`).
-    // The Proxy db mock cannot evaluate a where-clause, so an inactive schedule is
-    // represented here by the empty result set that SQL would actually produce.
-    vi.useFakeTimers({ now: new Date('2026-03-24T10:00:00.000Z') });
-
-    dbResponses = [
-      [], // 1: select active schedules -> none
-    ];
-
-    await checkAndCreateGames();
-
-    expect(mockNotifyNewGame).not.toHaveBeenCalled();
-  });
+  // NOTE: the `active` filter is applied in SQL (`where(eq(schedules.active, true))`).
+  // The Proxy db mock cannot evaluate a where-clause, so that filter is not covered
+  // by a unit test here — its correctness rests on the query in checkAndCreateGames.
 ```
 
-This is a genuinely weaker test than its old name implied — the correctness of the `active` filter now rests on the SQL in `checkAndCreateGames`, not on this test. That is an acceptable, documented limitation of the mock; do not build a filter-aware mock for it.
+Do not build a filter-aware mock for it.
 
 - [ ] **Step 3: Run the tests to confirm the baseline is now green**
 
 Run: `npx vitest run src/__tests__/scheduler.test.ts`
-Expected: **7 passed**, before any production code changes. If anything still fails, stop and report — the production change in Step 4 must start from a green file.
+Expected: **6 passed** (7 original minus the deleted `inactive` test), before any production code changes. If anything still fails, stop and report — the production change must start from a green file.
 
 - [ ] **Step 4: Commit the test repair separately**
 
@@ -438,22 +432,86 @@ async function processSchedule(
   ));
 ```
 
-   Leave steps 4-6 (the idempotency query, the insert, and the notification) exactly as they are — they already reference `gameDayUTC` and `targetDateISO`.
+   Leave steps 4-6 (the idempotency query, the insert, and the notification) exactly as they are for now — they already reference `gameDayUTC` and `targetDateISO`. Step 9 extracts the idempotency query.
 
-- [ ] **Step 9: Run the full scheduler suite**
+- [ ] **Step 9: Extract the existence check into its own module**
+
+Task 3's endpoint must ask the exact same question ("does a game already exist for this occurrence?"). Two copies would let a preview and a real card both render — the one bug this feature must not have. Give the question a single owner.
+
+Create `backend/src/services/scheduledGames.ts`:
+
+```ts
+import { db } from '../db/index.js';
+import { games } from '../db/schema.js';
+import { and, eq } from 'drizzle-orm';
+
+/**
+ * Has the game for this occurrence already been created?
+ *
+ * Sole owner of this question — both the scheduler (to stay idempotent) and
+ * the /schedule/next endpoint (to avoid showing a preview beside the real
+ * card) call this. If the two ever disagreed, a training would appear twice.
+ *
+ * Date comparison is done in JS: game dates are stored as ISO text in SQLite,
+ * so a range query would be a string comparison anyway.
+ */
+export async function gameExistsForOccurrence(
+  schedule: { location: string; format: string },
+  gameDate: Date,
+): Promise<boolean> {
+  const dayStart = new Date(Date.UTC(
+    gameDate.getUTCFullYear(),
+    gameDate.getUTCMonth(),
+    gameDate.getUTCDate(),
+  ));
+  const dayEnd = new Date(dayStart);
+  dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+
+  const candidates = await db
+    .select()
+    .from(games)
+    .where(
+      and(
+        eq(games.location, schedule.location),
+        eq(games.format, schedule.format),
+        eq(games.category, 'training'),
+      )
+    );
+
+  const startISO = dayStart.toISOString();
+  const endISO = dayEnd.toISOString();
+
+  return candidates.some((g: any) => g.date >= startISO && g.date < endISO);
+}
+```
+
+Then in `scheduler.ts`, replace the whole of step 4 (the `startOfGameDay`/`endOfGameDay` constants, the `existingGames` query, the `alreadyExists` filter, and the `if (alreadyExists) return;`) with:
+
+```ts
+  // 4. Idempotency: bail if this occurrence's game already exists.
+  if (await gameExistsForOccurrence(schedule, gameDate)) return;
+```
+
+Add the import: `import { gameExistsForOccurrence } from './scheduledGames.js';`
+
+The `gameDayUTC` constant added in Step 8 is now unused in `processSchedule` — delete it too. Drop any now-unused imports (`games` may still be needed for the insert; check before removing).
+
+- [ ] **Step 10: Run the full scheduler suite**
 
 Run: `npx vitest run src/__tests__/scheduler.test.ts src/__tests__/scheduleOccurrence.test.ts src/__tests__/timezone.test.ts`
 Expected: **all pass**.
 
-- [ ] **Step 10: Verify the backend still compiles**
+The scheduler tests mock `../db/index.js`, and `scheduledGames.ts` imports `db` from that same mocked module, so the existing mock covers it — the `dbResponses` sequencing in each test is unchanged (still: schedules query, then the existence query, then the insert).
+
+- [ ] **Step 11: Verify the backend still compiles**
 
 Run: `npm run build`
 Expected: exit 0. (`tsconfig.json` excludes `src/__tests__`, so this checks production code only.)
 
-- [ ] **Step 11: Commit**
+- [ ] **Step 12: Commit**
 
 ```bash
-git add backend/src/services/scheduler.ts backend/src/__tests__/scheduler.test.ts
+git add backend/src/services/scheduler.ts backend/src/services/scheduledGames.ts backend/src/__tests__/scheduler.test.ts
 git commit -m "fix(scheduler): open recurring games at 11:00 Madrid year-round"
 ```
 
@@ -465,7 +523,7 @@ git commit -m "fix(scheduler): open recurring games at 11:00 Madrid year-round"
 - Modify: `backend/src/routes/schedule.ts`
 
 **Interfaces:**
-- Consumes: `nextOccurrence` from `../services/scheduleOccurrence.js` (Task 1).
+- Consumes: `nextOccurrence` from `../services/scheduleOccurrence.js` (Task 1) and `gameExistsForOccurrence(schedule, gameDate): Promise<boolean>` from `../services/scheduledGames.js` (Task 2, Step 9).
 - Produces: `GET /api/schedule/next` returning `NextScheduled[]`:
   ```ts
   {
@@ -481,12 +539,11 @@ git commit -m "fix(scheduler): open recurring games at 11:00 Madrid year-round"
 
 - [ ] **Step 1: Add the route**
 
-In `backend/src/routes/schedule.ts`, extend the imports:
+In `backend/src/routes/schedule.ts`, add these imports (the existing `recurringSchedules` and `eq` imports already exist — leave them):
 
 ```ts
-import { recurringSchedules, games } from '../db/schema.js';
-import { eq, and } from 'drizzle-orm';
 import { nextOccurrence } from '../services/scheduleOccurrence.js';
+import { gameExistsForOccurrence } from '../services/scheduledGames.js';
 ```
 
 Then insert this route **immediately after** the existing `GET /` handler and **before** `POST /`. Route order matters: `/next` must be registered before any `/:id` route so it is not swallowed as an id.
@@ -507,32 +564,9 @@ scheduleRouter.get('/next', async (_req: Request, res: Response) => {
     for (const schedule of active) {
       const { gameDate, opensAt } = nextOccurrence(schedule, now);
 
-      // Same existence check the scheduler uses: if the game has already been
-      // created, the real card is showing and we must not duplicate it.
-      const gameDayStart = new Date(Date.UTC(
-        gameDate.getUTCFullYear(),
-        gameDate.getUTCMonth(),
-        gameDate.getUTCDate(),
-      ));
-      const gameDayEnd = new Date(gameDayStart);
-      gameDayEnd.setUTCDate(gameDayEnd.getUTCDate() + 1);
-
-      const candidates = await db
-        .select()
-        .from(games)
-        .where(
-          and(
-            eq(games.location, schedule.location),
-            eq(games.format, schedule.format),
-            eq(games.category, 'training'),
-          )
-        );
-
-      const alreadyExists = candidates.some((g: any) =>
-        g.date >= gameDayStart.toISOString() && g.date < gameDayEnd.toISOString()
-      );
-
-      if (alreadyExists) continue;
+      // If the game already exists, the real card is showing — never duplicate it.
+      // Same helper the scheduler uses for idempotency, so the two cannot disagree.
+      if (await gameExistsForOccurrence(schedule, gameDate)) continue;
 
       previews.push({
         scheduleId: schedule.id,
