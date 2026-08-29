@@ -2,6 +2,7 @@ import { db } from '../db/index.js';
 import { recurringSchedules, games } from '../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { notifyNewGame } from './notifications.js';
+import { zonedWallClockToUtc } from '../utils/timezone.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const CHECK_INTERVAL_MS = HOUR_MS; // Check every 60 minutes
@@ -83,10 +84,18 @@ async function processSchedule(
 
   if (todayUTC.getTime() !== dayBeforeGame.getTime()) return;
 
-  // 3. Build target game date/time
+  // 3. Build target game date/time. schedule.time ("HH:mm") is a wall-clock
+  // time in the club's timezone — the same thing an admin types into the
+  // manual game form — so convert it to the matching UTC instant rather than
+  // treating it as UTC (which shifted every recurring game by 1-2h).
   const [hours, minutes] = schedule.time.split(':').map(Number);
-  const targetDate = new Date(gameDayUTC);
-  targetDate.setUTCHours(hours, minutes, 0, 0);
+  const targetDate = zonedWallClockToUtc(
+    gameDayUTC.getUTCFullYear(),
+    gameDayUTC.getUTCMonth(),
+    gameDayUTC.getUTCDate(),
+    hours,
+    minutes,
+  );
   const targetDateISO = targetDate.toISOString();
 
   // 4. Idempotency check: look for existing game on same day with same attributes
