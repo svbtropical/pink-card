@@ -1,12 +1,12 @@
 <script lang="ts">
   import { gamesStore } from '$lib/stores/games.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
+  import { previewsStore } from '$lib/stores/previews.svelte';
   import GameCard from '$lib/components/GameCard.svelte';
   import RankingsView from '$lib/components/RankingsView.svelte';
   import SchedulePanel from '$lib/components/SchedulePanel.svelte';
   import SanctionBanner from '$lib/components/SanctionBanner.svelte';
   import NextGamePreview from '$lib/components/NextGamePreview.svelte';
-  import { api, type NextScheduled } from '$lib/api/client';
   import { formatShortDate, formatFormat } from '$lib/utils/format';
 
   // Fetch games when tab changes (only for upcoming/history)
@@ -17,15 +17,11 @@
     }
   });
 
-  let previews = $state<NextScheduled[]>([]);
-
   // Preview loading is best-effort: a failure here must never take down the
   // real games list, so swallow the error and render nothing.
   $effect(() => {
     if (gamesStore.activeTab !== 'upcoming') return;
-    api.getNextScheduled()
-      .then((rows) => { previews = rows; })
-      .catch(() => { previews = []; });
+    previewsStore.load();
   });
 </script>
 
@@ -106,7 +102,7 @@
           Reintentar
         </button>
       </div>
-    {:else if gamesStore.games.length === 0 && !(gamesStore.activeTab === 'upcoming' && previews.length > 0)}
+    {:else if gamesStore.games.length === 0 && !(gamesStore.activeTab === 'upcoming' && previewsStore.previews.length > 0)}
       <div class="text-center py-12">
         <p class="text-gray-400 dark:text-gray-500 text-sm">
           {gamesStore.activeTab === 'upcoming'
@@ -120,7 +116,7 @@
         {#each gamesStore.games as game (game.id)}
           <GameCard {game} />
         {/each}
-        {#each previews as preview (preview.scheduleId)}
+        {#each previewsStore.previews as preview (preview.scheduleId)}
           <NextGamePreview {preview} />
         {/each}
       </div>
