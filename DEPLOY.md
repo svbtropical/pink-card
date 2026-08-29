@@ -103,6 +103,72 @@ needs (secure context) and secure login cookies require. Put that URL in
 
 ---
 
+## 5b. Public access via No-IP + Caddy (for teammates)
+
+Tailscale only reaches your own devices. To let the team in, use a free No-IP
+hostname + Caddy (auto HTTPS).
+
+**Step 0 — check you're not behind CGNAT (do this first!).** On the Pi:
+
+```bash
+curl -s ifconfig.me           # your public IP as the internet sees it
+```
+
+Compare that with the WAN/Internet IP shown in your router's admin page. If they
+**differ**, your ISP uses CGNAT and port-forwarding cannot work — stop here and
+use `sudo tailscale funnel --bg 3000` (public, no domain, no ports) or
+Cloudflare Tunnel instead.
+
+**1. Create the hostname** at https://www.noip.com (free) — e.g.
+`pinkcard.ddns.net`. Free hostnames must be **confirmed every 30 days** via
+their email, or they're deleted.
+
+**2. Keep it pointed at your IP.** Easiest: your router's built-in DDNS (many
+support No-IP directly). Otherwise install No-IP's client on the Pi:
+
+```bash
+sudo apt install -y ddclient     # or No-IP's DUC; configure with your account
+```
+
+**3. Forward ports 80 and 443** on your router to the Pi's LAN IP (`hostname -I`).
+Port 80 is required for Let's Encrypt's HTTP-01 challenge, 443 for the site.
+
+**4. Install Caddy** on the Pi:
+
+```bash
+sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt update && sudo apt install -y caddy
+```
+
+**5. Configure it:**
+
+```bash
+sudo cp ~/pink-card/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile          # replace pinkcard.ddns.net with yours
+sudo systemctl reload caddy
+sudo journalctl -u caddy -f             # watch the certificate being issued
+```
+
+**6. Point the app at the public URL:**
+
+```bash
+nano ~/pink-card/backend/.env
+#   FRONTEND_URL=https://pinkcard.ddns.net
+sudo systemctl restart pinkcard
+```
+
+Then open `https://pinkcard.ddns.net` from anywhere. Caddy sets
+`X-Forwarded-Proto`, which the app trusts (`trust proxy`), so secure login
+cookies work — and HTTPS means the Instagram share feature works on phones.
+
+> **Note:** keep the app bound to :3000 behind Caddy; don't forward :3000 itself.
+> Google sign-in on a `.ddns.net` host may or may not be accepted by Google
+> (it wants a domain you can verify) — test it; email/password always works.
+
+---
+
 ## 6. Become the admin
 
 The **first** user to register is auto-promoted to admin. So: open the app,

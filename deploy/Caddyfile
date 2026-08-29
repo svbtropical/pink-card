@@ -1,0 +1,24 @@
+# Caddy reverse proxy for Pink Card.
+#
+# Install to /etc/caddy/Caddyfile on the Pi, replacing the hostname below with
+# your No-IP hostname. Caddy fetches + auto-renews a Let's Encrypt certificate,
+# terminates TLS, and proxies to the Node app on :3000.
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo nano /etc/caddy/Caddyfile      # set your hostname
+#   sudo systemctl reload caddy
+#   sudo journalctl -u caddy -f          # watch the cert being issued
+#
+# Requires (see DEPLOY.md "Public access via No-IP + Caddy"):
+#   - ports 80 AND 443 forwarded from the router to this Pi
+#     (80 is required for the Let's Encrypt HTTP-01 challenge)
+#   - a real public IP (not CGNAT)
+#   - the No-IP hostname kept up to date (router DDNS or noip-duc)
+#
+# Caddy sets X-Forwarded-Proto/For automatically, which the app relies on
+# (app.set('trust proxy', 1)) to issue secure session cookies.
+
+pinkcard.ddns.net {
+	reverse_proxy localhost:3000
+	encode gzip
+}
