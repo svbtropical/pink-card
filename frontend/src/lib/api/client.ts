@@ -277,6 +277,9 @@ export const api = {
   logout: () =>
     apiFetch<void>('/auth/logout', { method: 'POST' }),
 
+  deleteAccount: () =>
+    apiFetch<{ message: string }>('/auth/account', { method: 'DELETE' }),
+
   getMe: () =>
     apiFetch<User>('/auth/me'),
 

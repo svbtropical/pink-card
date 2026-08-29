@@ -3,8 +3,8 @@ import passport from 'passport';
 import argon2 from 'argon2';
 import { z } from 'zod';
 import { db } from '../db/index.js';
-import { users } from '../db/schema.js';
-import { eq, count } from 'drizzle-orm';
+import { users, games, gamePlayers } from '../db/schema.js';
+import { eq, and, count, inArray } from 'drizzle-orm';
 import { createToken, consumeToken } from '../services/tokens.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../services/email.js';
 import { isAuthenticated } from '../middleware/auth.js';
@@ -253,6 +253,63 @@ authRouter.get('/me', isAuthenticated, (req: Request, res: Response) => {
     role: user.role,
     emailVerified: user.emailVerified,
   });
+});
+
+// DELETE /account -- anonymize (not delete) the user's row; historical
+// games/rankings/MVP votes reference the user, so we scrub PII instead of
+// removing it. Only upcoming games are affected -- past participation stays.
+authRouter.delete('/account', isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user!;
+
+    // Remove the user from any upcoming games (leave past participation intact)
+    const upcomingGames = await db
+      .select({ id: games.id })
+      .from(games)
+      .where(eq(games.status, 'upcoming'));
+
+    if (upcomingGames.length > 0) {
+      await db
+        .delete(gamePlayers)
+        .where(
+          and(
+            eq(gamePlayers.userId, user.id),
+            inArray(gamePlayers.gameId, upcomingGames.map((g) => g.id))
+          )
+        );
+    }
+
+    // Anonymize the user row
+    await db
+      .update(users)
+      .set({
+        displayName: 'Jugador eliminado',
+        email: `deleted-${user.id}@removed.local`,
+        passwordHash: null,
+        googleId: null,
+        avatarUrl: null,
+        emailVerified: false,
+        emailNotifications: false,
+      })
+      .where(eq(users.id, user.id));
+
+    // Destroy the session
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ message: 'Account deletion failed' });
+      }
+      req.session.destroy((destroyErr) => {
+        if (destroyErr) {
+          return res.status(500).json({ message: 'Session cleanup failed' });
+        }
+        res.clearCookie('connect.sid');
+        res.json({ message: 'Cuenta eliminada' });
+      });
+    });
+  } catch (err) {
+    console.error('Account deletion error:', err);
+    res.status(500).json({ message: 'Account deletion failed' });
+  }
 });
 
 // POST /logout

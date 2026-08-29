@@ -10,6 +10,7 @@
   let confirmPassword = $state('');
   let submitting = $state(false);
   let errorMsg = $state('');
+  let acceptedPrivacy = $state(false);
 
   // Redirect if already logged in
   $effect(() => {
@@ -24,6 +25,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Introduce un correo electrónico válido';
     if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
     if (password !== confirmPassword) return 'Las contraseñas no coinciden';
+    if (!acceptedPrivacy) return 'Debes aceptar la Política de Privacidad';
     return null;
   }
 
@@ -113,9 +115,22 @@
           />
         </div>
 
+        <div class="flex items-start gap-2">
+          <input
+            id="acceptedPrivacy"
+            type="checkbox"
+            bind:checked={acceptedPrivacy}
+            required
+            class="mt-0.5 h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-blush-600 focus:ring-blush-500"
+          />
+          <label for="acceptedPrivacy" class="text-sm text-gray-600 dark:text-gray-400">
+            He leído y acepto la <a href="/privacidad" class="text-gray-500 dark:text-gray-400 underline hover:text-gray-700 dark:hover:text-gray-200">Política de Privacidad</a>
+          </label>
+        </div>
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !acceptedPrivacy}
           class="w-full py-3 bg-blush-600 dark:bg-blush-700 text-white font-medium rounded-lg hover:bg-blush-700 dark:hover:bg-blush-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {#if submitting}

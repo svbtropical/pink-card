@@ -11,7 +11,7 @@
 
   let { children } = $props();
 
-  const publicPaths = ['/login', '/register', '/verify-email', '/reset-password', '/unsubscribe'];
+  const publicPaths = ['/login', '/register', '/verify-email', '/reset-password', '/unsubscribe', '/privacidad'];
 
   function isAuthPage(pathname: string): boolean {
     return publicPaths.some(p => pathname.startsWith(p));
@@ -53,7 +53,10 @@
     {#if showNavbar}
       <footer class="fixed bottom-0 inset-x-0 z-40 border-t border-gray-200 dark:border-gray-700 bg-gray-50/95 dark:bg-gray-900/85 backdrop-blur-sm">
         <div class="px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-          <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">GMadrid Fútbol Sala</span>
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">GMadrid Fútbol Sala</span>
+            <a href="/privacidad" class="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 whitespace-nowrap">Privacidad</a>
+          </span>
           <span class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
             Play with Pride
             <img src={flagImg} alt="Orgullo LGBTQ+" class="h-5 w-auto object-contain rounded-sm" />

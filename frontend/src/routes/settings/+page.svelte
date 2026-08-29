@@ -1,6 +1,8 @@
 <script lang="ts">
   import { api, type UserSanctions, type SanctionStatus, type SanctionLevel } from '$lib/api/client';
   import { themeStore } from '$lib/stores/theme.svelte';
+  import { goto } from '$app/navigation';
+  import { showToast } from '$lib/components/Toast.svelte';
 
   let emailNotifications = $state(false);
   let loading = $state(true);
@@ -78,6 +80,23 @@
       error = e.message || 'Error al guardar';
     } finally {
       saving = false;
+    }
+  }
+
+  let showDeleteConfirm = $state(false);
+  let deletingAccount = $state(false);
+  let deleteError = $state<string | null>(null);
+
+  async function handleDeleteAccount() {
+    deletingAccount = true;
+    deleteError = null;
+    try {
+      await api.deleteAccount();
+      showToast('Cuenta eliminada', 'success');
+      goto('/login');
+    } catch (e: any) {
+      deleteError = e.message || 'Error al eliminar la cuenta';
+      deletingAccount = false;
     }
   }
 </script>
@@ -199,4 +218,54 @@
         {/if}
       {/if}
     </div>
+
+    <!-- Zona de peligro -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm dark:shadow-gray-900/20 border border-red-200 dark:border-red-700 p-6 mt-4">
+      <h2 class="text-lg font-semibold text-red-700 dark:text-red-400 mb-1">Eliminar mi cuenta</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Tu nombre y datos personales se borrarán. El historial de partidos se conserva de forma anónima.
+      </p>
+
+      {#if deleteError}
+        <div class="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-md text-sm text-red-700 dark:text-red-400">
+          {deleteError}
+        </div>
+      {/if}
+
+      <button
+        onclick={() => showDeleteConfirm = true}
+        class="px-4 py-2 bg-red-600 dark:bg-red-700 text-white text-sm font-medium rounded-md hover:bg-red-700 dark:hover:bg-red-600 transition-colors"
+      >
+        Eliminar mi cuenta
+      </button>
+    </div>
 </div>
+
+<!-- Delete account confirmation dialog -->
+{#if showDeleteConfirm}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl dark:shadow-gray-900/20 p-6 max-w-sm w-full">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">¿Eliminar tu cuenta?</h3>
+      <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Tu nombre y datos personales se borrarán. El historial de partidos se conserva de forma anónima.
+        Esta acción no se puede deshacer.
+      </p>
+      <div class="flex gap-3">
+        <button
+          onclick={() => showDeleteConfirm = false}
+          disabled={deletingAccount}
+          class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick={handleDeleteAccount}
+          disabled={deletingAccount}
+          class="flex-1 py-1.5 sm:py-2 bg-red-600 dark:bg-red-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition-colors disabled:opacity-50"
+        >
+          {deletingAccount ? 'Eliminando...' : 'Sí, eliminar'}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}

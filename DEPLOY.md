@@ -213,6 +213,18 @@ crontab -e
 Keeps the last 14 nightly copies. Occasionally copy `~/pink-card-backups` off the
 Pi entirely (another machine / cloud) so a dead SD card can't lose the data.
 
+### Retención de datos
+
+For GDPR compliance, the written reason on a sanction is scrubbed 12 months
+after it's issued (the level and points are kept for the disciplinary point
+count). Schedule the purge script monthly:
+
+```bash
+crontab -e
+# add:
+0 4 1 * *  cd /home/pi/pink-card/backend && node dist/scripts/purge-old-sanction-reasons.js >> /home/pi/pink-card-backups/purge.log 2>&1
+```
+
 ---
 
 ## 9. Updating later (from your laptop)
