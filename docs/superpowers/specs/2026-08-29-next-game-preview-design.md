@@ -118,10 +118,15 @@ instant kickoff passes. For a Tuesday 20:45 training:
 | When | What the player sees |
 |---|---|
 | Tue 21:00 → Mon 11:00 | greyed preview: *Martes 2 sep · Se abre el lunes a las 11:00* |
-| Mon 11:00 (scheduler fires) | real joinable `GameCard`; preview gone |
-| Tue 20:45 passes | game drops out of `Próximos`; preview for the next Tuesday appears |
+| Mon 11:00 (scheduler fires) | real joinable `GameCard`; that training's preview gone |
+| Tue 00:00 → Tue 20:45 | the joinable card for tonight, **plus** a greyed preview for next Tuesday |
+| Tue 20:45 passes | tonight's game drops out of `Próximos`; next Tuesday's preview remains |
 
-Never both, never neither.
+Never both, never neither — **for a given occurrence**. `nextOccurrence` rolls over
+at midnight Madrid on game day, not at kickoff, so during game day the tab shows
+tonight's real card alongside a preview of the *following* week. Those are two
+different occurrences with two different dates, so the invariant holds: no single
+training is ever represented twice, and none is ever invisible.
 
 ### 4. Frontend
 
