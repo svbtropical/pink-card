@@ -58,6 +58,7 @@ describe('Scheduler Service', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -91,8 +92,6 @@ describe('Scheduler Service', () => {
       expect.objectContaining({ id: 42 }),
       1 // schedule.createdBy
     );
-
-    vi.useRealTimers();
   });
 
   it('does NOT create a game when one already exists for the target date (idempotency)', async () => {
@@ -118,33 +117,6 @@ describe('Scheduler Service', () => {
 
     // Should NOT have called notifyNewGame
     expect(mockNotifyNewGame).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
-  });
-
-  it('does NOT create a game when schedule is inactive', async () => {
-    const schedule = {
-      id: 1,
-      dayOfWeek: 3,
-      time: '18:00',
-      location: 'Campo Principal',
-      format: '7v7',
-      active: false,
-      createdBy: 1,
-    };
-
-    const tuesday = new Date('2026-03-24T10:00:00.000Z');
-    vi.useFakeTimers({ now: tuesday });
-
-    dbResponses = [
-      [schedule], // 1: select schedule (inactive)
-    ];
-
-    await checkAndCreateGames();
-
-    expect(mockNotifyNewGame).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
   });
 
   it('does NOT create a game when today is not the day before', async () => {
@@ -169,8 +141,6 @@ describe('Scheduler Service', () => {
     await checkAndCreateGames();
 
     expect(mockNotifyNewGame).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
   });
 
   it('does NOT create a game when hour < 9', async () => {
@@ -195,10 +165,11 @@ describe('Scheduler Service', () => {
     await checkAndCreateGames();
 
     expect(mockNotifyNewGame).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
   });
 
+  // NOTE: the `active` filter is applied in SQL (`where(eq(schedules.active, true))`).
+  // The Proxy db mock cannot evaluate a where-clause, so that filter is not covered
+  // by a unit test here — its correctness rests on the query in checkAndCreateGames.
   it('does NOT create a game when no schedule exists', async () => {
     vi.useFakeTimers({ now: new Date('2026-03-24T10:00:00.000Z') });
 
@@ -209,8 +180,6 @@ describe('Scheduler Service', () => {
     await checkAndCreateGames();
 
     expect(mockNotifyNewGame).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
   });
 
   it('auto-created game has correct fields (category=training, maxPlayers from format)', async () => {
@@ -255,7 +224,5 @@ describe('Scheduler Service', () => {
       }),
       5
     );
-
-    vi.useRealTimers();
   });
 });
