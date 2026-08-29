@@ -5,6 +5,8 @@ import { recurringSchedules } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { isAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { nextOccurrence } from '../services/scheduleOccurrence.js';
+import { gameExistsForOccurrence } from '../services/scheduledGames.js';
 
 // --- Schema ---
 
@@ -28,6 +30,43 @@ scheduleRouter.get('/', async (_req: Request, res: Response) => {
   } catch (error) {
     console.error('Error getting schedules:', error);
     res.status(500).json({ message: 'Failed to get schedules' });
+  }
+});
+
+// GET /api/schedule/next - Next occurrence of each active schedule that does
+// not yet have a game. Used by the "próximo entrenamiento" preview card.
+scheduleRouter.get('/next', async (_req: Request, res: Response) => {
+  try {
+    const active = await db
+      .select()
+      .from(recurringSchedules)
+      .where(eq(recurringSchedules.active, true));
+
+    const now = new Date();
+    const previews = [];
+
+    for (const schedule of active) {
+      const { gameDate, opensAt } = nextOccurrence(schedule, now);
+
+      // If the game already exists, the real card is showing — never duplicate it.
+      // Same helper the scheduler uses for idempotency, so the two cannot disagree.
+      if (await gameExistsForOccurrence(schedule, gameDate)) continue;
+
+      previews.push({
+        scheduleId: schedule.id,
+        gameDate: gameDate.toISOString(),
+        opensAt: opensAt.toISOString(),
+        location: schedule.location,
+        format: schedule.format,
+        category: 'training' as const,
+      });
+    }
+
+    previews.sort((a, b) => a.gameDate.localeCompare(b.gameDate));
+    res.json(previews);
+  } catch (error) {
+    console.error('Error getting next scheduled games:', error);
+    res.status(500).json({ message: 'Failed to get next scheduled games' });
   }
 });
 
