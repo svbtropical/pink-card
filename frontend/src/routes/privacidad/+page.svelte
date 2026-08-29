@@ -7,7 +7,7 @@
         <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Responsable</h2>
         <p class="text-sm text-gray-600 dark:text-gray-400">
           Pink Card — GMadrid Futsal es el responsable del tratamiento de tus datos personales.
-          Puedes contactar en <!-- TODO: reemplazar con el email de contacto real -->CONTACTO@EJEMPLO.COM
+          Puedes contactar en <!-- TODO: reemplazar con el email de contacto real -->futbolsala@gmadridsports.com
           para cualquier duda relacionada con esta política.
         </p>
       </section>
