@@ -18,7 +18,7 @@
 # Caddy sets X-Forwarded-Proto/For automatically, which the app relies on
 # (app.set('trust proxy', 1)) to issue secure session cookies.
 
-pinkcard.ddns.net {
+pinkcard.servegame.com {
 	reverse_proxy localhost:3000
 	encode gzip
 }
