@@ -139,6 +139,15 @@ export interface Schedule {
   createdBy: number;
 }
 
+export interface NextScheduled {
+  scheduleId: number;
+  gameDate: string;
+  opensAt: string;
+  location: string;
+  format: '5v5' | '7v7' | '11v11';
+  category: 'training';
+}
+
 export interface TeamPlayer {
   id: number;
   displayName: string;
@@ -412,6 +421,9 @@ export const api = {
   // Schedule
   getSchedules: () =>
     apiFetch<Schedule[]>('/schedule'),
+
+  getNextScheduled: () =>
+    apiFetch<NextScheduled[]>('/schedule/next'),
 
   createSchedule: (data: { dayOfWeek: number; time: string; location: string; format: string; active: boolean }) =>
     apiFetch<Schedule>('/schedule', {

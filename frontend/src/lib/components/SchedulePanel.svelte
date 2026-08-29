@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api, type Schedule } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
+  import { previewsStore } from '$lib/stores/previews.svelte';
   import { onMount } from 'svelte';
 
   const DAYS_ES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
@@ -65,6 +66,7 @@
         format: s.format,
         active: !prev,
       });
+      await previewsStore.load();
     } catch {
       schedules[idx] = { ...s, active: prev };
       showToast('No se pudo actualizar el estado', 'error');
@@ -96,6 +98,7 @@
         showToast('Entrenamiento actualizado', 'success');
       }
       editingId = null;
+      await previewsStore.load();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al guardar', 'error');
     } finally {
@@ -109,6 +112,7 @@
       await api.deleteSchedule(id);
       schedules = schedules.filter(s => s.id !== id);
       showToast('Entrenamiento eliminado', 'success');
+      await previewsStore.load();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al eliminar', 'error');
     } finally {
