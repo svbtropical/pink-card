@@ -9,7 +9,13 @@
 #
 # The app reads its secrets from backend/.env itself (via dotenv), so no
 # EnvironmentFile is needed here — we only force NODE_ENV=production.
-# Find your node path with:  which node   (below assumes the apt default).
+#
+# ExecStart must be a STABLE node path. With fnm, do NOT use the path from
+# `which node` — it points at /run/user/.../fnm_multishells/... which is
+# per-shell and disappears. Use the default-alias path instead:
+#   /home/<user>/.local/share/fnm/aliases/default/bin/node
+# (create it once with `fnm default <version>`). With apt-installed Node,
+# use /usr/bin/node.
 
 [Unit]
 Description=Pink Card (GMadrid Futsal)
@@ -21,7 +27,7 @@ Type=simple
 User=pi
 WorkingDirectory=/home/pi/pink-card/backend
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node dist/server.js
+ExecStart=/home/pi/.local/share/fnm/aliases/default/bin/node dist/server.js
 Restart=on-failure
 RestartSec=3
 
