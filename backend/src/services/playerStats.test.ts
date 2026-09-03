@@ -169,3 +169,42 @@ describe('mvpRows', () => {
     expect(rows).toHaveLength(0);
   });
 });
+
+import { playerTotals } from './playerStats.js';
+
+describe('playerTotals', () => {
+  it('returns zeros for a player with no matches', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+
+    const totals = await playerTotals(db, 1, null);
+
+    expect(totals).toEqual({ gamesPlayed: 0, goals: 0, mvps: 0 });
+  });
+
+  it('combines all three aggregations for one player', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedPlayer(db, { id: 2, displayName: 'Bea' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    await seedConfirmed(db, { gameId: 1, userId: 1 });
+    await seedGoals(db, { gameId: 1, userId: 1, goals: 3 });
+    await seedMvpVote(db, { gameId: 1, voterId: 2, voteeId: 1 });
+
+    const totals = await playerTotals(db, 1, null);
+
+    expect(totals).toEqual({ gamesPlayed: 1, goals: 3, mvps: 1 });
+  });
+
+  it('respects the season window', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-06-10' });
+    await seedConfirmed(db, { gameId: 1, userId: 1 });
+    await seedGoals(db, { gameId: 1, userId: 1, goals: 3 });
+
+    const totals = await playerTotals(db, 1, { startDate: '2026-01-01', endDate: '2026-02-01' });
+
+    expect(totals).toEqual({ gamesPlayed: 0, goals: 0, mvps: 0 });
+  });
+});

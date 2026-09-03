@@ -123,3 +123,25 @@ export async function mvpRows(
     .groupBy(sql`mvp_games.mvp_winner`)
     .orderBy(desc(sql`mvp_count`));
 }
+
+export interface PlayerTotals {
+  gamesPlayed: number;
+  goals: number;
+  mvps: number;
+}
+
+export async function playerTotals(
+  database: Database,
+  userId: number,
+  season: SeasonWindow
+): Promise<PlayerTotals> {
+  const [played] = await gamesPlayedRows(database, season, userId);
+  const [scored] = await goalsRows(database, season, userId);
+  const [mvp] = await mvpRows(database, season, userId);
+
+  return {
+    gamesPlayed: Number(played?.count ?? 0),
+    goals: Number(scored?.totalGoals ?? 0),
+    mvps: Number(mvp?.mvpCount ?? 0),
+  };
+}
