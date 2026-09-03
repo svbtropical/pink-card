@@ -19,6 +19,18 @@ export interface ManagedUser {
   role: Role;
 }
 
+export interface RosterPlayer {
+  id: number;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface PlayerStats {
+  gamesPlayed: number;
+  goals: number;
+  mvps: number;
+}
+
 export interface Game {
   id: number;
   createdBy: number;
@@ -505,6 +517,13 @@ export const api = {
     apiFetch<WipeResult>('/admin/mock/wipe', {
       method: 'POST',
     }),
+
+  // Players
+  getRoster: () =>
+    apiFetch<RosterPlayer[]>('/players'),
+
+  getPlayerStats: (userId: number, season: string = 'all') =>
+    apiFetch<PlayerStats>(`/players/${userId}/stats?season=${encodeURIComponent(season)}`),
 
   // Sanctions
   getMySanctions: () =>
