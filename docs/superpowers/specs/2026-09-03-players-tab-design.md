@@ -105,11 +105,40 @@ The badge data comes from the existing admin-gated `GET /sanctions/admin/overvie
 already returns per-player sanction and ban state. Like the role merge above, the list
 page requests it only when the viewer is an admin.
 
+## Empty State
+
+No matches have been played in production yet, so every player's stats are empty at
+launch. The public tier therefore ships showing nothing, and the empty state is the first
+thing most users will see rather than an edge case.
+
+The stats section renders a single explanatory line ("aún no hay partidos jugados") when a
+player has no completed games, not a grid of zeros. The season selector is hidden entirely
+when no season has any completed games, since selecting between empty seasons is noise.
+
+The admin and owner tiers are useful immediately, which is why the page is still worth
+building now: sanctions and promotion carry it until match data exists.
+
+## Data Safety
+
+This work performs no destructive database operations.
+
+- No migration is generated; `drizzle-kit generate` reports no schema change.
+- The only write to `users` in the whole design is `make-owner` setting `role` on one row.
+- Removing `/admin/sanctions` and `/admin/users` deletes frontend page files only.
+- `services/playerStats.ts` and both new endpoints are read-only.
+
+User accounts are never deleted, merged, or rewritten.
+
 ## Testing
 
 The existing `rankings.test.ts` mocks the database **by response order**, so its 6 tests
 assert wiring, not SQL correctness. A refactor that subtly changed an aggregation would
 pass them.
+
+Because production has no match data yet, this is the lowest-risk moment to do the
+extraction: a subtle aggregation error corrupts nothing and no one is reading the
+leaderboards. It also means fixtures are the *only* source of truth for correctness --
+there is no real data to sanity-check the numbers against.
 
 Therefore `services/playerStats.ts` is tested against a **real in-memory SQLite database**
 (`file::memory:` via `@libsql/client`) seeded with known fixtures. This is the first test
