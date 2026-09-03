@@ -130,6 +130,7 @@ export async function seedGame(
     date: opts.date,
     location: 'Test Pitch',
     format: '5v5',
+    category: 'training',
     maxPlayers: 12,
     status: opts.status,
   });
