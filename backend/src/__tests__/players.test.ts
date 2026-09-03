@@ -4,12 +4,16 @@ import express, { Request, Response, NextFunction } from 'express';
 
 let mockDbResponses: any[][] = [];
 let responseIndex = 0;
+let capturedSelectArg: any = null;
 
 vi.mock('../db/index.js', () => {
   const handler: ProxyHandler<any> = {
     get(_target, prop) {
       if (prop === 'then') return undefined;
-      return () => {
+      return (...args: any[]) => {
+        if (prop === 'select' && args.length > 0) {
+          capturedSelectArg = args[0];
+        }
         const innerHandler: ProxyHandler<any> = {
           get(_t, innerProp) {
             if (innerProp === 'then') {
@@ -56,6 +60,7 @@ describe('Players routes', () => {
   beforeEach(() => {
     mockDbResponses = [];
     responseIndex = 0;
+    capturedSelectArg = null;
   });
 
   function appFor(user: Partial<Express.User> | null) {
@@ -87,6 +92,12 @@ describe('Players routes', () => {
 
       expect(res.body[0]).not.toHaveProperty('technique');
       expect(res.body[0]).not.toHaveProperty('email');
+
+      // Bind directly to the production select list, not just the JSON
+      // response, so an over-broad `select()` call is caught even if the
+      // mock's canned data happens to omit the leaked column.
+      expect(capturedSelectArg).toBeTruthy();
+      expect(Object.keys(capturedSelectArg).sort()).toEqual(['avatarUrl', 'displayName', 'id']);
     });
 
     it('returns 401 when unauthenticated', async () => {
