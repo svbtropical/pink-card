@@ -17,6 +17,10 @@
   let loading = $state(true);
   let statsLoading = $state(true);
   let promoting = $state(false);
+  // Whether this player has EVER played, independent of the currently
+  // selected season. Drives the season selector's visibility so picking a
+  // season the player sat out doesn't make the selector unmount itself.
+  let hasEverPlayed = $state(false);
 
   let hasPlayed = $derived(stats !== null && stats.gamesPlayed > 0);
 
@@ -41,6 +45,13 @@
       } catch {
         // Non-fatal: promote controls stay hidden.
       }
+    }
+
+    try {
+      const allTimeStats = await api.getPlayerStats(id, 'all');
+      hasEverPlayed = allTimeStats.gamesPlayed > 0;
+    } catch {
+      hasEverPlayed = false;
     }
 
     loading = false;
@@ -148,7 +159,7 @@
       <section class="mb-6">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">Estadísticas</h3>
-          {#if !statsLoading && hasPlayed && seasons.length > 0}
+          {#if hasEverPlayed && seasons.length > 0}
             <select
               value={season}
               onchange={(e) => (season = (e.currentTarget as HTMLSelectElement).value)}

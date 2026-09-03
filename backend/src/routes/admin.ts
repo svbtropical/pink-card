@@ -29,6 +29,13 @@ adminRouter.post('/promote/:userId', isAuthenticated, isOwner, async (req: Reque
       return res.status(404).json({ message: 'User not found' });
     }
 
+    // Owners are never promotable to plain admin -- otherwise the owner could
+    // be permanently demoted, and nobody would be left who can grant or
+    // revoke admin.
+    if (targetUser.role === 'owner') {
+      return res.status(400).json({ message: 'The owner cannot be demoted' });
+    }
+
     if (targetUser.role === 'admin') {
       return res.status(400).json({ message: 'User is already an admin' });
     }

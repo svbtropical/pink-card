@@ -92,6 +92,15 @@ describe('Owner-only admin management', () => {
 
       expect(res.status).toBe(200);
     });
+
+    it('refuses to promote an owner, so the owner cannot be silently demoted to admin', async () => {
+      mockDbResponses = [[{ id: 1, displayName: 'Owner', role: 'owner' }], []];
+
+      const res = await request(appFor(ownerUser)).post('/api/admin/promote/1');
+
+      expect(res.status).toBe(400);
+      expect(dbCalls.some((c) => c.method === 'update')).toBe(false);
+    });
   });
 
   describe('POST /api/admin/demote/:userId', () => {

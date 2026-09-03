@@ -123,7 +123,8 @@ building now: sanctions and promotion carry it until match data exists.
 This work performs no destructive database operations.
 
 - No migration is generated; `drizzle-kit generate` reports no schema change.
-- The only write to `users` in the whole design is `make-owner` setting `role` on one row.
+- The only write to `users` in the whole design is `make-owner` setting `role` and
+  `emailVerified` on one row.
 - Removing `/admin/sanctions` and `/admin/users` deletes frontend page files only.
 - `services/playerStats.ts` and both new endpoints are read-only.
 
