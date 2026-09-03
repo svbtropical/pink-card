@@ -55,3 +55,25 @@ export async function seedConfirmed(
     status: 'confirmed',
   });
 }
+
+export async function seedGoals(
+  db: TestDatabase,
+  opts: { gameId: number; userId: number; goals: number }
+): Promise<void> {
+  await db.insert(schema.playerGoals).values({
+    gameId: opts.gameId,
+    userId: opts.userId,
+    goals: opts.goals,
+  });
+}
+
+export async function seedMvpVote(
+  db: TestDatabase,
+  opts: { gameId: number; voterId: number; voteeId: number }
+): Promise<void> {
+  await db.insert(schema.mvpVotes).values({
+    gameId: opts.gameId,
+    voterId: opts.voterId,
+    voteeId: opts.voteeId,
+  });
+}

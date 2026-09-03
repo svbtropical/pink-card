@@ -74,3 +74,98 @@ describe('gamesPlayedRows', () => {
     expect(Number(rows[0].count)).toBe(1);
   });
 });
+
+import { goalsRows, mvpRows } from './playerStats.js';
+import { seedGoals, seedMvpVote } from '../__tests__/helpers/testDb.js';
+
+describe('goalsRows', () => {
+  it('sums goals across games for each player', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    await seedGame(db, { id: 2, status: 'completed', date: '2026-01-20' });
+    await seedGoals(db, { gameId: 1, userId: 1, goals: 2 });
+    await seedGoals(db, { gameId: 2, userId: 1, goals: 3 });
+
+    const rows = await goalsRows(db, null);
+
+    expect(Number(rows[0].totalGoals)).toBe(5);
+  });
+
+  it('restricts to one player when userId is given', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedPlayer(db, { id: 2, displayName: 'Bea' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    await seedGoals(db, { gameId: 1, userId: 1, goals: 2 });
+    await seedGoals(db, { gameId: 1, userId: 2, goals: 7 });
+
+    const rows = await goalsRows(db, null, 2);
+
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].totalGoals)).toBe(7);
+  });
+
+  it('excludes goals from games outside the season window', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    await seedGame(db, { id: 2, status: 'completed', date: '2026-06-10' });
+    await seedGoals(db, { gameId: 1, userId: 1, goals: 2 });
+    await seedGoals(db, { gameId: 2, userId: 1, goals: 3 });
+
+    const rows = await goalsRows(db, { startDate: '2026-01-01', endDate: '2026-02-01' });
+
+    expect(Number(rows[0].totalGoals)).toBe(2);
+  });
+});
+
+describe('mvpRows', () => {
+  it('counts only the vote winner of each game', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedPlayer(db, { id: 2, displayName: 'Bea' });
+    await seedPlayer(db, { id: 3, displayName: 'Cris' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    // Ana gets 2 votes, Bea gets 1 -- only Ana counts.
+    await seedMvpVote(db, { gameId: 1, voterId: 2, voteeId: 1 });
+    await seedMvpVote(db, { gameId: 1, voterId: 3, voteeId: 1 });
+    await seedMvpVote(db, { gameId: 1, voterId: 1, voteeId: 2 });
+
+    const rows = await mvpRows(db, null);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].userId).toBe(1);
+    expect(Number(rows[0].mvpCount)).toBe(1);
+  });
+
+  it('counts both players when a game ties', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedPlayer(db, { id: 2, displayName: 'Bea' });
+    await seedPlayer(db, { id: 3, displayName: 'Cris' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    await seedMvpVote(db, { gameId: 1, voterId: 3, voteeId: 1 });
+    await seedMvpVote(db, { gameId: 1, voterId: 1, voteeId: 2 });
+
+    const rows = await mvpRows(db, null);
+
+    expect(rows).toHaveLength(2);
+  });
+
+  it('restricts to one player without breaking the winner calculation', async () => {
+    const { db } = await createTestDb();
+    await seedPlayer(db, { id: 1, displayName: 'Ana' });
+    await seedPlayer(db, { id: 2, displayName: 'Bea' });
+    await seedPlayer(db, { id: 3, displayName: 'Cris' });
+    await seedGame(db, { id: 1, status: 'completed', date: '2026-01-10' });
+    // Bea loses this game 2-1; filtering by Bea must return no rows, not a win.
+    await seedMvpVote(db, { gameId: 1, voterId: 2, voteeId: 1 });
+    await seedMvpVote(db, { gameId: 1, voterId: 3, voteeId: 1 });
+    await seedMvpVote(db, { gameId: 1, voterId: 1, voteeId: 2 });
+
+    const rows = await mvpRows(db, null, 2);
+
+    expect(rows).toHaveLength(0);
+  });
+});
