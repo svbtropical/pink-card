@@ -52,6 +52,12 @@
   // Reload whenever the component is pointed at a different player.
   $effect(() => {
     userId;
+    issueLevel = 'small';
+    issueReason = '';
+    issueExpulsion = false;
+    issuing = false;
+    deleteTargetId = null;
+    liftTargetId = null;
     load();
   });
 
