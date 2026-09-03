@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { db } from '../db/index.js';
 import { games, gamePlayers, users } from '../db/schema.js';
 import { eq, and } from 'drizzle-orm';
-import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
+import { isAuthenticated, isAdmin, isVerified, hasAdminAccess } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { generateRandomTeams, generateBalancedTeams } from '../services/teams.js';
 import { computeGlobalRating } from '../lib/rating.js';
@@ -212,7 +212,7 @@ teamsRouter.get('/:id/teams', isAuthenticated, isVerified, async (req: Request, 
       return res.status(404).json({ message: 'Game not found' });
     }
 
-    const isAdminUser = req.user?.role === 'admin';
+    const isAdminUser = hasAdminAccess(req.user?.role);
 
     // Get team A players
     const teamAPlayers = await db

@@ -71,6 +71,12 @@ const playerUser: Partial<Express.User> = {
   googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
 };
 
+const ownerUser: Partial<Express.User> = {
+  id: 3, email: 'owner@test.com', displayName: 'Owner User',
+  role: 'owner', emailVerified: true, passwordHash: null,
+  googleId: null, avatarUrl: null, createdAt: new Date().toISOString(),
+};
+
 describe('Team Generation Algorithms', () => {
   let generateRandomTeams: any;
   let generateBalancedTeams: any;
@@ -275,6 +281,34 @@ describe('Team Generation Endpoints', () => {
       .send({ mode: 'random' });
 
     expect(res.status).toBe(403);
+  });
+
+  it('GET /api/games/:id/teams exposes ratings to owner users', async () => {
+    mockDbResponses = [
+      [{ id: 1, status: 'upcoming', format: '5v5', maxPlayers: 12 }], // game
+      [{ userId: 10, displayName: 'A1', avatarUrl: null, team: 'A', technique: 4, stamina: 3, positioning: 2 }],
+      [{ userId: 11, displayName: 'B1', avatarUrl: null, team: 'B', technique: 1, stamina: 1, positioning: 1 }],
+    ];
+
+    const res = await request(appFor(ownerUser)).get('/api/games/1/teams');
+
+    expect(res.status).toBe(200);
+    expect(res.body.teamA[0].technique).toBe(4);
+    expect(res.body.teamA[0].globalRating).toBeDefined();
+  });
+
+  it('GET /api/games/:id/teams hides ratings from player users', async () => {
+    mockDbResponses = [
+      [{ id: 1, status: 'upcoming', format: '5v5', maxPlayers: 12 }], // game
+      [{ userId: 10, displayName: 'A1', avatarUrl: null, team: 'A', technique: 4, stamina: 3, positioning: 2 }],
+      [{ userId: 11, displayName: 'B1', avatarUrl: null, team: 'B', technique: 1, stamina: 1, positioning: 1 }],
+    ];
+
+    const res = await request(appFor(playerUser)).get('/api/games/1/teams');
+
+    expect(res.status).toBe(200);
+    expect(res.body.teamA[0].technique).toBeUndefined();
+    expect(res.body.teamA[0].globalRating).toBeUndefined();
   });
 
   it('non-admin gets 403 on swap endpoint', async () => {

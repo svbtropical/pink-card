@@ -99,6 +99,15 @@
             Valoraciones
           </a>
 
+          {#if authStore.isOwner}
+            <a
+              href="/admin/users"
+              class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/users') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            >
+              Administradores
+            </a>
+          {/if}
+
           <a
             href="/admin/mock"
             class="px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors {isActive('/admin/mock') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'}"
@@ -212,6 +221,16 @@
           >
             Valoraciones
           </a>
+
+          {#if authStore.isOwner}
+            <a
+              href="/admin/users"
+              onclick={() => mobileMenuOpen = false}
+              class="block px-3 py-2 text-sm font-medium rounded-md {isActive('/admin/users') ? 'bg-blush-50 dark:bg-blush-900 text-blush-700 dark:text-blush-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}"
+            >
+              Administradores
+            </a>
+          {/if}
 
           <a
             href="/admin/mock"

@@ -3,15 +3,15 @@ import { z } from 'zod';
 import { db } from '../db/index.js';
 import { users, games, gamePlayers } from '../db/schema.js';
 import { eq, and, count, sql, asc } from 'drizzle-orm';
-import { isAuthenticated, isAdmin } from '../middleware/auth.js';
+import { isAuthenticated, isAdmin, isOwner } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate } from '../services/sse.js';
 import { computeGlobalRating } from '../lib/rating.js';
 
 export const adminRouter = Router();
 
-// POST /promote/:userId -- admin only
-adminRouter.post('/promote/:userId', isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+// POST /promote/:userId -- owner only
+adminRouter.post('/promote/:userId', isAuthenticated, isOwner, async (req: Request, res: Response) => {
   try {
     const userId = parseInt(req.params.userId as string, 10);
 
@@ -42,6 +42,66 @@ adminRouter.post('/promote/:userId', isAuthenticated, isAdmin, async (req: Reque
   } catch (err) {
     console.error('Promotion error:', err);
     res.status(500).json({ message: 'Promotion failed' });
+  }
+});
+
+// POST /demote/:userId -- owner only
+adminRouter.post('/demote/:userId', isAuthenticated, isOwner, async (req: Request, res: Response) => {
+  try {
+    const userId = parseInt(req.params.userId as string, 10);
+
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: 'Invalid user ID' });
+    }
+
+    const [targetUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (!targetUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Owners are never demotable -- otherwise the last owner could be removed
+    // and nobody would be left who can grant admin.
+    if (targetUser.role === 'owner') {
+      return res.status(400).json({ message: 'The owner cannot be demoted' });
+    }
+
+    if (targetUser.role === 'player') {
+      return res.status(400).json({ message: 'User is not an admin' });
+    }
+
+    await db
+      .update(users)
+      .set({ role: 'player' })
+      .where(eq(users.id, userId));
+
+    res.json({ message: `Admin revoked from ${targetUser.displayName}` });
+  } catch (err) {
+    console.error('Demotion error:', err);
+    res.status(500).json({ message: 'Demotion failed' });
+  }
+});
+
+// GET /users -- owner only; drives the admin-management UI
+adminRouter.get('/users', isAuthenticated, isOwner, async (_req: Request, res: Response) => {
+  try {
+    const allUsers = await db
+      .select({
+        id: users.id,
+        displayName: users.displayName,
+        email: users.email,
+        role: users.role,
+      })
+      .from(users)
+      .orderBy(asc(users.displayName));
+
+    res.json(allUsers);
+  } catch (err) {
+    console.error('Error fetching users:', err);
+    res.status(500).json({ message: 'Failed to fetch users' });
   }
 });
 

@@ -1,3 +1,5 @@
+import type { Role } from '$lib/auth/roles';
+
 const BASE = '/api';
 
 export interface User {
@@ -5,9 +7,16 @@ export interface User {
   email: string;
   displayName: string;
   avatarUrl: string | null;
-  role: 'player' | 'admin';
+  role: Role;
   emailVerified: boolean;
   googleId: string | null;
+}
+
+export interface ManagedUser {
+  id: number;
+  displayName: string;
+  email: string;
+  role: Role;
 }
 
 export interface Game {
@@ -465,6 +474,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ userId }),
     }),
+
+  // Admin management (owner only)
+  getManagedUsers: () =>
+    apiFetch<ManagedUser[]>('/admin/users'),
+
+  promoteUser: (userId: number) =>
+    apiFetch<{ message: string }>(`/admin/promote/${userId}`, { method: 'POST' }),
+
+  demoteUser: (userId: number) =>
+    apiFetch<{ message: string }>(`/admin/demote/${userId}`, { method: 'POST' }),
 
   // Ratings (admin)
   getRatings: () =>
