@@ -1,4 +1,5 @@
 import { api, type User } from '$lib/api/client';
+import { hasAdminAccess, isOwnerRole } from '$lib/auth/roles';
 
 let user = $state<User | null>(null);
 let loading = $state(true);
@@ -10,7 +11,8 @@ export const authStore = {
   get loading() { return loading; },
   get initialized() { return initialized; },
   get error() { return error; },
-  get isAdmin() { return user?.role === 'admin'; },
+  get isAdmin() { return hasAdminAccess(user?.role); },
+  get isOwner() { return isOwnerRole(user?.role); },
   get isVerified() { return user?.emailVerified === true || user?.googleId != null; },
 
   async checkSession() {

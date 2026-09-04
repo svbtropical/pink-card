@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Request, Response, NextFunction } from 'express';
-import { isAuthenticated, isAdmin, isVerified } from '../middleware/auth.js';
+import { isAuthenticated, isAdmin, isOwner, isVerified } from '../middleware/auth.js';
 
 function mockReqResNext(overrides: Partial<Request> = {}) {
   const req = {
@@ -54,6 +54,53 @@ describe('isAdmin middleware', () => {
       user: { id: 1, role: 'admin' } as any,
     });
     isAdmin(req, res, next);
+    expect(next).toHaveBeenCalled();
+  });
+
+  it('calls next for owner users, who outrank admins', () => {
+    const { req, res, next } = mockReqResNext({
+      isAuthenticated: vi.fn().mockReturnValue(true) as any,
+      user: { id: 1, role: 'owner' } as any,
+    });
+    isAdmin(req, res, next);
+    expect(next).toHaveBeenCalled();
+  });
+});
+
+describe('isOwner middleware', () => {
+  it('returns 403 for admin users, who may not grant admin', () => {
+    const { req, res, next } = mockReqResNext({
+      isAuthenticated: vi.fn().mockReturnValue(true) as any,
+      user: { id: 1, role: 'admin' } as any,
+    });
+    isOwner(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('returns 403 for player users', () => {
+    const { req, res, next } = mockReqResNext({
+      isAuthenticated: vi.fn().mockReturnValue(true) as any,
+      user: { id: 1, role: 'player' } as any,
+    });
+    isOwner(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('returns 403 for unauthenticated requests', () => {
+    const { req, res, next } = mockReqResNext();
+    isOwner(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('calls next for owner users', () => {
+    const { req, res, next } = mockReqResNext({
+      isAuthenticated: vi.fn().mockReturnValue(true) as any,
+      user: { id: 1, role: 'owner' } as any,
+    });
+    isOwner(req, res, next);
     expect(next).toHaveBeenCalled();
   });
 });

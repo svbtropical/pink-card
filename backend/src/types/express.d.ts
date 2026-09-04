@@ -11,7 +11,7 @@ declare global {
       googleId: string | null;
       displayName: string;
       avatarUrl: string | null;
-      role: 'player' | 'admin';
+      role: 'player' | 'admin' | 'owner';
       emailVerified: boolean;
       createdAt: string;
     }

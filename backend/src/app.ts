@@ -19,6 +19,7 @@ import { scheduleRouter } from './routes/schedule.js';
 import { teamsRouter } from './routes/teams.js';
 import { mockRouter } from './routes/mock.js';
 import { sanctionsRouter } from './routes/sanctions.js';
+import { playersRouter } from './routes/players.js';
 import { isAuthenticated } from './middleware/auth.js';
 
 const app = express();
@@ -103,6 +104,9 @@ app.use('/api/games', teamsRouter);
 
 // Rankings and season routes
 app.use('/api', rankingsRouter);
+
+// Player roster + per-player stats routes
+app.use('/api/players', playersRouter);
 
 // Schedule routes (recurring game schedule)
 app.use('/api/schedule', isAuthenticated, scheduleRouter);

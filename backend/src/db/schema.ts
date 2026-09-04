@@ -9,7 +9,7 @@ export const users = sqliteTable('users', {
   googleId: text('google_id').unique(),
   displayName: text('display_name').notNull(),
   avatarUrl: text('avatar_url'),
-  role: text('role', { enum: ['player', 'admin'] }).notNull().default('player'),
+  role: text('role', { enum: ['player', 'admin', 'owner'] }).notNull().default('player'),
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   emailNotifications: integer('email_notifications', { mode: 'boolean' }).notNull().default(true),
   technique: integer('technique').notNull().default(3),
