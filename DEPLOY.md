@@ -26,8 +26,8 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
 
-No git needed on the Pi — your **laptop** pushes the code (step 3). Just confirm
-you can SSH in over Tailscale: `ssh <user>@<pi-name>`.
+The Pi has **git** and pulls the code itself (step 3). Make sure you can SSH in
+and that the Pi can reach GitHub.
 
 ---
 
@@ -48,22 +48,28 @@ Email and Google are optional (see steps 6–7).
 
 ---
 
-## 3. First deploy (from your laptop)
+## 3. First deploy (on the Pi)
 
-From the repo on your **laptop** (not the Pi):
+Push your work to GitHub from the laptop, then clone and build **on the Pi**:
 
 ```bash
-./deploy.sh <user>@<pi-name>        # e.g. ./deploy.sh pi@raspberrypi
+git clone https://github.com/svbtropical/pink-card.git ~/pink-card
+cd ~/pink-card
+( cd frontend && npm ci --include=dev && npm run build )
+( cd backend  && npm ci --include=dev && npm run build )
 ```
 
-This streams your working copy to the Pi over SSH (no git on the Pi), then runs
-`npm ci` + build for frontend and backend **on the Pi** (native modules compile
-there), migrates the DB, and restarts the service. Your laptop's `.env` and the
-Pi's database are never sent, so the Pi keeps its own config/data.
+The build runs on the Pi because `argon2` and `@libsql/client` are native
+modules that must match the Pi's CPU.
 
-On the very first run it stops and tells you to create `backend/.env` (step 2)
-and install the service (step 4) — do those on the Pi, then run
-`./deploy.sh <user>@<pi>` from the laptop again.
+`backend/.env` and `backend/data/` are gitignored, so they live only on the Pi
+and survive every pull — the Pi keeps its own config and database. Create the
+`.env` now (step 2) and install the service (step 4), then migrate and start:
+
+```bash
+cd ~/pink-card/backend && npm run db:migrate
+sudo systemctl restart pinkcard
+```
 
 ---
 
@@ -185,6 +191,25 @@ node dist/scripts/make-admin.js you@email.com
 Starting from a **fresh DB** means only real accounts exist — none of the dev
 test accounts come along.
 
+### Becoming the owner
+
+There is a third role above `admin`: **`owner`**. Only the owner can grant or
+revoke admin — which matters because admins can see player ratings. Promote
+yourself once:
+
+```bash
+cd ~/pink-card/backend
+node dist/scripts/make-owner.js you@email.com
+```
+
+**Run this only AFTER deploying a build that understands the `owner` role.**
+Older builds compare `role === 'admin'` exactly, so an `owner` row against old
+code locks you out of every admin page until you deploy the new build or set the
+column back to `'admin'`. The same applies in reverse if you ever roll back.
+
+Until it runs, nobody is owner and admin cannot be granted from anywhere in the
+app.
+
 ---
 
 ## 7. Optional: email + Google sign-in
@@ -227,16 +252,31 @@ crontab -e
 
 ---
 
-## 9. Updating later (from your laptop)
+## 9. Updating later
 
-From your laptop, one command re-syncs your working copy and rebuilds on the Pi:
+Push from the laptop, pull on the Pi:
 
 ```bash
-./deploy.sh <user>@<pi-name>
+# on your laptop
+git push origin main
+
+# on the Pi
+cd ~/pink-card
+git pull
+( cd frontend && npm ci --include=dev && npm run build )
+( cd backend  && npm ci --include=dev && npm run build && npm run db:migrate )
+sudo systemctl restart pinkcard
+sudo systemctl status pinkcard      # confirm "active (running)"
 ```
 
-That's the whole loop: edit → one command → live. (Push to GitHub too if you
-want history — but the deploy doesn't depend on git being on the Pi.)
+`restart` is enough — no need to stop and start separately. `npm ci` is only
+strictly needed when dependencies changed, but it is cheap and safest to leave in.
+
+Check the logs if anything looks off: `journalctl -u pinkcard -f`.
+
+> **Legacy:** `deploy.sh` and `deploy/remote-build.sh` implement an older
+> Tailscale rsync-from-the-laptop flow that predates having git on the Pi. They
+> are no longer the deploy path described here.
 
 ---
 
