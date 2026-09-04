@@ -497,6 +497,14 @@ export const api = {
   demoteUser: (userId: number) =>
     apiFetch<{ message: string }>(`/admin/demote/${userId}`, { method: 'POST' }),
 
+  // Owner only. Returns which action was taken: 'deleted' when the row was
+  // removed outright, 'anonymized' when match history forced it to be kept.
+  deleteUser: (userId: number, reason: string) =>
+    apiFetch<{ method: 'deleted' | 'anonymized'; message: string }>(`/admin/users/${userId}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ reason }),
+    }),
+
   // Ratings (admin)
   getRatings: () =>
     apiFetch<RatingPlayer[]>('/admin/ratings'),

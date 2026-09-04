@@ -5,6 +5,7 @@
   import SanctionManager from '$lib/components/SanctionManager.svelte';
   import Avatar from '$lib/components/Avatar.svelte';
   import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
   const userId = $derived(parseInt($page.params.id ?? '', 10));
@@ -107,6 +108,27 @@
       showToast('No se pudo dar acceso de admin', 'error');
     } finally {
       promoting = false;
+    }
+  }
+
+  let deleteReason = $state('');
+  let confirmingDelete = $state(false);
+  let deleting = $state(false);
+
+  async function confirmDelete() {
+    if (!deleteReason.trim()) {
+      showToast('Escribe un motivo', 'error');
+      return;
+    }
+    deleting = true;
+    try {
+      const result = await api.deleteUser(userId, deleteReason.trim());
+      showToast(result.message, 'success');
+      goto('/players');
+    } catch {
+      showToast('No se pudo eliminar la cuenta', 'error');
+      deleting = false;
+      confirmingDelete = false;
     }
   }
 
@@ -230,7 +252,60 @@
             </button>
           {/if}
         </section>
+
+        <section class="pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-bold text-red-700 dark:text-red-400 mb-1">Eliminar cuenta</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            Si el jugador ya ha jugado partidos, su cuenta se anonimiza para conservar
+            el historial. Si no, se borra por completo. En ambos casos desaparece de la lista.
+          </p>
+          <textarea
+            bind:value={deleteReason}
+            rows="2"
+            placeholder="Motivo (obligatorio)..."
+            class="w-full mb-3 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-red-400 focus:border-red-400"
+          ></textarea>
+          <button
+            type="button"
+            disabled={deleting || !deleteReason.trim()}
+            onclick={() => confirmingDelete = true}
+            class="px-3 py-1.5 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
+          >
+            Eliminar cuenta
+          </button>
+        </section>
       {/if}
     {/if}
   </div>
 </div>
+
+{#if confirmingDelete && player}
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg p-4 max-w-sm w-full">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+        ¿Eliminar a {player.displayName}?
+      </h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Esta acción no se puede deshacer.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button
+          type="button"
+          disabled={deleting}
+          onclick={() => confirmingDelete = false}
+          class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-gray-300 disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          disabled={deleting}
+          onclick={confirmDelete}
+          class="px-3 py-1.5 rounded-lg text-sm bg-red-600 text-white disabled:opacity-50"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
