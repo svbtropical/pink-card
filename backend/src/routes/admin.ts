@@ -6,6 +6,7 @@ import { eq, and, count, sql, asc } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isOwner } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate } from '../services/sse.js';
+import { deleteAccount } from '../services/accountDeletion.js';
 import { computeGlobalRating } from '../lib/rating.js';
 
 export const adminRouter = Router();
@@ -91,6 +92,54 @@ adminRouter.post('/demote/:userId', isAuthenticated, isOwner, async (req: Reques
     res.status(500).json({ message: 'Demotion failed' });
   }
 });
+
+// DELETE /users/:userId -- owner only. Destructive, hence the required reason
+// and the narrower gate: admins manage sanctions, only the owner removes people.
+const deleteAccountSchema = z.object({
+  reason: z.string().trim().min(1, 'Se requiere un motivo').max(500),
+});
+
+adminRouter.delete(
+  '/users/:userId',
+  isAuthenticated,
+  isOwner,
+  validate(deleteAccountSchema),
+  async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId as string, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+
+      const result = await deleteAccount(db, {
+        userId,
+        deletedBy: req.user!.id,
+        reason: req.body.reason,
+      });
+
+      if (!result.ok) {
+        const messages = {
+          not_found: 'User not found',
+          self: 'You cannot delete your own account',
+          owner: 'The owner cannot be deleted',
+        } as const;
+        return res
+          .status(result.code === 'not_found' ? 404 : 400)
+          .json({ message: messages[result.code] });
+      }
+
+      res.json({
+        method: result.method,
+        message: result.method === 'deleted'
+          ? 'Cuenta eliminada'
+          : 'Cuenta anonimizada (conserva el historial de partidos)',
+      });
+    } catch (err) {
+      console.error('Account deletion error:', err);
+      res.status(500).json({ message: 'Account deletion failed' });
+    }
+  }
+);
 
 // GET /users -- owner only; drives the admin-management UI
 adminRouter.get('/users', isAuthenticated, isOwner, async (_req: Request, res: Response) => {

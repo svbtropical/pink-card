@@ -159,3 +159,26 @@ export const bans = sqliteTable('bans', {
   createdBy: integer('created_by').references(() => users.id), // null = system accumulation ban
   createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
 });
+
+// Account Deletions -- audit trail for owner-initiated account removal.
+//
+// `deletedUserId` deliberately carries NO foreign key: when the account had no
+// history the users row is genuinely gone, and a FK would either block the
+// delete or erase the audit record along with it. The name and email snapshots
+// exist for the same reason -- they are the only surviving record of who the
+// account belonged to.
+//
+// `method` records what actually happened:
+//   deleted    -> the users row was removed outright (no history to preserve)
+//   anonymized -> the row was kept but stripped, because match history
+//                 (games, goals, MVP votes) referenced it
+export const accountDeletions = sqliteTable('account_deletions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deletedUserId: integer('deleted_user_id').notNull(),
+  displayName: text('display_name').notNull(),
+  email: text('email').notNull(),
+  method: text('method', { enum: ['deleted', 'anonymized'] }).notNull(),
+  reason: text('reason').notNull(),
+  deletedBy: integer('deleted_by').notNull().references(() => users.id),
+  createdAt: text('created_at').notNull().default(sql`(datetime('now'))`),
+});

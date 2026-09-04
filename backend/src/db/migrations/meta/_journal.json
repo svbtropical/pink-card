@@ -22,6 +22,13 @@
       "when": 1784906288587,
       "tag": "0002_eager_grey_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1788519571707,
+      "tag": "0003_solid_emma_frost",
+      "breakpoints": true
     }
   ]
 }

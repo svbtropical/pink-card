@@ -148,6 +148,46 @@ describe('Owner-only admin management', () => {
     });
   });
 
+  describe('DELETE /api/admin/users/:userId', () => {
+    it('returns 403 for admins, who may not delete accounts', async () => {
+      mockDbResponses = [[{ id: 5, displayName: 'Target', role: 'player' }], []];
+
+      const res = await request(appFor(adminUser))
+        .delete('/api/admin/users/5')
+        .send({ reason: 'cuenta duplicada' });
+
+      expect(res.status).toBe(403);
+    });
+
+    it('returns 400 when no reason is given', async () => {
+      mockDbResponses = [[{ id: 5, displayName: 'Target', role: 'player' }], []];
+
+      const res = await request(appFor(ownerUser))
+        .delete('/api/admin/users/5')
+        .send({});
+
+      expect(res.status).toBe(400);
+    });
+
+    it('returns 400 when the reason is only whitespace', async () => {
+      mockDbResponses = [[{ id: 5, displayName: 'Target', role: 'player' }], []];
+
+      const res = await request(appFor(ownerUser))
+        .delete('/api/admin/users/5')
+        .send({ reason: '   ' });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('returns 400 for a non-numeric user id', async () => {
+      const res = await request(appFor(ownerUser))
+        .delete('/api/admin/users/abc')
+        .send({ reason: 'cuenta duplicada' });
+
+      expect(res.status).toBe(400);
+    });
+  });
+
   describe('GET /api/admin/users', () => {
     it('returns id, displayName, email and role for the owner', async () => {
       mockDbResponses = [[
