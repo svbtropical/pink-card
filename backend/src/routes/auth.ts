@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import passport from 'passport';
 import argon2 from 'argon2';
+import { normalizeEmail, emailMatches } from '../lib/email.js';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { users, games, gamePlayers } from '../db/schema.js';
@@ -42,13 +43,17 @@ const resetPasswordSchema = z.object({
 // POST /register
 authRouter.post('/register', validate(registerSchema), async (req: Request, res: Response) => {
   try {
-    const { email, password, displayName, inviteToken } = req.body;
+    const { password, displayName, inviteToken } = req.body;
+    // Stored and compared in canonical form so that a difference in casing
+    // cannot produce a second account for the same person.
+    const email = normalizeEmail(req.body.email);
 
-    // Check if email already exists
+    // Check if email already exists (case-insensitively -- rows created before
+    // normalization may be stored in any casing)
     const [existingUser] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email));
+      .where(emailMatches(email));
 
     if (existingUser) {
       return res.status(409).json({ message: 'Email already registered' });
@@ -176,12 +181,12 @@ authRouter.post('/verify-email', validate(verifyEmailSchema), async (req: Reques
 // POST /resend-verification
 authRouter.post('/resend-verification', validate(requestResetSchema), async (req: Request, res: Response) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email));
+      .where(emailMatches(email));
 
     if (user && !user.emailVerified) {
       const token = await createToken(user.id, 'email_verification');
@@ -199,13 +204,13 @@ authRouter.post('/resend-verification', validate(requestResetSchema), async (req
 // POST /request-reset
 authRouter.post('/request-reset', validate(requestResetSchema), async (req: Request, res: Response) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Always return 200 to not leak whether email exists
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email));
+      .where(emailMatches(email));
 
     if (user) {
       const resetToken = await createToken(user.id, 'password_reset');

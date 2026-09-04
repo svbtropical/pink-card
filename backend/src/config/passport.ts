@@ -1,6 +1,7 @@
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as LocalStrategy } from 'passport-local';
 import argon2 from 'argon2';
+import { normalizeEmail, emailMatches } from '../lib/email.js';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
 import { eq, count } from 'drizzle-orm';
@@ -57,12 +58,14 @@ export function configurePassport(passport: PassportStatic): void {
             return done(null, existingUser);
           }
 
-          // Look up by email to link accounts
+          // Look up by email to link accounts. Case-insensitive on purpose: an
+          // exact-match miss here silently creates a SECOND account for someone
+          // who registered the same address with different capitalisation.
           if (email) {
             [existingUser] = await db
               .select()
               .from(users)
-              .where(eq(users.email, email));
+              .where(emailMatches(email));
 
             if (existingUser) {
               // Link Google account to existing user
@@ -89,7 +92,7 @@ export function configurePassport(passport: PassportStatic): void {
           const [newUser] = await db
             .insert(users)
             .values({
-              email: email || `google-${googleId}@noemail.local`,
+              email: normalizeEmail(email || `google-${googleId}@noemail.local`),
               googleId,
               displayName,
               // Gravatar first; Google photo as the fallback.
@@ -115,7 +118,7 @@ export function configurePassport(passport: PassportStatic): void {
         const [user] = await db
           .select()
           .from(users)
-          .where(eq(users.email, email));
+          .where(emailMatches(email));
 
         if (!user || !user.passwordHash) {
           return done(null, false, { message: 'Invalid email or password' });
