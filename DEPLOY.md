@@ -41,7 +41,9 @@ nano backend/.env
 Minimum to fill in:
 - `SESSION_SECRET` — `openssl rand -hex 32`
 - `NODE_ENV=production`, `PORT=3000`
-- `DATABASE_PATH=./data/pinkcard.db` (fresh, empty DB — do **not** copy your dev DB)
+- `DATABASE_PATH=./data/partio.db` (fresh, empty DB — do **not** copy your dev DB).
+  This is also the default in `backend/src/config/env.ts`, so leaving it unset gives
+  you the same path.
 - `FRONTEND_URL=https://<pi-name>.<your-tailnet>.ts.net` (your Tailscale URL — see step 5)
 
 Email and Google are optional (see steps 6–7).

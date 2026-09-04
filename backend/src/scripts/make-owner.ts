@@ -11,7 +11,7 @@
  */
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { emailMatches } from '../lib/email.js';
 
 async function main() {
   const email = process.argv[2];
@@ -23,7 +23,7 @@ async function main() {
   const [updated] = await db
     .update(users)
     .set({ role: 'owner', emailVerified: true })
-    .where(eq(users.email, email))
+    .where(emailMatches(email))
     .returning();
 
   if (!updated) {
