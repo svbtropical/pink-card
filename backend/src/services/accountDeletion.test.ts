@@ -9,7 +9,7 @@ import {
   seedGoals,
   type TestDatabase,
 } from '../__tests__/helpers/testDb.js';
-import { users, accountDeletions } from '../db/schema.js';
+import { users, accountDeletions, verificationTokens } from '../db/schema.js';
 
 async function seedWithRole(
   db: TestDatabase,
@@ -52,6 +52,43 @@ describe('deleteAccount', () => {
       expect(audit.method).toBe('deleted');
       expect(audit.reason).toBe('cuenta duplicada');
       expect(audit.deletedBy).toBe(1);
+    });
+  });
+
+  describe('an account whose only references are throwaway tokens', () => {
+    it('still deletes outright -- a signup token is not history', async () => {
+      const { db } = await createTestDb();
+      await seedWithRole(db, { id: 1, displayName: 'Owner', role: 'owner' });
+      await seedPlayer(db, { id: 5, displayName: 'Duplicate' });
+      await db.insert(verificationTokens).values({
+        userId: 5,
+        token: 'leftover-signup-token',
+        type: 'email_verification',
+        expiresAt: '2026-01-01',
+      });
+
+      const result = await deleteAccount(db, { userId: 5, deletedBy: 1, reason: 'cuenta duplicada' });
+
+      expect(result).toEqual({ ok: true, method: 'deleted' });
+      expect(await db.select().from(users).where(eq(users.id, 5))).toHaveLength(0);
+      // the token goes with it
+      expect(await db.select().from(verificationTokens)).toHaveLength(0);
+    });
+
+    it('does not touch tokens belonging to other users', async () => {
+      const { db } = await createTestDb();
+      await seedWithRole(db, { id: 1, displayName: 'Owner', role: 'owner' });
+      await seedPlayer(db, { id: 5, displayName: 'Duplicate' });
+      await seedPlayer(db, { id: 6, displayName: 'Someone else' });
+      await db.insert(verificationTokens).values({
+        userId: 6, token: 'other-users-token', type: 'password_reset', expiresAt: '2026-01-01',
+      });
+
+      await deleteAccount(db, { userId: 5, deletedBy: 1, reason: 'x' });
+
+      const left = await db.select().from(verificationTokens);
+      expect(left).toHaveLength(1);
+      expect(left[0].userId).toBe(6);
     });
   });
 

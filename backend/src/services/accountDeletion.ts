@@ -1,7 +1,7 @@
 import { eq, and, inArray } from 'drizzle-orm';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import * as schema from '../db/schema.js';
-import { users, games, gamePlayers, accountDeletions } from '../db/schema.js';
+import { users, games, gamePlayers, verificationTokens, accountDeletions } from '../db/schema.js';
 
 export type Database = LibSQLDatabase<typeof schema>;
 
@@ -66,6 +66,13 @@ export async function deleteAccount(
   // Captured before either branch destroys them -- the audit row is the only
   // surviving record of who this account belonged to.
   const snapshot = { displayName: target.displayName, email: target.email };
+
+  // Throwaway rows first. A leftover signup or password-reset token is enough
+  // for RESTRICT to fire, which would otherwise strand an untouched duplicate
+  // account as a permanent "Jugador eliminado" over nothing. These are
+  // short-lived credentials for an account that is going away either way, so
+  // they are cleared on both paths.
+  await database.delete(verificationTokens).where(eq(verificationTokens.userId, userId));
 
   let method: 'deleted' | 'anonymized';
   try {
