@@ -11,7 +11,7 @@
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
   import { teamsOutOfSync } from '$lib/teams/sync';
   import { buildTeamsMessage, formatTeamsDate } from '$lib/share/teamsText';
-  import { shareText } from '$lib/share/shareText';
+  import { whatsappShareUrl } from '$lib/share/whatsapp';
   import { teamLabel } from '$lib/teams/names';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
@@ -38,7 +38,6 @@
   // Which of the two views is showing once teams exist. Teams by default --
   // the roster is the view you switch to in order to fix the line-up.
   let rosterView = $state<'teams' | 'list'>('teams');
-  let sharingTeams = $state(false);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -57,6 +56,21 @@
   let hasTeams = $derived(teams && teams.teamA.length > 0);
   let teamAName = $derived(teamLabel(game?.captainHomeName, 'A'));
   let teamBName = $derived(teamLabel(game?.captainAwayName, 'B'));
+  let shareUrl = $derived.by(() => {
+    if (!game || !teams) return null;
+    return whatsappShareUrl(
+      buildTeamsMessage({
+        categoryLabel: formatCategory(game.category),
+        dateLabel: formatTeamsDate(game.date),
+        location: game.location,
+        format: game.format,
+        teamAName,
+        teamBName,
+        teamA: teams.teamA.map((p) => p.displayName),
+        teamB: teams.teamB.map((p) => p.displayName),
+      })
+    );
+  });
   let teamsStale = $derived(
     teams ? teamsOutOfSync(game?.confirmedPlayers.length ?? 0, teams.teamA.length, teams.teamB.length) : false
   );
@@ -106,32 +120,6 @@
       showToast(e instanceof Error ? e.message : 'Error al agregar jugador', 'error');
     } finally {
       addingPlayerId = null;
-    }
-  }
-
-  async function handleShareTeams() {
-    if (!game || !teams) return;
-    sharingTeams = true;
-    try {
-      const message = buildTeamsMessage({
-        categoryLabel: formatCategory(game.category),
-        dateLabel: formatTeamsDate(game.date),
-        location: game.location,
-        format: game.format,
-        teamAName,
-        teamBName,
-        teamA: teams.teamA.map((p) => p.displayName),
-        teamB: teams.teamB.map((p) => p.displayName),
-      });
-
-      const outcome = await shareText(message);
-      if (outcome === 'copied') {
-        showToast('Equipos copiados, pégalos en el grupo', 'success');
-      } else if (outcome === 'unavailable') {
-        showToast('No se pudo compartir en este navegador', 'error');
-      }
-    } finally {
-      sharingTeams = false;
     }
   }
 
@@ -578,18 +566,21 @@
           {/if}
         {/if}
 
-        <!-- Share the line-up (anyone -- not just admins post it to the group) -->
-        {#if hasTeams && game.status === 'upcoming'}
-          <button
-            onclick={handleShareTeams}
-            disabled={sharingTeams}
-            class="w-full mb-3 py-2 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+        <!-- Share the line-up (anyone -- not just admins post it to the group).
+             A plain link, not a button: navigator.share hung indefinitely on
+             Chrome for Windows, leaving the button disabled and doing nothing. -->
+        {#if hasTeams && game.status === 'upcoming' && shareUrl}
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full mb-3 py-2 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium rounded-lg border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors"
           >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M8 7l4-4 4 4"/>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884a9.82 9.82 0 016.988 2.896 9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449A11.82 11.82 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.88 11.88 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 00-3.48-8.413"/>
             </svg>
-            Compartir equipos
-          </button>
+            Compartir por WhatsApp
+          </a>
         {/if}
 
         <!-- Teams or Roster section -->
