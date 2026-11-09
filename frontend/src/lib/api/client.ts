@@ -487,6 +487,11 @@ export const api = {
       body: JSON.stringify({ userId }),
     }),
 
+  removePlayerFromGame: (gameId: number, userId: number) =>
+    apiFetch<{ message: string; displayName: string | null }>(`/admin/games/${gameId}/players/${userId}`, {
+      method: 'DELETE',
+    }),
+
   // Admin management (owner only)
   getManagedUsers: () =>
     apiFetch<ManagedUser[]>('/admin/users'),

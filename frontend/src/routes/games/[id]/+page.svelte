@@ -29,6 +29,8 @@
   let allPlayers = $state<{ id: number; displayName: string; avatarUrl: string | null }[]>([]);
   let addPlayerSearch = $state('');
   let addingPlayerId = $state<number | null>(null);
+  let playerToRemove = $state<{ id: number; displayName: string } | null>(null);
+  let removingPlayerId = $state<number | null>(null);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -91,6 +93,22 @@
       showToast(e instanceof Error ? e.message : 'Error al agregar jugador', 'error');
     } finally {
       addingPlayerId = null;
+    }
+  }
+
+  async function handleRemovePlayer() {
+    if (!playerToRemove) return;
+    const player = playerToRemove;
+    playerToRemove = null;
+    removingPlayerId = player.id;
+    try {
+      await api.removePlayerFromGame(gameId, player.id);
+      showToast(`${player.displayName} ya no está en el partido`, 'success');
+      await refreshGameData();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Error al quitar jugador', 'error');
+    } finally {
+      removingPlayerId = null;
     }
   }
 
@@ -502,6 +520,9 @@
               confirmed={game.confirmedPlayers}
               waitlisted={game.waitlistedPlayers}
               maxPlayers={game.maxPlayers}
+              isAdmin={authStore.isAdmin && game.status === 'upcoming'}
+              onRemove={(player) => playerToRemove = player}
+              removingId={removingPlayerId}
             />
           </div>
         {/if}
@@ -558,6 +579,34 @@
             </button>
           {/each}
         {/if}
+      </div>
+    </div>
+  </div>
+{/if}
+
+<!-- Remove player confirmation (admin) -->
+{#if playerToRemove}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl dark:shadow-gray-900/20 p-6 mx-4 max-w-sm w-full">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+        ¿Quitar a {playerToRemove.displayName}?
+      </h3>
+      <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Se liberará su lugar y el primero de la lista de espera pasará a confirmado. Se le avisará por email.
+      </p>
+      <div class="flex gap-3">
+        <button
+          onclick={() => playerToRemove = null}
+          class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick={handleRemovePlayer}
+          class="flex-1 py-1.5 sm:py-2 bg-red-600 dark:bg-red-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition-colors"
+        >
+          Sí, quitar
+        </button>
       </div>
     </div>
   </div>
