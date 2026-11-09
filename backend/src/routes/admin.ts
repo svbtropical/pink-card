@@ -6,6 +6,14 @@ import { eq, and, count, sql, asc } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isOwner } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate } from '../services/sse.js';
+import { removePlayerFromGame } from '../services/rosterRemoval.js';
+import { getMinPlayers } from './games.js';
+import {
+  debounceNotification,
+  notifyRemovedFromGame,
+  notifyThresholdDropped,
+  notifyWaitlistPromotion,
+} from '../services/notifications.js';
 import { deleteAccount } from '../services/accountDeletion.js';
 import { computeGlobalRating } from '../lib/rating.js';
 
@@ -360,5 +368,62 @@ adminRouter.post('/games/:id/add-player', isAuthenticated, isAdmin, validate(add
   } catch (err) {
     console.error('Error adding player to game:', err);
     res.status(500).json({ message: 'Failed to add player' });
+  }
+});
+
+// DELETE /api/admin/games/:id/players/:userId -- take a player off a game
+// (admin only). The mirror of add-player: an admin who adds the wrong person
+// has to be able to undo it, otherwise they sit on a slot nobody else can take.
+adminRouter.delete('/games/:id/players/:userId', isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const gameId = parseInt(req.params.id as string, 10);
+    const userId = parseInt(req.params.userId as string, 10);
+    if (isNaN(gameId) || isNaN(userId)) {
+      return res.status(400).json({ message: 'Invalid game or user ID' });
+    }
+
+    const [game] = await db.select().from(games).where(eq(games.id, gameId));
+    if (!game || game.status !== 'upcoming') {
+      return res.status(400).json({ message: 'Game not available' });
+    }
+
+    const [user] = await db
+      .select({ displayName: users.displayName })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    const result = await removePlayerFromGame(db, gameId, userId);
+
+    if (!result.found) {
+      return res.status(404).json({ message: 'Player is not in this game' });
+    }
+
+    broadcastRosterUpdate(gameId, { action: 'leave', userId });
+
+    await notifyRemovedFromGame(gameId, userId);
+
+    if (result.wasConfirmed) {
+      const minPlayers = getMinPlayers(result.gameFormat);
+      const newConfirmed = result.promotedUserId
+        ? result.prevConfirmedCount
+        : result.prevConfirmedCount - 1;
+
+      if (result.prevConfirmedCount >= minPlayers && newConfirmed < minPlayers) {
+        debounceNotification(`threshold-dropped:${gameId}`, 30000, () =>
+          notifyThresholdDropped(gameId, userId)
+        );
+      }
+
+      if (result.promotedUserId) {
+        debounceNotification(`promotion:${gameId}:${result.promotedUserId}`, 30000, () =>
+          notifyWaitlistPromotion(gameId, result.promotedUserId!)
+        );
+      }
+    }
+
+    res.json({ message: 'Player removed', displayName: user?.displayName ?? null });
+  } catch (err) {
+    console.error('Error removing player from game:', err);
+    res.status(500).json({ message: 'Failed to remove player' });
   }
 });

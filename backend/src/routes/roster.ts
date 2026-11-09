@@ -2,13 +2,14 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { db } from '../db/index.js';
 import { games, gamePlayers, users } from '../db/schema.js';
-import { eq, and, count, sql, asc, desc } from 'drizzle-orm';
+import { eq, and, count, sql, asc } from 'drizzle-orm';
 import { isAuthenticated, isVerified } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { broadcastRosterUpdate, sseHandler } from '../services/sse.js';
 import { getMinPlayers } from './games.js';
 import { debounceNotification, notifyThresholdReached, notifyThresholdDropped, notifyWaitlistPromotion } from '../services/notifications.js';
 import { getStatus } from '../services/sanctionsService.js';
+import { removePlayerFromGame } from '../services/rosterRemoval.js';
 
 // --- Schemas ---
 
@@ -149,101 +150,7 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
 
     const userId = req.user!.id;
 
-    const txResult = await db.transaction(async (tx) => {
-      // Find the player's entry
-      const [entry] = await tx
-        .select()
-        .from(gamePlayers)
-        .where(
-          and(
-            eq(gamePlayers.gameId, gameId),
-            eq(gamePlayers.userId, userId)
-          )
-        );
-
-      if (!entry) {
-        return { found: false as const };
-      }
-
-      // Get game format for threshold calculation
-      const [game] = await tx
-        .select()
-        .from(games)
-        .where(eq(games.id, gameId));
-
-      // Count confirmed before deletion
-      const [{ confirmedCount }] = await tx
-        .select({ confirmedCount: count() })
-        .from(gamePlayers)
-        .where(
-          and(
-            eq(gamePlayers.gameId, gameId),
-            eq(gamePlayers.status, 'confirmed')
-          )
-        );
-
-      const prevConfirmedCount = Number(confirmedCount);
-
-      // Delete the entry
-      await tx
-        .delete(gamePlayers)
-        .where(eq(gamePlayers.id, entry.id));
-
-      let promotedUserId: number | null = null;
-
-      // If the player was confirmed, auto-promote from waitlist
-      if (entry.status === 'confirmed') {
-        // Find first waitlisted player (lowest position)
-        const [firstWaitlisted] = await tx
-          .select()
-          .from(gamePlayers)
-          .where(
-            and(
-              eq(gamePlayers.gameId, gameId),
-              eq(gamePlayers.status, 'waitlisted')
-            )
-          )
-          .orderBy(asc(gamePlayers.waitlistPosition))
-          .limit(1);
-
-        if (firstWaitlisted) {
-          promotedUserId = firstWaitlisted.userId;
-
-          // Promote to confirmed
-          await tx
-            .update(gamePlayers)
-            .set({ status: 'confirmed', waitlistPosition: null })
-            .where(eq(gamePlayers.id, firstWaitlisted.id));
-
-          // Re-number remaining waitlist positions
-          const remainingWaitlisted = await tx
-            .select()
-            .from(gamePlayers)
-            .where(
-              and(
-                eq(gamePlayers.gameId, gameId),
-                eq(gamePlayers.status, 'waitlisted')
-              )
-            )
-            .orderBy(asc(gamePlayers.waitlistPosition));
-
-          for (let i = 0; i < remainingWaitlisted.length; i++) {
-            await tx
-              .update(gamePlayers)
-              .set({ waitlistPosition: i + 1 })
-              .where(eq(gamePlayers.id, remainingWaitlisted[i].id));
-          }
-        }
-      }
-
-      return {
-        found: true as const,
-        wasConfirmed: entry.status === 'confirmed',
-        prevConfirmedCount,
-        promotedUserId,
-        gameFormat: game?.format || '5v5',
-      };
-    });
+    const txResult = await removePlayerFromGame(db, gameId, userId);
 
     // Broadcast roster update
     broadcastRosterUpdate(gameId, { action: 'leave', userId });
@@ -253,7 +160,7 @@ rosterRouter.delete('/:id/leave', isAuthenticated, isVerified, async (req: Reque
       const minPlayers = getMinPlayers(txResult.gameFormat);
       // New confirmed count: -1 for leaving, +1 if someone promoted
       const newConfirmed = txResult.promotedUserId
-        ? txResult.prevConfirmedCount - 1 + 1
+        ? txResult.prevConfirmedCount
         : txResult.prevConfirmedCount - 1;
 
       if (txResult.prevConfirmedCount >= minPlayers && newConfirmed < minPlayers) {

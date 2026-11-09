@@ -142,6 +142,16 @@ export function buildWaitlistPromotionHtml(game: GameForEmail, unsubscribeToken:
   `);
 }
 
+export function buildRemovedFromGameHtml(game: GameForEmail, unsubscribeToken: string): string {
+  return emailWrapper(`
+    <h2>Te han quitado del ${categoryLabel(game.category)}</h2>
+    <p>Un administrador te ha quitado de la lista. Si ha sido un error, puedes volver a apuntarte desde la app.</p>
+    ${gameDetailsBlock(game)}
+    ${ctaButton(game.id)}
+    ${unsubscribeFooter(unsubscribeToken)}
+  `);
+}
+
 // --- Single send helper ---
 
 // Used by notifications.ts for one-off sends (e.g. waitlist promotion)
