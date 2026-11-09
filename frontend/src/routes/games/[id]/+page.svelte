@@ -12,6 +12,7 @@
   import { teamsOutOfSync } from '$lib/teams/sync';
   import { buildTeamsMessage, formatTeamsDate } from '$lib/share/teamsText';
   import { shareText } from '$lib/share/shareText';
+  import { teamLabel } from '$lib/teams/names';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
@@ -54,6 +55,8 @@
   let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
   let ballBringerIds = $derived(new Set(game ? game.confirmedPlayers.filter(p => p.bringingBall).map(p => p.id) : []));
   let hasTeams = $derived(teams && teams.teamA.length > 0);
+  let teamAName = $derived(teamLabel(game?.captainHomeName, 'A'));
+  let teamBName = $derived(teamLabel(game?.captainAwayName, 'B'));
   let teamsStale = $derived(
     teams ? teamsOutOfSync(game?.confirmedPlayers.length ?? 0, teams.teamA.length, teams.teamB.length) : false
   );
@@ -118,10 +121,8 @@
         dateLabel: formatTeamsDate(game.date),
         location: game.location,
         format: game.format,
-        // Captains are never assigned anywhere in the app yet, so these stay
-        // generic -- they will pick up real names once that works.
-        teamAName: 'Equipo A',
-        teamBName: 'Equipo B',
+        teamAName,
+        teamBName,
         teamA: teams.teamA.map((p) => p.displayName),
         teamB: teams.teamB.map((p) => p.displayName),
         ballBringers,
@@ -601,6 +602,8 @@
             isAdmin={authStore.isAdmin}
             gameId={game.id}
             onSwap={authStore.isAdmin ? handleSwap : undefined}
+            {teamAName}
+            {teamBName}
           />
         {:else}
           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">

@@ -9,6 +9,8 @@
     isAdmin = false,
     gameId,
     onSwap,
+    teamAName = 'Equipo A',
+    teamBName = 'Equipo B',
   }: {
     teamA: TeamPlayer[];
     teamB: TeamPlayer[];
@@ -16,6 +18,9 @@
     isAdmin?: boolean;
     gameId: number;
     onSwap?: (playerIdA: number, playerIdB: number) => void;
+    /** Named after the side's captain when the game has one. */
+    teamAName?: string;
+    teamBName?: string;
   } = $props();
 
   let selectedId = $state<number | null>(null);
@@ -53,7 +58,7 @@
   <div class="grid grid-cols-2 gap-3">
     <!-- Equipo A -->
     <div>
-      <h4 class="text-xs sm:text-sm font-semibold text-blush-700 dark:text-blush-400 mb-2 text-center">Equipo A</h4>
+      <h4 class="text-xs sm:text-sm font-semibold text-blush-700 dark:text-blush-400 mb-2 text-center">{teamAName}</h4>
       <div class="space-y-1.5">
         {#each teamA as player}
           <button
@@ -77,7 +82,7 @@
 
     <!-- Equipo B -->
     <div>
-      <h4 class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-2 text-center">Equipo B</h4>
+      <h4 class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-2 text-center">{teamBName}</h4>
       <div class="space-y-1.5">
         {#each teamB as player}
           <button

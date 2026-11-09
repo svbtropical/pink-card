@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api, type GameDetail } from '$lib/api/client';
   import { showToast } from '$lib/components/Toast.svelte';
+  import { teamLabel } from '$lib/teams/names';
 
   let { game, onScoreUpdated }: {
     game: GameDetail;
@@ -60,12 +61,12 @@
     {#if game.category === 'training' && game.captainHomeName}
       <div class="flex items-center justify-center gap-3 py-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
         <div class="text-center">
-          <span class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Equipo {game.captainHomeName}</span>
+          <span class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{teamLabel(game.captainHomeName, 'A')}</span>
           <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{game.scoreHome}</span>
         </div>
         <span class="text-lg text-gray-400 dark:text-gray-500">-</span>
         <div class="text-center">
-          <span class="block text-xs font-medium text-red-600 dark:text-red-400 mb-1">Equipo {game.captainAwayName}</span>
+          <span class="block text-xs font-medium text-red-600 dark:text-red-400 mb-1">{teamLabel(game.captainAwayName, 'B')}</span>
           <span class="text-3xl font-bold text-gray-900 dark:text-gray-100">{game.scoreAway}</span>
         </div>
       </div>
@@ -90,7 +91,7 @@
   {:else}
     <div class="flex items-center justify-center gap-3">
       <div class="text-center">
-        <label for="score-home" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">{game.category === 'training' ? (game.captainHomeName ? `Equipo ${game.captainHomeName}` : 'Equipo A') : 'Local'}</label>
+        <label for="score-home" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">{game.category === 'training' ? teamLabel(game.captainHomeName, 'A') : 'Local'}</label>
         <input
           id="score-home"
           type="number"
@@ -102,7 +103,7 @@
       </div>
       <span class="text-lg text-gray-400 dark:text-gray-500 mt-5">-</span>
       <div class="text-center">
-        <label for="score-away" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">{game.category === 'training' ? (game.captainAwayName ? `Equipo ${game.captainAwayName}` : 'Equipo B') : 'Visitante'}</label>
+        <label for="score-away" class="block text-xs text-gray-500 dark:text-gray-400 mb-1">{game.category === 'training' ? teamLabel(game.captainAwayName, 'B') : 'Visitante'}</label>
         <input
           id="score-away"
           type="number"
