@@ -93,11 +93,12 @@ describe('buildTeamsMessage', () => {
 
   it('closes with a link to the game when there is one', () => {
     const msg = buildTeamsMessage({ ...base, gameUrl: 'https://pinkcard/games/9' });
-    expect(msg.trimEnd().endsWith('👉 https://pinkcard/games/9')).toBe(true);
+    const lines = msg.trimEnd().split('\n');
+    expect(lines[lines.length - 1]).toBe('https://pinkcard/games/9');
   });
 
   it('leaves the link out when there is none', () => {
-    expect(buildTeamsMessage(base)).not.toContain('👉');
+    expect(buildTeamsMessage(base)).not.toContain('http');
   });
 
   it('keeps a team heading even when a side is empty', () => {

@@ -15,7 +15,6 @@ const CLOCK = '🕐';
 const PIN = '📍';
 const BULLET = '•';
 const MIDDOT = '·';
-const POINT = '👉';
 
 // The two sides are told apart on the pitch by kit. A circle each carries
 // that without a wordy label eating the heading.
@@ -86,7 +85,9 @@ export function buildTeamsMessage(input: TeamsMessageInput): string {
     `${PIN} ${input.location} ${MIDDOT} ${input.format}`,
   ].join('\n');
 
-  const footer = [ballLine(input.ballBringers), input.gameUrl ? `${POINT} ${input.gameUrl}` : null]
+  // The URL sits alone on its line with nothing before it: clients are
+  // fussier about auto-linking one that follows an emoji.
+  const footer = [ballLine(input.ballBringers), input.gameUrl]
     .filter(Boolean)
     .join('\n');
 
