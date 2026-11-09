@@ -279,18 +279,9 @@ describe('captains', () => {
     expect(captains.away).toBe(4);
   });
 
-  it('follow the sides after a swap', async () => {
+  it('keep the untouched side and redraw only the one a swap broke', async () => {
     await seedUser(1, 'Admin');
-    await seedUser(2, 'Star A');
-    await seedUser(3, 'Rest A');
-    await seedUser(4, 'Star B');
-    await seedUser(5, 'Rest B');
-    await db.update(users).set({ technique: 5, stamina: 5, positioning: 5 }).where(eq(users.id, 2));
-    await db.update(users).set({ technique: 1, stamina: 1, positioning: 1 }).where(eq(users.id, 3));
-    await db.update(users).set({ technique: 4, stamina: 4, positioning: 4 }).where(eq(users.id, 4));
-    // 5 must out-rate 3, otherwise the tie-break decides and the assertion
-    // below would be asserting an arbitrary winner.
-    await db.update(users).set({ technique: 2, stamina: 2, positioning: 2 }).where(eq(users.id, 5));
+    for (let id = 2; id <= 5; id++) await seedUser(id, `P${id}`);
     await seedGame(1);
     await db.insert(gamePlayers).values({ gameId: 1, userId: 2, status: 'confirmed', team: 'A' });
     await db.insert(gamePlayers).values({ gameId: 1, userId: 3, status: 'confirmed', team: 'A' });
@@ -298,14 +289,14 @@ describe('captains', () => {
     await db.insert(gamePlayers).values({ gameId: 1, userId: 5, status: 'confirmed', team: 'B' });
     await db.update(games).set({ captainHomeId: 2, captainAwayId: 4 }).where(eq(games.id, 1));
 
-    // Move the captain of A over to B.
+    // Move the captain of A over to B. B's captain is untouched by this.
     await request(appFor(adminUser))
       .post('/api/games/1/teams/swap')
       .send({ playerIdA: 2, playerIdB: 5 });
 
     const captains = await captainsOfGame(1);
-    expect(captains.home).toBe(5);
-    expect(captains.away).toBe(2);
+    expect(captains.away).toBe(4);
+    expect([3, 5]).toContain(captains.home);
   });
 
   it('are left alone on a roster with no teams', async () => {

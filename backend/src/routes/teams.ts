@@ -6,7 +6,7 @@ import { eq, and } from 'drizzle-orm';
 import { isAuthenticated, isAdmin, isVerified, hasAdminAccess } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { generateRandomTeams, generateBalancedTeams } from '../services/teams.js';
-import { recomputeCaptains } from '../services/captains.js';
+import { assignCaptains, repairCaptains } from '../services/captains.js';
 import { computeGlobalRating } from '../lib/rating.js';
 
 // --- Schemas ---
@@ -115,8 +115,8 @@ teamsRouter.post('/:id/teams', isAdmin, isVerified, validate(generateTeamsSchema
         );
     }
 
-    // Teams are named after their captain, so a fresh split needs fresh ones.
-    await recomputeCaptains(db, gameId);
+    // Teams are named after their captain, so a fresh split draws fresh ones.
+    await assignCaptains(db, gameId);
 
     res.json({ teamA: teamAIds, teamB: teamBIds });
   } catch (error) {
@@ -192,8 +192,8 @@ teamsRouter.post('/:id/teams/swap', isAdmin, isVerified, validate(swapPlayersSch
       );
 
     // A swap can carry a captain to the other side, which would leave one
-    // side with two and the other with none.
-    await recomputeCaptains(db, gameId);
+    // side with two and the other with none. Only the broken side is redrawn.
+    await repairCaptains(db, gameId);
 
     res.json({ success: true });
   } catch (error) {

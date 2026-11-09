@@ -1,24 +1,34 @@
 import { describe, it, expect } from 'vitest';
-import { pickCaptain } from './teams.js';
+import { pickCaptain } from './captains.js';
 
-const p = (id: number, technique: number, stamina: number, positioning: number) =>
-  ({ id, technique, stamina, positioning });
+const p = (id: number) => ({ id });
 
 describe('pickCaptain', () => {
-  it('picks the highest rated player on the side', () => {
-    expect(pickCaptain([p(1, 3, 3, 3), p(2, 5, 5, 5), p(3, 4, 4, 4)])).toBe(2);
-  });
-
-  it('breaks ties by lowest id so repeat generation is stable', () => {
-    expect(pickCaptain([p(7, 5, 5, 5), p(3, 5, 5, 5), p(9, 5, 5, 5)])).toBe(3);
-  });
-
-  it('compares on the average, not on any single attribute', () => {
-    // id 1 has the best technique, id 2 the better overall player.
-    expect(pickCaptain([p(1, 5, 1, 1), p(2, 4, 4, 4)])).toBe(2);
-  });
-
   it('returns null for an empty side', () => {
     expect(pickCaptain([])).toBeNull();
+  });
+
+  it('returns the only player on a one-man side', () => {
+    expect(pickCaptain([p(4)])).toBe(4);
+  });
+
+  it('always returns someone who is actually on the side', () => {
+    const ids = [3, 7, 9, 12];
+    for (let i = 0; i < 50; i++) {
+      expect(ids).toContain(pickCaptain(ids.map(p)));
+    }
+  });
+
+  it('gives every player a turn rather than settling on one', () => {
+    const ids = [1, 2, 3, 4];
+    const seen = new Set<number | null>();
+    for (let i = 0; i < 200; i++) seen.add(pickCaptain(ids.map(p)));
+    expect(seen.size).toBe(ids.length);
+  });
+
+  it('takes its randomness from the generator it is given', () => {
+    // 0.0 lands on the first entry, just under 1.0 on the last.
+    expect(pickCaptain([p(10), p(20), p(30)], () => 0)).toBe(10);
+    expect(pickCaptain([p(10), p(20), p(30)], () => 0.999)).toBe(30);
   });
 });

@@ -2,7 +2,7 @@ import { and, asc, count, eq } from 'drizzle-orm';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import * as schema from '../db/schema.js';
 import { games, gamePlayers } from '../db/schema.js';
-import { recomputeCaptains } from './captains.js';
+import { repairCaptains } from './captains.js';
 
 export type Database = LibSQLDatabase<typeof schema>;
 
@@ -97,11 +97,10 @@ export async function removePlayerFromGame(
     };
   });
 
-  // Removing someone can orphan a captain, and promoting someone off the
-  // waitlist leaves them with no side. Both only matter once teams exist,
-  // which recomputeCaptains checks for itself.
+  // Removing someone can orphan a captain. Only that side is redrawn -- the
+  // other team keeps its name.
   if (result.found) {
-    await recomputeCaptains(database, gameId);
+    await repairCaptains(database, gameId);
   }
 
   return result;
