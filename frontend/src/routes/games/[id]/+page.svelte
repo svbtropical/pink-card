@@ -10,6 +10,8 @@
   import Avatar from '$lib/components/Avatar.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
   import { teamsOutOfSync } from '$lib/teams/sync';
+  import { buildTeamsMessage, formatTeamsDate } from '$lib/share/teamsText';
+  import { shareText } from '$lib/share/shareText';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
@@ -35,6 +37,7 @@
   // Which of the two views is showing once teams exist. Teams by default --
   // the roster is the view you switch to in order to fix the line-up.
   let rosterView = $state<'teams' | 'list'>('teams');
+  let sharingTeams = $state(false);
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -100,6 +103,38 @@
       showToast(e instanceof Error ? e.message : 'Error al agregar jugador', 'error');
     } finally {
       addingPlayerId = null;
+    }
+  }
+
+  async function handleShareTeams() {
+    if (!game || !teams) return;
+    sharingTeams = true;
+    try {
+      const ballBringers = game.confirmedPlayers
+        .filter((p) => p.bringingBall)
+        .map((p) => p.displayName);
+
+      const message = buildTeamsMessage({
+        dateLabel: formatTeamsDate(game.date),
+        location: game.location,
+        format: game.format,
+        // Captains are never assigned anywhere in the app yet, so these stay
+        // generic -- they will pick up real names once that works.
+        teamAName: 'Equipo A',
+        teamBName: 'Equipo B',
+        teamA: teams.teamA.map((p) => p.displayName),
+        teamB: teams.teamB.map((p) => p.displayName),
+        ballBringers,
+      });
+
+      const outcome = await shareText(message);
+      if (outcome === 'copied') {
+        showToast('Equipos copiados, pégalos en el grupo', 'success');
+      } else if (outcome === 'unavailable') {
+        showToast('No se pudo compartir en este navegador', 'error');
+      }
+    } finally {
+      sharingTeams = false;
     }
   }
 
@@ -541,6 +576,20 @@
               </p>
             </div>
           {/if}
+        {/if}
+
+        <!-- Share the line-up (anyone -- not just admins post it to the group) -->
+        {#if hasTeams && game.status === 'upcoming'}
+          <button
+            onclick={handleShareTeams}
+            disabled={sharingTeams}
+            class="w-full mb-3 py-2 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M8 7l4-4 4 4"/>
+            </svg>
+            Compartir equipos
+          </button>
         {/if}
 
         <!-- Teams or Roster section -->
