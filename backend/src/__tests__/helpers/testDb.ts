@@ -1,17 +1,26 @@
 import { createClient, type Client } from '@libsql/client';
 import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
+import { mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import * as schema from '../../db/schema.js';
 
 export type TestDatabase = LibSQLDatabase<typeof schema>;
 
 /**
- * A real SQLite database in memory with the production migrations applied.
+ * A real, throwaway SQLite database with the production migrations applied.
  * Unlike the proxy mocks used elsewhere in this suite, queries here actually
  * execute, so aggregation logic is genuinely verified.
+ *
+ * Backed by a temp file rather than ':memory:' because libsql opens a fresh
+ * connection for `db.transaction()`, and for an in-memory URL that connection
+ * is a brand-new empty database -- any code under test that uses a transaction
+ * would fail with "no such table".
  */
 export async function createTestDb(): Promise<{ db: TestDatabase; client: Client }> {
-  const client = createClient({ url: ':memory:' });
+  const dir = mkdtempSync(join(tmpdir(), 'pinkcard-test-'));
+  const client = createClient({ url: `file:${join(dir, 'test.db')}` });
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: './src/db/migrations' });
   return { db, client };
@@ -75,5 +84,17 @@ export async function seedMvpVote(
     gameId: opts.gameId,
     voterId: opts.voterId,
     voteeId: opts.voteeId,
+  });
+}
+
+export async function seedWaitlisted(
+  db: TestDatabase,
+  opts: { gameId: number; userId: number; position: number }
+): Promise<void> {
+  await db.insert(schema.gamePlayers).values({
+    gameId: opts.gameId,
+    userId: opts.userId,
+    status: 'waitlisted',
+    waitlistPosition: opts.position,
   });
 }
