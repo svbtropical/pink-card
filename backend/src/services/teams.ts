@@ -73,3 +73,22 @@ export function generateBalancedTeams(
 
   return [teamA, teamB];
 }
+
+/**
+ * The player a team gets named after: the highest rated on the side, with
+ * ties broken by lowest id so regenerating the same side keeps the same name.
+ */
+export function pickCaptain(players: RatedPlayer[]): number | null {
+  let best: RatedPlayer | null = null;
+  let bestRating = -Infinity;
+
+  for (const player of players) {
+    const rating = computeGlobalRating(player.technique, player.stamina, player.positioning);
+    if (rating > bestRating || (rating === bestRating && best !== null && player.id < best.id)) {
+      best = player;
+      bestRating = rating;
+    }
+  }
+
+  return best?.id ?? null;
+}

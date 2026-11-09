@@ -41,6 +41,7 @@ const { db } = await import('../db/index.js');
 const { users, games, gamePlayers } = await import('../db/schema.js');
 const { adminRouter } = await import('../routes/admin.js');
 const { rosterRouter } = await import('../routes/roster.js');
+const { teamsRouter } = await import('../routes/teams.js');
 
 function mockAuth(user: Partial<Express.User>) {
   return (req: Request, _res: Response, next: NextFunction) => {
@@ -66,6 +67,7 @@ function appFor(user: Partial<Express.User>) {
   testApp.use(mockAuth(user));
   testApp.use('/api/admin', adminRouter);
   testApp.use('/api/games', rosterRouter);
+  testApp.use('/api/games', teamsRouter);
   return testApp;
 }
 
@@ -225,5 +227,95 @@ describe('DELETE /api/games/:id/leave', () => {
 
     const rows = await db.select().from(gamePlayers).where(eq(gamePlayers.gameId, 1));
     expect(rows.map(r => r.userId)).toEqual([6]);
+  });
+});
+
+async function captainsOfGame(gameId: number) {
+  const [row] = await db
+    .select({ home: games.captainHomeId, away: games.captainAwayId })
+    .from(games)
+    .where(eq(games.id, gameId));
+  return row;
+}
+
+describe('captains', () => {
+  it('are assigned when teams are generated', async () => {
+    await seedUser(1, 'Admin');
+    for (let id = 2; id <= 5; id++) await seedUser(id, `P${id}`);
+    await seedGame(1);
+    for (let id = 2; id <= 5; id++) {
+      await db.insert(gamePlayers).values({ gameId: 1, userId: id, status: 'confirmed' });
+    }
+
+    const res = await request(appFor(adminUser)).post('/api/games/1/teams').send({ mode: 'balanced' });
+
+    expect(res.status).toBe(200);
+    const captains = await captainsOfGame(1);
+    expect(captains.home).not.toBeNull();
+    expect(captains.away).not.toBeNull();
+    expect(captains.home).not.toBe(captains.away);
+  });
+
+  it('never point at a player who is no longer in the game', async () => {
+    await seedUser(1, 'Admin');
+    // The strongest player on each side becomes its captain.
+    await seedUser(2, 'Star A');
+    await seedUser(3, 'Rest A');
+    await seedUser(4, 'Star B');
+    await seedUser(5, 'Rest B');
+    await db.update(users).set({ technique: 5, stamina: 5, positioning: 5 }).where(eq(users.id, 2));
+    await db.update(users).set({ technique: 5, stamina: 5, positioning: 5 }).where(eq(users.id, 4));
+    await seedGame(1);
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 2, status: 'confirmed', team: 'A' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 3, status: 'confirmed', team: 'A' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 4, status: 'confirmed', team: 'B' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 5, status: 'confirmed', team: 'B' });
+    await db.update(games).set({ captainHomeId: 2, captainAwayId: 4 }).where(eq(games.id, 1));
+
+    await request(appFor(adminUser)).delete('/api/admin/games/1/players/2');
+
+    const captains = await captainsOfGame(1);
+    expect(captains.home).toBe(3);
+    expect(captains.away).toBe(4);
+  });
+
+  it('follow the sides after a swap', async () => {
+    await seedUser(1, 'Admin');
+    await seedUser(2, 'Star A');
+    await seedUser(3, 'Rest A');
+    await seedUser(4, 'Star B');
+    await seedUser(5, 'Rest B');
+    await db.update(users).set({ technique: 5, stamina: 5, positioning: 5 }).where(eq(users.id, 2));
+    await db.update(users).set({ technique: 1, stamina: 1, positioning: 1 }).where(eq(users.id, 3));
+    await db.update(users).set({ technique: 4, stamina: 4, positioning: 4 }).where(eq(users.id, 4));
+    // 5 must out-rate 3, otherwise the tie-break decides and the assertion
+    // below would be asserting an arbitrary winner.
+    await db.update(users).set({ technique: 2, stamina: 2, positioning: 2 }).where(eq(users.id, 5));
+    await seedGame(1);
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 2, status: 'confirmed', team: 'A' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 3, status: 'confirmed', team: 'A' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 4, status: 'confirmed', team: 'B' });
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 5, status: 'confirmed', team: 'B' });
+    await db.update(games).set({ captainHomeId: 2, captainAwayId: 4 }).where(eq(games.id, 1));
+
+    // Move the captain of A over to B.
+    await request(appFor(adminUser))
+      .post('/api/games/1/teams/swap')
+      .send({ playerIdA: 2, playerIdB: 5 });
+
+    const captains = await captainsOfGame(1);
+    expect(captains.home).toBe(5);
+    expect(captains.away).toBe(2);
+  });
+
+  it('are left alone on a roster with no teams', async () => {
+    await seedUser(1, 'Admin');
+    await seedUser(2, 'Player');
+    await seedGame(1);
+    await db.insert(gamePlayers).values({ gameId: 1, userId: 2, status: 'confirmed' });
+
+    await request(appFor(adminUser)).delete('/api/admin/games/1/players/2');
+
+    expect(await captainsOfGame(1)).toEqual({ home: null, away: null });
   });
 });

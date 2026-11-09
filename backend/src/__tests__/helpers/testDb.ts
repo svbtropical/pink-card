@@ -28,13 +28,16 @@ export async function createTestDb(): Promise<{ db: TestDatabase; client: Client
 
 export async function seedPlayer(
   db: TestDatabase,
-  opts: { id: number; displayName: string }
+  opts: { id: number; displayName: string; technique?: number; stamina?: number; positioning?: number }
 ): Promise<void> {
   await db.insert(schema.users).values({
     id: opts.id,
     email: `player${opts.id}@test.local`,
     displayName: opts.displayName,
     emailVerified: true,
+    ...(opts.technique !== undefined ? { technique: opts.technique } : {}),
+    ...(opts.stamina !== undefined ? { stamina: opts.stamina } : {}),
+    ...(opts.positioning !== undefined ? { positioning: opts.positioning } : {}),
   });
 }
 
@@ -96,5 +99,17 @@ export async function seedWaitlisted(
     userId: opts.userId,
     status: 'waitlisted',
     waitlistPosition: opts.position,
+  });
+}
+
+export async function seedTeamPlayer(
+  db: TestDatabase,
+  opts: { gameId: number; userId: number; team: 'A' | 'B' }
+): Promise<void> {
+  await db.insert(schema.gamePlayers).values({
+    gameId: opts.gameId,
+    userId: opts.userId,
+    status: 'confirmed',
+    team: opts.team,
   });
 }
