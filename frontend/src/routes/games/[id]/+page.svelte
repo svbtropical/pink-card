@@ -113,11 +113,8 @@
     if (!game || !teams) return;
     sharingTeams = true;
     try {
-      const ballBringers = game.confirmedPlayers
-        .filter((p) => p.bringingBall)
-        .map((p) => p.displayName);
-
       const message = buildTeamsMessage({
+        categoryLabel: formatCategory(game.category),
         dateLabel: formatTeamsDate(game.date),
         location: game.location,
         format: game.format,
@@ -125,7 +122,6 @@
         teamBName,
         teamA: teams.teamA.map((p) => p.displayName),
         teamB: teams.teamB.map((p) => p.displayName),
-        ballBringers,
       });
 
       const outcome = await shareText(message);

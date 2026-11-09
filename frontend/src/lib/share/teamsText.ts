@@ -1,7 +1,15 @@
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
+const CLUB = 'GMadrid Fútbol Sala';
+
+/** The two sides are told apart on the pitch by kit, not by a letter. */
+const KIT_A = 'Camiseta Oscura';
+const KIT_B = 'Camiseta Clara';
+
 export interface TeamsMessageInput {
+  /** "Entrenamiento" or "Partido" -- whichever this game is. */
+  categoryLabel: string;
   dateLabel: string;
   location: string;
   format: string;
@@ -9,7 +17,6 @@ export interface TeamsMessageInput {
   teamBName: string;
   teamA: string[];
   teamB: string[];
-  ballBringers: string[];
 }
 
 /** "sáb 25 jul · 20:00" -- short enough to sit in a chat header line. */
@@ -17,10 +24,10 @@ export function formatTeamsDate(iso: string): string {
   return format(parseISO(iso), "EEE d MMM '·' HH:mm", { locale: es });
 }
 
-function teamBlock(name: string, emoji: string, players: string[]): string {
+function teamBlock(name: string, kit: string, players: string[]): string {
   // The heading stays even for an empty side, so a half-built line-up still
   // reads as a line-up rather than as a missing team.
-  return [`${emoji} ${name}`, ...players.map((p) => `• ${p}`)].join('\n');
+  return [`${name} - ${kit}`, ...players.map((p) => `• ${p}`)].join('\n');
 }
 
 /**
@@ -29,15 +36,9 @@ function teamBlock(name: string, emoji: string, players: string[]): string {
  * WhatsApp drops the text when a share carries a file alongside it.
  */
 export function buildTeamsMessage(input: TeamsMessageInput): string {
-  const sections = [
-    `⚽ EQUIPOS — ${input.dateLabel}\n${input.location} · ${input.format}`,
-    teamBlock(input.teamAName, '🔴', input.teamA),
-    teamBlock(input.teamBName, '⚪', input.teamB),
-  ];
-
-  if (input.ballBringers.length > 0) {
-    sections.push(`⚽ Balón: ${input.ballBringers.join(', ')}`);
-  }
-
-  return sections.join('\n\n');
+  return [
+    `⚽ ${input.categoryLabel} ${CLUB}\n🕐 ${input.dateLabel}\n${input.location} · ${input.format}`,
+    teamBlock(input.teamAName, KIT_A, input.teamA),
+    teamBlock(input.teamBName, KIT_B, input.teamB),
+  ].join('\n\n');
 }

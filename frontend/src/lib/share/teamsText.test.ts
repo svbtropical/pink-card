@@ -2,61 +2,69 @@ import { describe, it, expect } from 'vitest';
 import { buildTeamsMessage, formatTeamsDate } from './teamsText';
 
 const base = {
+  categoryLabel: 'Entrenamiento',
   dateLabel: 'mar 24 mar · 20:00',
   location: 'Polideportivo Vicalvaro',
   format: '5v5',
-  teamAName: 'Equipo A',
-  teamBName: 'Equipo B',
+  teamAName: 'Equipo Cristian',
+  teamBName: 'Equipo Manoli',
   teamA: ['Cristian', 'Zack', 'Javi Psicologo'],
   teamB: ['Manoli', 'Kova Ceuta', 'Marco Vicalvaro'],
-  ballBringers: [] as string[],
 };
 
 describe('buildTeamsMessage', () => {
-  it('heads the message with the date, place and format', () => {
-    const msg = buildTeamsMessage(base);
-    expect(msg).toContain('mar 24 mar · 20:00');
-    expect(msg).toContain('Polideportivo Vicalvaro');
-    expect(msg).toContain('5v5');
+  it('opens with the kind of game and the club', () => {
+    expect(buildTeamsMessage(base).split('\n')[0]).toBe('⚽ Entrenamiento GMadrid Fútbol Sala');
   });
 
-  it('lists both teams under their own names', () => {
+  it('says Partido for a match', () => {
+    const msg = buildTeamsMessage({ ...base, categoryLabel: 'Partido' });
+    expect(msg.split('\n')[0]).toBe('⚽ Partido GMadrid Fútbol Sala');
+  });
+
+  it('puts the date on its own line behind a clock', () => {
+    expect(buildTeamsMessage(base)).toContain('🕐 mar 24 mar · 20:00');
+  });
+
+  it('gives the place and the format', () => {
+    expect(buildTeamsMessage(base)).toContain('Polideportivo Vicalvaro · 5v5');
+  });
+
+  it('marks the first team as the dark kit', () => {
+    expect(buildTeamsMessage(base)).toContain('Equipo Cristian - Camiseta Oscura');
+  });
+
+  it('marks the second team as the light kit', () => {
+    expect(buildTeamsMessage(base)).toContain('Equipo Manoli - Camiseta Clara');
+  });
+
+  it('lists each side under its own heading', () => {
     const msg = buildTeamsMessage(base);
-    expect(msg).toContain('Equipo A');
-    expect(msg).toContain('Equipo B');
     expect(msg).toContain('• Cristian');
     expect(msg).toContain('• Manoli');
   });
 
-  it('uses the team names it is given', () => {
-    const msg = buildTeamsMessage({ ...base, teamAName: 'Equipo Cristian', teamBName: 'Equipo Manoli' });
-    expect(msg).toContain('Equipo Cristian');
-    expect(msg).toContain('Equipo Manoli');
-  });
-
-  it('names who is bringing a ball', () => {
-    const msg = buildTeamsMessage({ ...base, ballBringers: ['Zack'] });
-    expect(msg).toContain('Balón: Zack');
-  });
-
-  it('lists several ball bringers together', () => {
-    const msg = buildTeamsMessage({ ...base, ballBringers: ['Zack', 'Manoli'] });
-    expect(msg).toContain('Balón: Zack, Manoli');
-  });
-
-  it('leaves the ball line out when nobody is bringing one', () => {
-    expect(buildTeamsMessage(base)).not.toContain('Balón');
+  it('keeps the players with their own team', () => {
+    const msg = buildTeamsMessage(base);
+    const darkAt = msg.indexOf('Camiseta Oscura');
+    const lightAt = msg.indexOf('Camiseta Clara');
+    expect(msg.indexOf('• Zack')).toBeGreaterThan(darkAt);
+    expect(msg.indexOf('• Zack')).toBeLessThan(lightAt);
+    expect(msg.indexOf('• Kova Ceuta')).toBeGreaterThan(lightAt);
   });
 
   it('keeps a team heading even when a side is empty', () => {
-    const msg = buildTeamsMessage({ ...base, teamB: [] });
-    expect(msg).toContain('Equipo B');
+    expect(buildTeamsMessage({ ...base, teamB: [] })).toContain('Equipo Manoli - Camiseta Clara');
+  });
+
+  it('falls back to the plain side name when there is no captain', () => {
+    const msg = buildTeamsMessage({ ...base, teamAName: 'Equipo A' });
+    expect(msg).toContain('Equipo A - Camiseta Oscura');
   });
 });
 
 describe('formatTeamsDate', () => {
   it('formats in Spanish with the time', () => {
-    // Midday UTC so the calendar day is stable across timezones.
     expect(formatTeamsDate('2026-07-25T12:00:00Z')).toMatch(/^sáb 25 jul · \d{2}:\d{2}$/);
   });
 });
