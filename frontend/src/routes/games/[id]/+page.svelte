@@ -194,7 +194,9 @@
     showGenMenu = false;
     try {
       await api.generateTeams(gameId, mode);
-      await loadTeams();
+      // Not loadTeams(): generating draws new captains, and their names come
+      // from the game, so the headings would keep the previous ones.
+      await refreshGameData();
       // You regenerate from the list view after fixing the line-up; show the
       // result rather than leaving the admin on the list.
       rosterView = 'teams';
@@ -209,7 +211,8 @@
   async function handleSwap(playerIdA: number, playerIdB: number) {
     try {
       await api.swapTeamPlayers(gameId, playerIdA, playerIdB);
-      await loadTeams();
+      // A swap can move a captain across, so the names can change too.
+      await refreshGameData();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al intercambiar jugadores', 'error');
     }
@@ -286,7 +289,7 @@
       }
       // Team assignments live on the roster rows, so any roster change can
       // invalidate them. Without this a removed player lingers in the team view.
-      loadTeams();
+      await loadTeams();
     } catch {
       // Silently fail -- game is already loaded
     }
