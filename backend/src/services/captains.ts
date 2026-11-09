@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import * as schema from '../db/schema.js';
 import { games, gamePlayers } from '../db/schema.js';
@@ -79,4 +79,32 @@ export async function repairCaptains(database: Database, gameId: number): Promis
       captainAwayId: awayStillOnB ? game.away : pickCaptain(teamB),
     })
     .where(eq(games.id, gameId));
+}
+
+/**
+ * Fill in captains for games whose teams were drawn before captains existed.
+ * Returns how many games it touched. Idempotent -- a second run finds nothing.
+ *
+ * Only games that actually have team assignments are considered. Historic
+ * games can carry hand-set captains with no assignments at all, and deriving
+ * from empty sides would wipe names that are still on display in the score
+ * entry and the story card.
+ */
+export async function backfillCaptains(database: Database): Promise<number> {
+  const candidates = await database
+    .selectDistinct({ id: games.id })
+    .from(games)
+    .innerJoin(gamePlayers, eq(gamePlayers.gameId, games.id))
+    .where(
+      and(
+        isNotNull(gamePlayers.team),
+        or(isNull(games.captainHomeId), isNull(games.captainAwayId))
+      )
+    );
+
+  for (const { id } of candidates) {
+    await repairCaptains(database, id);
+  }
+
+  return candidates.length;
 }
