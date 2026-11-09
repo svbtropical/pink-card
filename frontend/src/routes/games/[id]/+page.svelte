@@ -9,6 +9,10 @@
   import TeamDisplay from '$lib/components/TeamDisplay.svelte';
   import Avatar from '$lib/components/Avatar.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
+  import { teamsOutOfSync } from '$lib/teams/sync';
+  import { buildTeamsMessage, formatTeamsDate } from '$lib/share/teamsText';
+  import { whatsappShareUrl } from '$lib/share/whatsapp';
+  import { teamLabel } from '$lib/teams/names';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
@@ -29,6 +33,11 @@
   let allPlayers = $state<{ id: number; displayName: string; avatarUrl: string | null }[]>([]);
   let addPlayerSearch = $state('');
   let addingPlayerId = $state<number | null>(null);
+  let playerToRemove = $state<{ id: number; displayName: string } | null>(null);
+  let removingPlayerId = $state<number | null>(null);
+  // Which of the two views is showing once teams exist. Teams by default --
+  // the roster is the view you switch to in order to fix the line-up.
+  let rosterView = $state<'teams' | 'list'>('teams');
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -45,6 +54,33 @@
   let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
   let ballBringerIds = $derived(new Set(game ? game.confirmedPlayers.filter(p => p.bringingBall).map(p => p.id) : []));
   let hasTeams = $derived(teams && teams.teamA.length > 0);
+  let teamAName = $derived(teamLabel(game?.captainHomeName, 'A'));
+  let teamBName = $derived(teamLabel(game?.captainAwayName, 'B'));
+  let shareUrl = $derived.by(() => {
+    if (!game || !teams) return null;
+    const member = (p: { id: number; displayName: string }) => ({ id: p.id, displayName: p.displayName });
+    return whatsappShareUrl(
+      buildTeamsMessage({
+        categoryLabel: formatCategory(game.category),
+        dateLabel: formatTeamsDate(game.date),
+        location: game.location,
+        format: game.format,
+        teamAName,
+        teamBName,
+        teamA: teams.teamA.map(member),
+        teamB: teams.teamB.map(member),
+        captainAId: game.captainHomeId ?? null,
+        captainBId: game.captainAwayId ?? null,
+        ballBringers: game.confirmedPlayers.filter((p) => p.bringingBall).map((p) => p.displayName),
+        // Served from whatever host the app is on, so this is the real domain
+        // in production rather than a hardcoded one.
+        gameUrl: `${window.location.origin}/games/${game.id}`,
+      })
+    );
+  });
+  let teamsStale = $derived(
+    teams ? teamsOutOfSync(game?.confirmedPlayers.length ?? 0, teams.teamA.length, teams.teamB.length) : false
+  );
   let canGenerate = $derived(game ? game.confirmedPlayers.length >= 4 : false);
 
   // Score display
@@ -94,6 +130,22 @@
     }
   }
 
+  async function handleRemovePlayer() {
+    if (!playerToRemove) return;
+    const player = playerToRemove;
+    playerToRemove = null;
+    removingPlayerId = player.id;
+    try {
+      await api.removePlayerFromGame(gameId, player.id);
+      showToast(`${player.displayName} ya no está en el partido`, 'success');
+      await refreshGameData();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Error al quitar jugador', 'error');
+    } finally {
+      removingPlayerId = null;
+    }
+  }
+
   async function loadGame() {
     loading = true;
     error = null;
@@ -133,7 +185,12 @@
     showGenMenu = false;
     try {
       await api.generateTeams(gameId, mode);
-      await loadTeams();
+      // Not loadTeams(): generating draws new captains, and their names come
+      // from the game, so the headings would keep the previous ones.
+      await refreshGameData();
+      // You regenerate from the list view after fixing the line-up; show the
+      // result rather than leaving the admin on the list.
+      rosterView = 'teams';
       showToast('Equipos generados', 'success');
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al generar equipos', 'error');
@@ -145,7 +202,8 @@
   async function handleSwap(playerIdA: number, playerIdB: number) {
     try {
       await api.swapTeamPlayers(gameId, playerIdA, playerIdB);
-      await loadTeams();
+      // A swap can move a captain across, so the names can change too.
+      await refreshGameData();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al intercambiar jugadores', 'error');
     }
@@ -220,6 +278,9 @@
       if (game.status === 'completed' || game.status === 'cancelled') {
         loadStats();
       }
+      // Team assignments live on the roster rows, so any roster change can
+      // invalidate them. Without this a removed player lingers in the team view.
+      await loadTeams();
     } catch {
       // Silently fail -- game is already loaded
     }
@@ -486,8 +547,51 @@
           </div>
         {/if}
 
+        <!-- Teams / roster toggle (only meaningful once teams exist) -->
+        {#if hasTeams}
+          <div class="flex gap-1 mb-3 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
+            <button
+              onclick={() => rosterView = 'teams'}
+              class="flex-1 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors {rosterView === 'teams' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}"
+            >
+              Equipos
+            </button>
+            <button
+              onclick={() => rosterView = 'list'}
+              class="flex-1 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors {rosterView === 'list' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}"
+            >
+              Lista
+            </button>
+          </div>
+          {#if teamsStale}
+            <div class="mb-3 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700">
+              <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+                La lista ha cambiado desde que se generaron los equipos.
+                {#if authStore.isAdmin}Regenera los equipos para repartir de nuevo.{/if}
+              </p>
+            </div>
+          {/if}
+        {/if}
+
+        <!-- Share the line-up (anyone -- not just admins post it to the group).
+             A plain link, not a button: navigator.share hung indefinitely on
+             Chrome for Windows, leaving the button disabled and doing nothing. -->
+        {#if hasTeams && game.status === 'upcoming' && shareUrl}
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full mb-3 py-2 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium rounded-lg border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884a9.82 9.82 0 016.988 2.896 9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449A11.82 11.82 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.88 11.88 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 00-3.48-8.413"/>
+            </svg>
+            Compartir por WhatsApp
+          </a>
+        {/if}
+
         <!-- Teams or Roster section -->
-        {#if hasTeams && teams}
+        {#if hasTeams && teams && rosterView === 'teams'}
           <TeamDisplay
             teamA={teams.teamA}
             teamB={teams.teamB}
@@ -495,6 +599,8 @@
             isAdmin={authStore.isAdmin}
             gameId={game.id}
             onSwap={authStore.isAdmin ? handleSwap : undefined}
+            {teamAName}
+            {teamBName}
           />
         {:else}
           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm dark:shadow-gray-900/20 border border-gray-100 dark:border-gray-700 p-6">
@@ -502,6 +608,9 @@
               confirmed={game.confirmedPlayers}
               waitlisted={game.waitlistedPlayers}
               maxPlayers={game.maxPlayers}
+              isAdmin={authStore.isAdmin && game.status === 'upcoming'}
+              onRemove={(player) => playerToRemove = player}
+              removingId={removingPlayerId}
             />
           </div>
         {/if}
@@ -558,6 +667,34 @@
             </button>
           {/each}
         {/if}
+      </div>
+    </div>
+  </div>
+{/if}
+
+<!-- Remove player confirmation (admin) -->
+{#if playerToRemove}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl dark:shadow-gray-900/20 p-6 mx-4 max-w-sm w-full">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+        ¿Quitar a {playerToRemove.displayName}?
+      </h3>
+      <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-4">
+        Se liberará su lugar y el primero de la lista de espera pasará a confirmado. Se le avisará por email.
+      </p>
+      <div class="flex gap-3">
+        <button
+          onclick={() => playerToRemove = null}
+          class="flex-1 py-1.5 sm:py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs sm:text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Cancelar
+        </button>
+        <button
+          onclick={handleRemovePlayer}
+          class="flex-1 py-1.5 sm:py-2 bg-red-600 dark:bg-red-700 text-white text-xs sm:text-sm font-medium rounded-lg hover:bg-red-700 dark:hover:bg-red-600 transition-colors"
+        >
+          Sí, quitar
+        </button>
       </div>
     </div>
   </div>

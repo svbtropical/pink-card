@@ -9,6 +9,7 @@ import {
   buildThresholdReachedHtml,
   buildThresholdDroppedHtml,
   buildWaitlistPromotionHtml,
+  buildRemovedFromGameHtml,
   generateUnsubscribeToken,
 } from './email.js';
 
@@ -164,5 +165,31 @@ export async function notifyWaitlistPromotion(gameId: number, promotedUserId: nu
     subject: 'Tienes plaza confirmada - Pink Card',
     html,
     devLogLabel: 'waitlist promotion',
+  });
+}
+
+/**
+ * Tell a player an admin took them off a game's roster. Without this the
+ * removal is silent -- they would only find out by reopening the app.
+ */
+export async function notifyRemovedFromGame(gameId: number, removedUserId: number): Promise<void> {
+  const [user] = await db
+    .select({ id: users.id, email: users.email, emailNotifications: users.emailNotifications })
+    .from(users)
+    .where(eq(users.id, removedUserId));
+
+  if (!user || !user.emailNotifications) return;
+
+  const [game] = await db.select().from(games).where(eq(games.id, gameId));
+  if (!game) return;
+
+  const token = generateUnsubscribeToken(user.id);
+  const html = buildRemovedFromGameHtml(game, token);
+
+  await sendSingleEmail({
+    to: user.email,
+    subject: 'Te han quitado de un partido - Pink Card',
+    html,
+    devLogLabel: 'removed from game',
   });
 }

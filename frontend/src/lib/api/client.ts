@@ -49,6 +49,8 @@ export interface Game {
   minPlayers: number;
   mvpWinnerName?: string | null;
   currentUserHasStats?: boolean;
+  captainHomeId?: number | null;
+  captainAwayId?: number | null;
   captainHomeName?: string | null;
   captainAwayName?: string | null;
 }
@@ -485,6 +487,11 @@ export const api = {
     apiFetch<{ status: string; displayName: string; position?: number }>(`/admin/games/${gameId}/add-player`, {
       method: 'POST',
       body: JSON.stringify({ userId }),
+    }),
+
+  removePlayerFromGame: (gameId: number, userId: number) =>
+    apiFetch<{ message: string; displayName: string | null }>(`/admin/games/${gameId}/players/${userId}`, {
+      method: 'DELETE',
     }),
 
   // Admin management (owner only)

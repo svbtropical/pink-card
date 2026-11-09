@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { Game } from '$lib/api/client';
+import { teamLabel } from '$lib/teams/names';
 
 export interface StoryCardProps {
   scoreHome: number;
@@ -34,11 +35,6 @@ export function canShareResult(game: Game): boolean {
   );
 }
 
-function teamName(captain: string | null | undefined, fallback: string): string {
-  const c = captain?.trim();
-  return c ? `Equipo ${c}` : `Equipo ${fallback}`;
-}
-
 function categoryLabel(category: Game['category']): string {
   return category === 'training' ? 'Entrenamiento' : 'Partido';
 }
@@ -58,8 +54,8 @@ export function toStoryCardProps(game: Game, mvpName: string | null): StoryCardP
   return {
     scoreHome: game.scoreHome as number,
     scoreAway: game.scoreAway as number,
-    teamHome: teamName(game.captainHomeName, 'Local'),
-    teamAway: teamName(game.captainAwayName, 'Visitante'),
+    teamHome: teamLabel(game.captainHomeName, 'Local'),
+    teamAway: teamLabel(game.captainAwayName, 'Visitante'),
     format: game.format,
     dateLabel: formatStoryDate(game.date),
     typeLabel: categoryLabel(game.category),

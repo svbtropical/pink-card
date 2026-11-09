@@ -175,75 +175,10 @@ describe('Roster Operations Routes', () => {
     });
   });
 
-  describe('DELETE /api/games/:id/leave', () => {
-    it('removes player from confirmed roster', async () => {
-      // Transaction responses:
-      // 1. Find player entry
-      // 2. Get game for format
-      // 3. Count confirmed before deletion
-      // 4. Delete entry
-      // 5. Find first waitlisted (none)
-      mockDbResponses = [
-        [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }], // found
-        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
-        [{ confirmedCount: 5 }],  // confirmed count
-        [{ id: 10 }],  // deleted
-        [],             // no waitlisted players to promote
-      ];
-
-      const app = appFor(playerUser);
-      const res = await request(app).delete('/api/games/1/leave');
-
-      expect(res.status).toBe(200);
-    });
-
-    it('auto-promotes first waitlisted player to confirmed', async () => {
-      mockDbResponses = [
-        [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }], // found
-        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
-        [{ confirmedCount: 5 }],  // confirmed count
-        [{ id: 10 }],  // deleted
-        // Find first waitlisted player
-        [{ id: 11, gameId: 1, userId: 3, status: 'waitlisted', waitlistPosition: 1 }],
-        // Promote (update status)
-        [{ id: 11, status: 'confirmed' }],
-        // Re-number remaining waitlist (select remaining)
-        [],
-      ];
-
-      const app = appFor(playerUser);
-      const res = await request(app).delete('/api/games/1/leave');
-
-      expect(res.status).toBe(200);
-    });
-
-    it('re-numbers remaining waitlist positions', async () => {
-      mockDbResponses = [
-        [{ id: 10, gameId: 1, userId: 2, status: 'confirmed', waitlistPosition: null }],
-        [{ id: 1, format: '5v5', maxPlayers: 12, status: 'upcoming' }], // game
-        [{ confirmedCount: 5 }],  // confirmed count
-        [{ id: 10 }],
-        // First waitlisted player (pos 1)
-        [{ id: 11, gameId: 1, userId: 3, status: 'waitlisted', waitlistPosition: 1 }],
-        // Promote
-        [{ id: 11, status: 'confirmed' }],
-        // Remaining waitlisted (pos 2, 3 -> should become 1, 2)
-        [
-          { id: 12, waitlistPosition: 2 },
-          { id: 13, waitlistPosition: 3 },
-        ],
-        // Update pos for id 12
-        [{ id: 12 }],
-        // Update pos for id 13
-        [{ id: 13 }],
-      ];
-
-      const app = appFor(playerUser);
-      const res = await request(app).delete('/api/games/1/leave');
-
-      expect(res.status).toBe(200);
-    });
-  });
+  // DELETE /api/games/:id/leave is covered against a real database in
+  // removePlayer.test.ts. The sequence-mocked version that used to live here
+  // never executed the transaction callback, so it only ever proved the route
+  // returned 200.
 
   describe('GET /api/games/:id/roster', () => {
     it('returns confirmed and waitlisted players grouped', async () => {
