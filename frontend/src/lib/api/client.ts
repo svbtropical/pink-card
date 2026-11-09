@@ -49,6 +49,8 @@ export interface Game {
   minPlayers: number;
   mvpWinnerName?: string | null;
   currentUserHasStats?: boolean;
+  captainHomeId?: number | null;
+  captainAwayId?: number | null;
   captainHomeName?: string | null;
   captainAwayName?: string | null;
 }

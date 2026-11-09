@@ -58,6 +58,7 @@
   let teamBName = $derived(teamLabel(game?.captainAwayName, 'B'));
   let shareUrl = $derived.by(() => {
     if (!game || !teams) return null;
+    const member = (p: { id: number; displayName: string }) => ({ id: p.id, displayName: p.displayName });
     return whatsappShareUrl(
       buildTeamsMessage({
         categoryLabel: formatCategory(game.category),
@@ -66,8 +67,14 @@
         format: game.format,
         teamAName,
         teamBName,
-        teamA: teams.teamA.map((p) => p.displayName),
-        teamB: teams.teamB.map((p) => p.displayName),
+        teamA: teams.teamA.map(member),
+        teamB: teams.teamB.map(member),
+        captainAId: game.captainHomeId ?? null,
+        captainBId: game.captainAwayId ?? null,
+        ballBringers: game.confirmedPlayers.filter((p) => p.bringingBall).map((p) => p.displayName),
+        // Served from whatever host the app is on, so this is the real domain
+        // in production rather than a hardcoded one.
+        gameUrl: `${window.location.origin}/games/${game.id}`,
       })
     );
   });
