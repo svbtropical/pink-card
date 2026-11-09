@@ -9,6 +9,7 @@
   import TeamDisplay from '$lib/components/TeamDisplay.svelte';
   import Avatar from '$lib/components/Avatar.svelte';
   import { formatGameDate, formatFormat, formatCategory, getMinPlayers, formatShortDate } from '$lib/utils/format';
+  import { teamsOutOfSync } from '$lib/teams/sync';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
 
@@ -31,6 +32,9 @@
   let addingPlayerId = $state<number | null>(null);
   let playerToRemove = $state<{ id: number; displayName: string } | null>(null);
   let removingPlayerId = $state<number | null>(null);
+  // Which of the two views is showing once teams exist. Teams by default --
+  // the roster is the view you switch to in order to fix the line-up.
+  let rosterView = $state<'teams' | 'list'>('teams');
 
   // Derived game state
   let isPast = $derived(game ? (game.status === 'completed' || game.status === 'cancelled' || new Date(game.date) < new Date()) : false);
@@ -47,6 +51,9 @@
   let ballCount = $derived(game ? game.confirmedPlayers.filter(p => p.bringingBall).length : 0);
   let ballBringerIds = $derived(new Set(game ? game.confirmedPlayers.filter(p => p.bringingBall).map(p => p.id) : []));
   let hasTeams = $derived(teams && teams.teamA.length > 0);
+  let teamsStale = $derived(
+    teams ? teamsOutOfSync(game?.confirmedPlayers.length ?? 0, teams.teamA.length, teams.teamB.length) : false
+  );
   let canGenerate = $derived(game ? game.confirmedPlayers.length >= 4 : false);
 
   // Score display
@@ -152,6 +159,9 @@
     try {
       await api.generateTeams(gameId, mode);
       await loadTeams();
+      // You regenerate from the list view after fixing the line-up; show the
+      // result rather than leaving the admin on the list.
+      rosterView = 'teams';
       showToast('Equipos generados', 'success');
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Error al generar equipos', 'error');
@@ -238,6 +248,9 @@
       if (game.status === 'completed' || game.status === 'cancelled') {
         loadStats();
       }
+      // Team assignments live on the roster rows, so any roster change can
+      // invalidate them. Without this a removed player lingers in the team view.
+      loadTeams();
     } catch {
       // Silently fail -- game is already loaded
     }
@@ -504,8 +517,34 @@
           </div>
         {/if}
 
+        <!-- Teams / roster toggle (only meaningful once teams exist) -->
+        {#if hasTeams}
+          <div class="flex gap-1 mb-3 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
+            <button
+              onclick={() => rosterView = 'teams'}
+              class="flex-1 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors {rosterView === 'teams' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}"
+            >
+              Equipos
+            </button>
+            <button
+              onclick={() => rosterView = 'list'}
+              class="flex-1 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors {rosterView === 'list' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}"
+            >
+              Lista
+            </button>
+          </div>
+          {#if teamsStale}
+            <div class="mb-3 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700">
+              <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+                La lista ha cambiado desde que se generaron los equipos.
+                {#if authStore.isAdmin}Regenera los equipos para repartir de nuevo.{/if}
+              </p>
+            </div>
+          {/if}
+        {/if}
+
         <!-- Teams or Roster section -->
-        {#if hasTeams && teams}
+        {#if hasTeams && teams && rosterView === 'teams'}
           <TeamDisplay
             teamA={teams.teamA}
             teamB={teams.teamB}
