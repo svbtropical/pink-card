@@ -26,16 +26,21 @@ describe('buildTeamsMessage', () => {
     expect(buildTeamsMessage(base)).toContain('🕐 mar 24 mar · 20:00');
   });
 
-  it('gives the place and the format', () => {
-    expect(buildTeamsMessage(base)).toContain('Polideportivo Vicalvaro · 5v5');
+  it('gives the place behind a pin, with the format', () => {
+    expect(buildTeamsMessage(base)).toContain('📍 Polideportivo Vicalvaro · 5v5');
   });
 
-  it('marks the first team as the dark kit', () => {
-    expect(buildTeamsMessage(base)).toContain('Equipo Cristian - Camiseta Oscura');
+  it('marks the first team as the dark kit with a coloured circle', () => {
+    expect(buildTeamsMessage(base)).toContain('🔴 Equipo Cristian');
   });
 
-  it('marks the second team as the light kit', () => {
-    expect(buildTeamsMessage(base)).toContain('Equipo Manoli - Camiseta Clara');
+  it('marks the second team as the light kit with a white circle', () => {
+    expect(buildTeamsMessage(base)).toContain('⚪ Equipo Manoli');
+  });
+
+  it('spells out no kit wording, the circles carry it', () => {
+    const msg = buildTeamsMessage(base);
+    expect(msg).not.toContain('Camiseta');
   });
 
   it('lists each side under its own heading', () => {
@@ -46,20 +51,20 @@ describe('buildTeamsMessage', () => {
 
   it('keeps the players with their own team', () => {
     const msg = buildTeamsMessage(base);
-    const darkAt = msg.indexOf('Camiseta Oscura');
-    const lightAt = msg.indexOf('Camiseta Clara');
+    const darkAt = msg.indexOf('🔴');
+    const lightAt = msg.indexOf('⚪');
     expect(msg.indexOf('• Zack')).toBeGreaterThan(darkAt);
     expect(msg.indexOf('• Zack')).toBeLessThan(lightAt);
     expect(msg.indexOf('• Kova Ceuta')).toBeGreaterThan(lightAt);
   });
 
   it('keeps a team heading even when a side is empty', () => {
-    expect(buildTeamsMessage({ ...base, teamB: [] })).toContain('Equipo Manoli - Camiseta Clara');
+    expect(buildTeamsMessage({ ...base, teamB: [] })).toContain('⚪ Equipo Manoli');
   });
 
   it('falls back to the plain side name when there is no captain', () => {
     const msg = buildTeamsMessage({ ...base, teamAName: 'Equipo A' });
-    expect(msg).toContain('Equipo A - Camiseta Oscura');
+    expect(msg).toContain('🔴 Equipo A');
   });
 });
 

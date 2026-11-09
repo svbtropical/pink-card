@@ -3,9 +3,10 @@ import { es } from 'date-fns/locale';
 
 const CLUB = 'GMadrid Fútbol Sala';
 
-/** The two sides are told apart on the pitch by kit, not by a letter. */
-const KIT_A = 'Camiseta Oscura';
-const KIT_B = 'Camiseta Clara';
+// The two sides are told apart on the pitch by kit. A circle each carries
+// that without a wordy label eating the heading.
+const KIT_A = '🔴';
+const KIT_B = '⚪';
 
 export interface TeamsMessageInput {
   /** "Entrenamiento" or "Partido" -- whichever this game is. */
@@ -27,7 +28,7 @@ export function formatTeamsDate(iso: string): string {
 function teamBlock(name: string, kit: string, players: string[]): string {
   // The heading stays even for an empty side, so a half-built line-up still
   // reads as a line-up rather than as a missing team.
-  return [`${name} - ${kit}`, ...players.map((p) => `• ${p}`)].join('\n');
+  return [`${kit} ${name}`, ...players.map((p) => `• ${p}`)].join('\n');
 }
 
 /**
@@ -36,8 +37,14 @@ function teamBlock(name: string, kit: string, players: string[]): string {
  * WhatsApp drops the text when a share carries a file alongside it.
  */
 export function buildTeamsMessage(input: TeamsMessageInput): string {
+  const header = [
+    `⚽ ${input.categoryLabel} ${CLUB}`,
+    `🕐 ${input.dateLabel}`,
+    `📍 ${input.location} · ${input.format}`,
+  ].join('\n');
+
   return [
-    `⚽ ${input.categoryLabel} ${CLUB}\n🕐 ${input.dateLabel}\n${input.location} · ${input.format}`,
+    header,
     teamBlock(input.teamAName, KIT_A, input.teamA),
     teamBlock(input.teamBName, KIT_B, input.teamB),
   ].join('\n\n');
