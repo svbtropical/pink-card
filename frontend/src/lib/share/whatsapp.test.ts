@@ -3,7 +3,11 @@ import { whatsappShareUrl } from './whatsapp';
 
 describe('whatsappShareUrl', () => {
   it('points at the WhatsApp chat picker', () => {
-    expect(whatsappShareUrl('hola')).toBe('https://wa.me/?text=hola');
+    expect(whatsappShareUrl('hola')).toBe('https://api.whatsapp.com/send?text=hola');
+  });
+
+  it('avoids the wa.me shortlink, whose redirect eats emoji', () => {
+    expect(whatsappShareUrl('hola')).not.toContain('wa.me');
   });
 
   it('round-trips the message exactly', () => {

@@ -1,28 +1,25 @@
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
-const CLUB = 'GMadrid F\u00FAtbol Sala';
+const CLUB = 'GMadrid Fútbol Sala';
 
 /**
- * Every symbol is written as a code-point escape rather than as the character
- * itself, which keeps this file pure ASCII.
+ * The symbols that head each line of the message.
  *
- * Written literally, the emoji kept arriving in WhatsApp as U+FFFD while the
- * accented text beside them came through intact -- and no file on disk, in
- * the build output or served by the dev server ever contained a damaged byte.
- * Whatever was eating them sat somewhere this code cannot see, so the fix is
- * to stop shipping bytes that anything could decode wrongly.
+ * These reached WhatsApp as U+FFFD for a while, which looked like an encoding
+ * fault here but was not: the wa.me shortlink strips emoji in its redirect.
+ * See whatsapp.ts -- the share link goes straight to api.whatsapp.com now.
  */
-const BALL = '\u26BD'; // soccer ball
-const CLOCK = '\u{1F550}'; // clock face one o'clock
-const PIN = '\u{1F4CD}'; // round pushpin
-const BULLET = '\u2022';
-const MIDDOT = '\u00B7';
+const BALL = '⚽'; // soccer ball
+const CLOCK = '🕐'; // clock face one o'clock
+const PIN = '📍'; // round pushpin
+const BULLET = '•';
+const MIDDOT = '·';
 
 // The two sides are told apart on the pitch by kit. A circle each carries
 // that without a wordy label eating the heading.
-const KIT_A = '\u{1F534}'; // large red circle
-const KIT_B = '\u26AA'; // medium white circle
+const KIT_A = '🔴'; // large red circle
+const KIT_B = '⚪'; // medium white circle
 
 export interface TeamsMessageInput {
   /** "Entrenamiento" or "Partido" -- whichever this game is. */
